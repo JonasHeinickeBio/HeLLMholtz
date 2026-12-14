@@ -107,11 +107,11 @@ def render_scatter(data: dict[str, Any], label_top: int = 6) -> str:
     return "\n".join(out) + "\n"
 
 
-def _shade(value: float | None) -> str:
-    """Blue ramp for 0-100; light-mode readable and legible in dark mode too."""
+def _shade(value: float | None, lo: float = 50.0) -> str:
+    """Blue ramp from ``lo`` to 100, so a saturated field still shows its differences."""
     if value is None:
         return "#8b949e33"
-    t = min(max((value - 50) / 50, 0.0), 1.0)
+    t = min(max((value - lo) / max(100.0 - lo, 1.0), 0.0), 1.0)
     r = round(235 - 195 * t)
     g = round(240 - 130 * t)
     b = round(250 - 60 * t)
@@ -124,11 +124,15 @@ def render_heatmap(data: dict[str, Any], top: int = 16) -> str:
     left, cell_w, cell_h, head = 210, 62, 24, 92
     w = left + cell_w * (len(cats) + 1) + 16
     h = head + cell_h * len(rows) + 16
+    shown = [r["score"] for r in rows] + [
+        v for r in rows for v in r["categories"].values() if v is not None
+    ]
+    lo = max(0.0, (min(shown) // 10) * 10) if shown else 50.0
     out = _head(w, h, "Score by category")
     out += [
         '<text class="t" x="16" y="26">Score by category</text>',
         f'<text class="s" x="16" y="44">{html.escape(data["generated"])} · top {len(rows)} models · '
-        "darker is better · empty cells were not measured</text>",
+        f"darker is better (scale {lo:.0f}-100) · empty cells were not measured</text>",
     ]
     for j, c in enumerate(["overall", *cats]):
         x = left + j * cell_w + cell_w / 2
@@ -142,8 +146,8 @@ def render_heatmap(data: dict[str, Any], top: int = 16) -> str:
         out.append(f'<text class="l" x="{left - 8}" y="{y + 16}" text-anchor="end">{name}</text>')
         for j, value in enumerate([r["score"], *[r["categories"].get(c) for c in cats]]):
             x = left + j * cell_w
-            fill = _shade(value)
-            dark_text = value is not None and value >= 80
+            fill = _shade(value, lo)
+            dark_text = value is not None and value >= lo + 0.6 * (100 - lo)
             out.append(f'<rect x="{x + 1}" y="{y + 1}" width="{cell_w - 2}" height="{cell_h - 2}" rx="3" fill="{fill}"/>')
             if value is not None:
                 color = "#fff" if dark_text else "#1f2328"

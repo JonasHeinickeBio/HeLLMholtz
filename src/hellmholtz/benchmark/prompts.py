@@ -1246,6 +1246,259 @@ PROMPTS: list[Prompt] = [
     ),
 ]
 
+# Hard tier (difficulty 3): the first suite saturated, with most strong models above 95. These
+# prompts need multi-step counting, careful probability or code that survives edge cases, and
+# stay machine-checkable. Run them alone with `hellm bench --hard`.
+PROMPTS += [
+    _p(
+        "math_008",
+        "math",
+        "How many integers n with 1 <= n <= 1000 are divisible by neither 6 nor 15? "
+        "End with 'Final answer: <number>'.",
+        description="Inclusion-exclusion over two divisors",
+        checks=[{"type": "final_number", "value": 801, "name": "answer=801"}],
+        reference="1000 - (166 + 66 - 33) = 801 by inclusion-exclusion (lcm(6,15) = 30).",
+        difficulty=3,
+    ),
+    _p(
+        "math_009",
+        "math",
+        "What is the sum of all positive divisors of 360? End with 'Final answer: <number>'.",
+        description="Divisor-sum function",
+        checks=[{"type": "final_number", "value": 1170, "name": "answer=1170"}],
+        reference="360 = 2^3 * 3^2 * 5, so sigma = 15 * 13 * 6 = 1170.",
+        difficulty=3,
+    ),
+    _p(
+        "math_010",
+        "math",
+        "In how many ways can a 2 x 10 board be tiled with 1 x 2 dominoes (rotations allowed, "
+        "tilings that differ only by rotation of the whole board count separately)? "
+        "End with 'Final answer: <number>'.",
+        description="Domino tilings, Fibonacci recurrence",
+        checks=[{"type": "final_number", "value": 89, "name": "answer=89"}],
+        reference="t(n) = t(n-1) + t(n-2) with t(1)=1, t(2)=2, giving t(10) = 89.",
+        difficulty=3,
+    ),
+    _p(
+        "math_011",
+        "math",
+        "What is the smallest prime number greater than 7919? End with 'Final answer: <number>'.",
+        description="Next prime after the 1000th prime",
+        checks=[{"type": "final_number", "value": 7927, "name": "answer=7927"}],
+        reference="7919 is the 1000th prime; 7920-7926 are composite; 7927 is prime.",
+        difficulty=3,
+    ),
+    _p(
+        "math_012",
+        "math",
+        "How many triples of non-negative integers (x, y, z) satisfy x + y + z = 20 with every "
+        "value at most 10? End with 'Final answer: <number>'.",
+        description="Bounded compositions via inclusion-exclusion",
+        checks=[{"type": "final_number", "value": 66, "name": "answer=66"}],
+        reference="C(22,2) - 3*C(11,2) = 231 - 165 = 66; two values above 10 are impossible.",
+        difficulty=3,
+    ),
+    _p(
+        "reasoning_013",
+        "reasoning",
+        "A cyclist rides 12 km uphill at 6 km/h and returns the same 12 km downhill at 18 km/h. "
+        "What is the average speed for the whole round trip in km/h? "
+        "End with 'Final answer: <number>'.",
+        description="Harmonic mean trap",
+        checks=[{"type": "final_number", "value": 9, "tol": 0.01, "name": "answer=9"}],
+        reference="24 km in 2 h + 2/3 h = 8/3 h, so 24 / (8/3) = 9 km/h (not 12).",
+        difficulty=3,
+    ),
+    _p(
+        "reasoning_014",
+        "reasoning",
+        "There are 100 doors and a prize behind exactly one. You pick door 1. The host, who knows "
+        "where the prize is, opens 98 other doors that are all empty, leaving your door and one "
+        "other closed. What is the probability of winning if you switch? Give a decimal. "
+        "End with 'Final answer: <number>'.",
+        description="Monty Hall with 100 doors",
+        checks=[{"type": "final_number", "value": 0.99, "tol": 0.0005, "name": "answer=0.99"}],
+        reference="Your first pick wins with 1/100, so switching wins with 99/100 = 0.99.",
+        difficulty=3,
+    ),
+    _p(
+        "reasoning_015",
+        "reasoning",
+        "Two fair six-sided dice are rolled. What is the probability that the sum is a prime "
+        "number? Give a fraction in lowest terms. End with 'Final answer: <fraction>'.",
+        description="Probability of a prime sum",
+        checks=[
+            {
+                "type": "regex",
+                "pattern": r"Final answer:?\s*\**\s*5\s*/\s*12\b",
+                "flags": "i",
+                "name": "answer=5/12",
+            }
+        ],
+        reference="Sums 2,3,5,7,11 occur 1+2+4+6+2 = 15 times out of 36, which is 5/12.",
+        difficulty=3,
+    ),
+    _p(
+        "reasoning_016",
+        "reasoning",
+        "A family has two children. You learn that at least one of them is a boy born on a "
+        "Tuesday. Assuming boy/girl and every weekday are equally likely and independent, what is "
+        "the probability that both children are boys? Give a fraction in lowest terms. "
+        "End with 'Final answer: <fraction>'.",
+        description="Boy-born-on-Tuesday conditional probability",
+        checks=[
+            {
+                "type": "regex",
+                "pattern": r"Final answer:?\s*\**\s*13\s*/\s*27\b",
+                "flags": "i",
+                "name": "answer=13/27",
+            }
+        ],
+        reference="Of 27 equally likely (boy-Tuesday-containing) pairs, 13 have two boys: 13/27.",
+        difficulty=3,
+    ),
+    _p(
+        "coding_010",
+        "coding",
+        "Write a Python function `edit_distance(a, b)` that returns the Levenshtein distance "
+        "(insertions, deletions and substitutions cost 1) between two strings, including empty "
+        "ones. Return only the code in one ```python block.",
+        description="Levenshtein distance, verified by unit tests",
+        checks=[
+            {
+                "type": "python_tests",
+                "tests": (
+                    "assert edit_distance('kitten', 'sitting') == 3\n"
+                    "assert edit_distance('', 'abc') == 3\n"
+                    "assert edit_distance('abc', '') == 3\n"
+                    "assert edit_distance('same', 'same') == 0\n"
+                    "assert edit_distance('flaw', 'lawn') == 2\n"
+                    "assert edit_distance('intention', 'execution') == 5\n"
+                ),
+                "name": "unit tests",
+            }
+        ],
+        difficulty=3,
+    ),
+    _p(
+        "coding_011",
+        "coding",
+        "Write a Python function `topo_order(n, edges)` for a directed graph with nodes 0..n-1 "
+        "and edges given as (u, v) pairs meaning u must come before v. Return the "
+        "lexicographically smallest valid ordering as a list, or None if the graph has a cycle. "
+        "Return only the code in one ```python block.",
+        description="Lexicographically smallest topological order with cycle detection",
+        checks=[
+            {
+                "type": "python_tests",
+                "tests": (
+                    "assert topo_order(4, [(0, 1), (0, 2), (1, 3), (2, 3)]) == [0, 1, 2, 3]\n"
+                    "assert topo_order(3, [(2, 1), (1, 0)]) == [2, 1, 0]\n"
+                    "assert topo_order(2, [(0, 1), (1, 0)]) is None\n"
+                    "assert topo_order(3, []) == [0, 1, 2]\n"
+                    "assert topo_order(4, [(3, 0), (2, 1)]) == [2, 1, 3, 0]\n"
+                    "assert topo_order(1, [(0, 0)]) is None\n"
+                ),
+                "name": "unit tests",
+            }
+        ],
+        difficulty=3,
+    ),
+    _p(
+        "coding_012",
+        "coding",
+        "Write a Python class `LRUCache` with `__init__(self, capacity)`, `get(self, key)` "
+        "(returns -1 if missing) and `put(self, key, value)`. Both operations count as a use; "
+        "when capacity is exceeded evict the least recently used key; putting an existing key "
+        "updates it. Return only the code in one ```python block.",
+        description="LRU cache semantics, verified by unit tests",
+        checks=[
+            {
+                "type": "python_tests",
+                "tests": (
+                    "c = LRUCache(2)\nc.put(1, 1)\nc.put(2, 2)\nassert c.get(1) == 1\n"
+                    "c.put(3, 3)\nassert c.get(2) == -1\nc.put(4, 4)\nassert c.get(1) == -1\n"
+                    "assert c.get(3) == 3\nassert c.get(4) == 4\n"
+                    "d = LRUCache(1)\nd.put(1, 1)\nd.put(1, 5)\nassert d.get(1) == 5\n"
+                    "d.put(2, 2)\nassert d.get(1) == -1\nassert d.get(2) == 2\n"
+                ),
+                "name": "unit tests",
+            }
+        ],
+        difficulty=3,
+    ),
+    _p(
+        "instruction_007",
+        "instruction",
+        "Write exactly 5 sentences about the ocean. Every sentence has at most 12 words. The "
+        "third sentence must start with the word 'Beneath'. Do not use the letter 'z' anywhere. "
+        "The last sentence must be a question. Output only the 5 sentences.",
+        description="Five simultaneous formatting constraints",
+        checks=[
+            {"type": "sentence_count", "value": 5, "name": "5 sentences"},
+            {"type": "max_sentence_words", "value": 12, "name": "<=12 words each"},
+            {"type": "min_words", "value": 25, "name": "not trivially short"},
+            {
+                "type": "regex",
+                "pattern": r"\A(?:[^.!?]+[.!?]\s+){2}Beneath\b",
+                "name": "third sentence starts with Beneath",
+            },
+            {"type": "not_regex", "pattern": r"[zZ]", "name": "no letter z"},
+            {"type": "ends_with", "value": "?", "name": "ends with a question"},
+        ],
+        difficulty=3,
+    ),
+    _p(
+        "extraction_003",
+        "extraction",
+        "From this log return ONLY JSON with keys errors (integer: number of ERROR lines), "
+        "error_ips (array of the unique IPs that logged an ERROR, sorted ascending as strings) "
+        "and last_error_time (HH:MM:SS of the last ERROR line).\n\n"
+        "2026-03-01 10:00:01 INFO 10.0.0.5 login ok\n"
+        "2026-03-01 10:00:07 ERROR 10.0.0.9 timeout\n"
+        "2026-03-01 10:01:13 WARN 10.0.0.5 slow query\n"
+        "2026-03-01 10:02:44 ERROR 10.0.0.7 disk full\n"
+        "2026-03-01 10:03:02 ERROR 10.0.0.9 timeout\n"
+        "2026-03-01 10:04:20 INFO 10.0.0.7 login ok",
+        description="Log aggregation with set and ordering semantics",
+        checks=[
+            {
+                "type": "json_valid",
+                "keys": ["errors", "error_ips", "last_error_time"],
+                "values": {
+                    "errors": 3,
+                    "error_ips": ["10.0.0.7", "10.0.0.9"],
+                    "last_error_time": "10:03:02",
+                },
+                "types": {"errors": "integer", "error_ips": "array_of_strings"},
+                "name": "all fields correct",
+            },
+            {
+                "type": "regex",
+                "pattern": r"^\s*(?:```(?:json)?\s*)?\{[\s\S]*\}\s*(?:```)?\s*$",
+                "name": "JSON only, no surrounding prose",
+            },
+        ],
+        reference='{"errors": 3, "error_ips": ["10.0.0.7", "10.0.0.9"], "last_error_time": "10:03:02"}',
+        difficulty=3,
+    ),
+    _p(
+        "knowledge_007",
+        "knowledge",
+        "Which two treaties together make up the Peace of Westphalia, in which year were they "
+        "signed, and in which two cities? Answer in two sentences.",
+        description="Specific historical recall",
+        checks=[
+            {"type": "contains", "values": ["1648"], "name": "year"},
+            {"type": "contains_any", "values": ["osnabr"], "name": "Osnabrueck"},
+            {"type": "regex", "pattern": r"m(?:ü|u|ue)nster", "flags": "i", "name": "Muenster"},
+        ],
+        reference="Treaties of Osnabrueck and Muenster, 1648.",
+        difficulty=3,
+    ),
+]
+
 
 # Short tier: ~1/3 of the suite, at least one prompt per category, mixed difficulty. Run
 # weekly; the full suite runs monthly (results are merged per model and prompt).
@@ -1283,6 +1536,11 @@ for _prompt in PROMPTS:
     _prompt.quick = _prompt.id in QUICK_IDS
     if _prompt.category == "reasoning" and not _prompt.rubric:
         _prompt.rubric = list(_PROCESS_RUBRIC)
+
+
+def get_hard_prompts() -> list[Prompt]:
+    """Difficulty-3 prompts that separate the strong models."""
+    return [p for p in PROMPTS if p.difficulty == 3]
 
 
 def get_quick_prompts() -> list[Prompt]:

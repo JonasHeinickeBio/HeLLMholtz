@@ -32,7 +32,10 @@ JUDGE_SYSTEM = (
     "You are a strict, impartial grader for LLM benchmark answers. You do not know which "
     "model wrote the answer. Judge only what is in the answer. Ignore length, tone and "
     "formatting unless the task asks for them. Never reward confident wording over "
-    "correctness. Respond with a single JSON object and nothing else."
+    "correctness. Be sceptical: assume the answer has a flaw until you have checked it "
+    "against the reference and every constraint, and say what the flaw is before scoring. "
+    "Most good answers deserve a 4; reserve 5 for answers where you found nothing to fix. "
+    "Respond with a single JSON object and nothing else."
 )
 
 JUDGE_PROMPT_TEMPLATE = """\
@@ -179,11 +182,11 @@ def judge_one(
             message = raw.choices[0].message
             text = message.content or ""
             if "{" not in text:
-                text = (
-                    getattr(message, "reasoning_content", None)
-                    or getattr(message, "reasoning", None)
-                    or text
-                )
+                for attr in ("reasoning_content", "reasoning"):
+                    value = getattr(message, attr, None)
+                    if isinstance(value, str) and value:
+                        text = value
+                        break
         verdict = parse_verdict(strip_reasoning(text) or text, len(prompt.rubric))
         if verdict is not None:
             verdict["judge"] = judge_model

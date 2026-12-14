@@ -56,7 +56,9 @@ def test_negative_check_weight_is_rejected():
 
 def test_prompts_with_rubric_stay_unscored_until_judged():
     assert final_score(0.8, None, needs_judge=True) is None
-    assert final_score(0.8, 0.5, needs_judge=True) == pytest.approx(68.0)
+    assert final_score(0.8, 0.5, needs_judge=True) == pytest.approx(
+        100 * (0.6 * 0.8 + 0.4 * 0.5**1.8), abs=0.01
+    )
     prompt = get_prompt_by_id("coding_007")
     res = BenchmarkResult(
         model="m",
@@ -70,7 +72,7 @@ def test_prompts_with_rubric_stay_unscored_until_judged():
     assert res.auto_score == 1.0 and res.final_score is None
     res.judge_score = 0.5
     _score_with_checks(res, prompt)  # rescoring keeps the verdict
-    assert res.final_score == pytest.approx(80.0)
+    assert res.final_score == pytest.approx(100 * (0.6 + 0.4 * 0.5**1.8), abs=0.01)
 
 
 def test_json_types_are_enforced():

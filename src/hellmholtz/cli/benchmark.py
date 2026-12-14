@@ -70,6 +70,11 @@ def register_benchmark_commands(app: typer.Typer) -> None:
             "--quick",
             help="Short tier: 20 representative prompts instead of the full suite",
         ),
+        hard: bool = typer.Option(
+            False,
+            "--hard",
+            help="Hard tier only: difficulty-3 prompts that separate the strong models",
+        ),
         judge_workers: int = typer.Option(
             6, help="Parallel judge requests (lower it if the API answers 429)"
         ),
@@ -102,6 +107,7 @@ def register_benchmark_commands(app: typer.Typer) -> None:
             resume=resume,
             judge_workers=judge_workers,
             quick=quick,
+            hard=hard,
             speed_probe=speed_probe,
         )
 
@@ -160,6 +166,7 @@ def _bench_impl(  # noqa: C901
     judge_workers: int = 6,
     quick: bool = False,
     speed_probe: bool = True,
+    hard: bool = False,
 ) -> None:
     """Implementation for bench command."""
     from hellmholtz.benchmark import run_benchmarks
@@ -193,6 +200,11 @@ def _bench_impl(  # noqa: C901
                     "Category validation failed",
                 )
             typer.echo(f"Using {len(prompts)} prompts from category '{prompts_category}'")
+        elif hard:
+            from hellmholtz.benchmark.prompts import get_hard_prompts
+
+            prompts = get_hard_prompts()
+            typer.echo(f"Using the hard tier: {len(prompts)} prompts")
         elif quick:
             from hellmholtz.benchmark.prompts import get_quick_prompts
 

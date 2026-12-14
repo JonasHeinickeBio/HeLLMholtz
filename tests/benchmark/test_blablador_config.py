@@ -509,8 +509,12 @@ class TestFetchHuggingfaceModelInfo:
         assert result is None
 
     def test_strips_whitespace(self):
-        with patch("hellmholtz.providers.blablador_config._fetch_hf_model_details") as mock_details:
+        with (
+            patch("hellmholtz.providers.blablador_config._fetch_hf_model_details") as mock_details,
+            patch("hellmholtz.providers.blablador_config._search_hf_model_candidates") as mock_search,
+        ):
             mock_details.return_value = None
+            mock_search.return_value = None
             _fetch_huggingface_model_info("  model  ")
             mock_details.assert_any_call("  model  ".strip())
 

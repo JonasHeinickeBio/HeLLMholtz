@@ -55,6 +55,7 @@ def test_rate_limit_buckets_follow_the_exact_model_string():
         ("alias-proteina-complexa", "molecular"),
         ("alias-clef", "systemone"),
         ("alias-ocr", "ocr"),
+        ("alias-cellgemma", "specialist"),
         ("Anonymizer: M-size ShinrAI PII 1.3", "anonymizer"),
     ],
 )

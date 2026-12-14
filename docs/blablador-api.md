@@ -38,7 +38,7 @@ Anything that takes a file is multipart; sending JSON there produces the mislead
 `missing 'model' in request body` 400. `/v1/files` and `/v1/batches` return 500: there is no batch API.
 
 HeLLMholtz tags every registry entry with a `model_kind` (inferred from its identifier by
-`infer_model_kind`). Only `chat` models are benchmarked for quality; `ocr` and `anonymizer` answer
+`infer_model_kind`). Only `chat` models are benchmarked for quality; `ocr`, `anonymizer` and `specialist` (CellGemma, which needs a fixed prompt format) answer
 on the chat endpoint but are not quality-benchmarked; the rest (`embedding`, `rerank`, `image`,
 `video`, `speech`, `transcription`, `systemone`, `geometry`, `molecular`) are rejected on chat with a
 message naming the right endpoint, and their availability is read from `/v1/models` instead of a

@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Hard tier.** 15 new difficulty-3 prompts (math, reasoning, coding with unit tests, instruction,
+  extraction, knowledge) and `hellm bench --hard`, because the first suite saturated at 95-100.
+
 - **Live availability.** `hourly-availability.yml` probes every Blablador chat alias once an hour
   with an 8-token request and publishes `availability.json`, a shields badge and a status image
   on the `status-data` branch; the README shows both. No hourly commits on `main`.

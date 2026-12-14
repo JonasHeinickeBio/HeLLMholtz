@@ -23,6 +23,23 @@ Every run gets a score from 0 to 100 built from two independent signals.
 * The overall score is the mean of the **category** means, so a category with many prompts does
   not dominate. The dashboard shows a 95% confidence interval.
 
+### Why the scoring is strict
+
+A first version saturated: 70 % of judge verdicts were perfect, 78 % of runs scored 99 or more and
+39 of 58 prompts were solved by at least 90 % of the models. Three measures keep the leaderboard
+critical (all in `benchmark/scoring.py`):
+
+* **Judge credit is non-linear.** The judge score counts as `judge ** 1.8`: a "minor flaw" (4/5)
+  is worth 0.60, "partly right" (3/5) 0.29, and only a flawless answer keeps full credit. The judge
+  is also told to assume a flaw until it has checked the answer, and to reserve 5 for answers where
+  it found nothing to fix.
+* **Prompts are weighted by difficulty** (easy 0.4, medium 1.0, hard 2.5) inside each category, so the
+  many easy prompts every model solves cannot push the field against the ceiling.
+* **A separate `Hard` score** (mean over the difficulty-3 prompts) is shown next to the overall score.
+
+Stored records keep their raw auto and judge scores; the leaderboard recomputes every final score
+under the current policy, so old and new runs are comparable.
+
 ### Judge design
 
 The judge never sees which model wrote the answer, receives a reference and rubric when the
@@ -91,6 +108,14 @@ python scripts/build_dashboard.py results/benchmark_X_evaluated.json
 otherwise shadow the real client. Reasoning models need a generous `--max-tokens` (4096) or
 they spend the budget thinking and return an empty answer. `HELLM_REQUEST_TIMEOUT` (default
 120 s) bounds each request.
+
+## Hard tier
+
+The first suite saturated: in December 2026 most strong models scored 95-100 and the leaderboard
+differences were within noise. `hellm bench --hard` runs the difficulty-3 prompts only (inclusion-
+exclusion counting, conditional probability, code that must survive edge cases, five simultaneous
+formatting constraints, a log aggregation). All are machine-checkable. The weekly workflow's full
+run includes them; their results merge into the leaderboard per model and prompt.
 
 ## Rate limits and model selection
 

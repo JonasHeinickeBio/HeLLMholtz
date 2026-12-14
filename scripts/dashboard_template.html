@@ -192,7 +192,7 @@ function table() {
   const get = r => sort.k === 'model' ? r.display.toLowerCase() : sort.k.startsWith('cat:') ? (r.categories[sort.k.slice(4)] ?? -1) : (r[sort.k] ?? -1);
   rows.sort((a, b) => { const x = get(a), y = get(b); return (x < y ? -1 : x > y ? 1 : 0) * sort.dir; });
   const cols = [['rank', '#'], ['model', 'Model'], ['score', 'Score'], ...D.categories.map(c => ['cat:' + c, cap(c)]),
-    ['reliability', 'Reliab. %'], ['prompts', 'Prompts'], ['speed_score', 'Speed'], ['ttft_s', 'TTFT s'], ['median_latency_s', 'Latency s'], ['decode_tps', 'Tok/s'], ['reasoning_share', 'Think %'], ['truncated_pct', 'Cut-off %']];
+    ['hard_score', 'Hard'], ['reliability', 'Reliab. %'], ['prompts', 'Prompts'], ['speed_score', 'Speed'], ['ttft_s', 'TTFT s'], ['median_latency_s', 'Latency s'], ['decode_tps', 'Tok/s'], ['reasoning_share', 'Think %'], ['truncated_pct', 'Cut-off %']];
   $('#lb thead').innerHTML = '<tr>' + cols.map(([k, t]) => `<th class="${k === 'model' ? 'l' : ''}" data-k="${k}" aria-sort="${sort.k === k ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'}">${esc(t)}${sort.k === k ? (sort.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
   $('#lb tbody').innerHTML = rows.map(r => {
     const d = r.delta ? ` <span class="${r.delta > 0 ? 'up' : 'down'}">${r.delta > 0 ? '▲' : '▼'}${Math.abs(r.delta).toFixed(1)}</span>` : '';
@@ -201,7 +201,7 @@ function table() {
       <td class="l">${liveDot(r.model)}${esc(r.display)} ${r.new ? '<span class="chip new">NEW</span>' : ''} <span class="chip">${esc(r.family)}</span></td>
       <td><span class="bar" style="width:${Math.round(r.score * .6)}px"></span><b>${f1(r.score)}</b><span class="sub"> ±${f1(r.ci95)}</span>${d}</td>
       ${D.categories.map(c => `<td class="heat" style="${heatStyle(r.categories[c])}">${r.categories[c] == null ? '–' : Math.round(r.categories[c])}</td>`).join('')}
-      <td>${f1(r.reliability)}</td><td>${r.prompts ?? '–'}</td><td>${r.speed_score ?? '–'}</td><td>${r.ttft_s ?? '–'}</td><td>${r.median_latency_s ?? '–'}</td><td>${r.decode_tps ?? r.tokens_per_sec ?? '–'}</td><td>${r.reasoning_share ?? '–'}</td><td>${r.truncated_pct ?? '–'}</td></tr>`;
+      <td>${r.hard_score == null ? '–' : f1(r.hard_score)}</td><td>${f1(r.reliability)}</td><td>${r.prompts ?? '–'}</td><td>${r.speed_score ?? '–'}</td><td>${r.ttft_s ?? '–'}</td><td>${r.median_latency_s ?? '–'}</td><td>${r.decode_tps ?? r.tokens_per_sec ?? '–'}</td><td>${r.reasoning_share ?? '–'}</td><td>${r.truncated_pct ?? '–'}</td></tr>`;
   }).join('') || '<tr><td class="empty" colspan="20">No models match.</td></tr>';
   $('#count').textContent = `${rows.length} of ${D.rows.length} models`;
 }

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 480" width="860" height="480" role="img" aria-label="Quality versus speed">
+<style>.bg{fill:#fff}.t{fill:#1f2328;font:600 15px system-ui,sans-serif}.s{fill:#59636e;font:12px system-ui,sans-serif}.l{fill:#1f2328;font:12px system-ui,sans-serif}.g{stroke:#d1d9e0;stroke-width:1}.f{stroke:#2f6fdb;stroke-width:1.5;fill:none;stroke-dasharray:4 3}.p{fill:#2f6fdb;fill-opacity:.8;stroke:#fff;stroke-width:1}.q{fill:#d97706;fill-opacity:.9;stroke:#fff}.c{font:600 11px system-ui,sans-serif;fill:#1f2328}@media (prefers-color-scheme:dark){.bg{fill:#0d1117}.t,.l,.c{fill:#e6edf3}.s{fill:#9198a1}.g{stroke:#30363d}.f{stroke:#5b9cf6}.p{fill:#5b9cf6;stroke:#0d1117}.q{fill:#f0a43a;stroke:#0d1117}}</style>
+<rect class="bg" width="860" height="480" rx="8"/>
+<text class="t" x="16" y="26">Quality vs. speed</text>
+<text class="s" x="16" y="44">2026-12-14 · up and to the right is better · dashed line: models nothing beats on both axes</text>
+<line class="g" x1="56" y1="64" x2="56" y2="432"/>
+<text class="s" x="56" y="452" text-anchor="middle">0</text>
+<line class="g" x1="251" y1="64" x2="251" y2="432"/>
+<text class="s" x="251" y="452" text-anchor="middle">25</text>
+<line class="g" x1="446" y1="64" x2="446" y2="432"/>
+<text class="s" x="446" y="452" text-anchor="middle">50</text>
+<line class="g" x1="641" y1="64" x2="641" y2="432"/>
+<text class="s" x="641" y="452" text-anchor="middle">75</text>
+<line class="g" x1="836" y1="64" x2="836" y2="432"/>
+<text class="s" x="836" y="452" text-anchor="middle">100</text>
+<line class="g" x1="56" y1="432" x2="836" y2="432"/>
+<text class="s" x="48" y="436" text-anchor="end">80</text>
+<line class="g" x1="56" y1="340" x2="836" y2="340"/>
+<text class="s" x="48" y="344" text-anchor="end">85</text>
+<line class="g" x1="56" y1="248" x2="836" y2="248"/>
+<text class="s" x="48" y="252" text-anchor="end">90</text>
+<line class="g" x1="56" y1="156" x2="836" y2="156"/>
+<text class="s" x="48" y="160" text-anchor="end">95</text>
+<line class="g" x1="56" y1="64" x2="836" y2="64"/>
+<text class="s" x="48" y="68" text-anchor="end">100</text>
+<text class="s" x="446" y="470" text-anchor="middle">speed score (time to first token and tokens/s, 0-100)</text>
+<text class="s" transform="translate(14 248) rotate(-90)" text-anchor="middle">quality score</text>
+<polyline class="f" points="699,96 780,109 836,111"/>
+<circle class="p" cx="699" cy="96" r="6"><title>deepseek-v4.1-flash-at-hzdr: score 98.3, speed 82</title></circle>
+<circle class="q" cx="607" cy="101" r="6"><title>alias-bienenelfe-1.1: score 98.0, speed 71</title></circle>
+<circle class="p" cx="572" cy="103" r="6"><title>alias-mimo-v2.6-pro: score 97.9, speed 66</title></circle>
+<circle class="q" cx="643" cy="109" r="6"><title>alias-arete: score 97.6, speed 75</title></circle>
+<circle class="p" cx="780" cy="109" r="6"><title>alias-qwen3.8-flash-next: score 97.5, speed 93</title></circle>
+<circle class="p" cx="836" cy="111" r="6"><title>alias-mimo-v2.6-flash: score 97.5, speed 100</title></circle>
+<circle class="p" cx="836" cy="112" r="6"><title>alias-code: score 97.4, speed 100</title></circle>
+<circle class="p" cx="836" cy="118" r="6"><title>alias-qwen38-quick: score 97.1, speed 100</title></circle>
+<circle class="p" cx="560" cy="120" r="6"><title>alias-huge: score 97.0, speed 65</title></circle>
+<circle class="p" cx="520" cy="122" r="6"><title>alias-qwen38-27b: score 96.9, speed 60</title></circle>
+<circle class="p" cx="541" cy="122" r="6"><title>alias-deepseek-v41-flash-booster: score 96.9, speed 62</title></circle>
+<circle class="p" cx="657" cy="123" r="6"><title>alias-hyperqwen: score 96.8, speed 77</title></circle>
+<circle class="p" cx="616" cy="125" r="6"><title>Qwen3.8-27B-FP8: score 96.7, speed 72</title></circle>
+<circle class="q" cx="527" cy="125" r="6"><title>alias-ergo: score 96.7, speed 60</title></circle>
+<circle class="p" cx="711" cy="135" r="6"><title>alias-large: score 96.2, speed 84</title></circle>
+<circle class="p" cx="795" cy="135" r="6"><title>alias-fast: score 96.2, speed 95</title></circle>
+<circle class="p" cx="656" cy="136" r="6"><title>alias-hyperqwen-27b: score 96.1, speed 77</title></circle>
+<circle class="q" cx="366" cy="156" r="6"><title>alias-qwen4-35b: score 95.0, speed 40</title></circle>
+<circle class="p" cx="751" cy="167" r="6"><title>alias-glm-5.3-flash: score 94.5, speed 89</title></circle>
+<circle class="p" cx="641" cy="177" r="6"><title>alias-aleph-kolibri-1: score 93.9, speed 75</title></circle>
+<circle class="p" cx="790" cy="229" r="6"><title>alias-medgemma: score 91.1, speed 94</title></circle>
+<circle class="p" cx="592" cy="234" r="6"><title>alias-eve: score 90.8, speed 69</title></circle>
+<circle class="p" cx="546" cy="358" r="6"><title>alias-mistral-large: score 84.2, speed 63</title></circle>
+<circle class="p" cx="418" cy="362" r="6"><title>alias-apertus: score 83.9, speed 46</title></circle>
+<circle class="p" cx="582" cy="386" r="6"><title>alias-apertus-70b: score 82.7, speed 67</title></circle>
+<circle class="p" cx="571" cy="432" r="6"><title>alias-kimi-k3-1m: score 63.7, speed 66</title></circle>
+<circle class="p" cx="676" cy="432" r="6"><title>alias-muse-spark: score 62.2, speed 80</title></circle>
+<circle class="q" cx="56" cy="432" r="6"><title>alias-science: score 25.0, speed 0</title></circle>
+<text class="l" x="709" y="97" text-anchor="start">deepseek-v4.1-flash-at</text>
+<text class="l" x="617" y="102" text-anchor="start">bienenelfe-1.1</text>
+<text class="l" x="826" y="112" text-anchor="end">mimo-v2.6-flash</text>
+</svg>

@@ -7,12 +7,12 @@ models:
     configured_tokens: 32768
     available: true
     accessible: true
-    latency: 0.243
+    latency: 0.235
     category: alias
     provider: blablador
     api_id: alias-apertus
-    last_checked: 1793811668.7890089
-    last_checked_datetime: '2026-11-04 18:01:08'
+    last_checked: 1797255450.3042643
+    last_checked_datetime: '2026-12-14 14:37:30'
   Apertus-8B-Instruct-2509:
     name: Apertus-8B-Instruct-2509
     description: A new swiss model from September 2025
@@ -25,8 +25,8 @@ models:
     category: instruction_tuned
     provider: blablador
     api_id: 15 - Apertus-8B-Instruct-2509 - A new swiss model from September 2025
-    last_checked: 1793811660.006526
-    last_checked_datetime: '2026-11-04 18:01:00'
+    last_checked: 1797255444.8298593
+    last_checked_datetime: '2026-12-14 14:37:24'
   alias-eve:
     name: alias-eve
     description: Alias for EVE-Instruct models
@@ -35,12 +35,12 @@ models:
     configured_tokens: 32768
     available: true
     accessible: true
-    latency: 0.47
+    latency: 0.204
     category: alias
     provider: blablador
     api_id: alias-eve
-    last_checked: 1793811669.0323377
-    last_checked_datetime: '2026-11-04 18:01:09'
+    last_checked: 1797255450.538955
+    last_checked_datetime: '2026-12-14 14:37:30'
   EVE-Instruct:
     name: EVE-Instruct
     description: Expert Earth Observation and Earth Science (ES) domains
@@ -53,8 +53,8 @@ models:
     category: instruction_tuned
     provider: blablador
     api_id: 20 - EVE-Instruct - Expert Earth Observation and Earth Science (ES) domains
-    last_checked: 1793811660.0176737
-    last_checked_datetime: '2026-11-04 18:01:00'
+    last_checked: 1797255444.8299024
+    last_checked_datetime: '2026-12-14 14:37:24'
   GPT-OSS-120b:
     name: GPT-OSS-120b
     description: an open model released by OpenAI in August 2025
@@ -67,8 +67,8 @@ models:
     category: base_model
     provider: blablador
     api_id: 01 - GPT-OSS-120b - an open model released by OpenAI in August 2025
-    last_checked: 1793811660.0177016
-    last_checked_datetime: '2026-11-04 18:01:00'
+    last_checked: 1797255444.8299127
+    last_checked_datetime: '2026-12-14 14:37:24'
   alias-fast:
     name: alias-fast
     description: Optimized for speed - fastest available model
@@ -81,8 +81,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-fast
-    last_checked: 1793811665.973499
-    last_checked_datetime: '2026-11-04 18:01:05'
+    last_checked: 1797255446.2907052
+    last_checked_datetime: '2026-12-14 14:37:26'
   MiniMax-M2.7:
     name: MiniMax-M2.7
     description: our best model as of April, 2026
@@ -95,8 +95,8 @@ models:
     category: other
     provider: blablador
     api_id: 01 - MiniMax-M2.7 - our best model as of April, 2026
-    last_checked: 1793811660.0177145
-    last_checked_datetime: '2026-11-04 18:01:00'
+    last_checked: 1797255444.8299181
+    last_checked_datetime: '2026-12-14 14:37:24'
   alias-huge:
     name: alias-huge
     description: Optimized for maximum capability - largest available model
@@ -109,8 +109,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-huge
-    last_checked: 1793811666.2223647
-    last_checked_datetime: '2026-11-04 18:01:06'
+    last_checked: 1797255449.2409687
+    last_checked_datetime: '2026-12-14 14:37:29'
   Qwen3.5-122B-A10B-FP8, general purpose large model:
     name: Qwen3.5-122B-A10B-FP8, general purpose large model
     description: ''
@@ -123,8 +123,8 @@ models:
     category: other
     provider: blablador
     api_id: 02 - Qwen3.5-122B-A10B-FP8, general purpose large model
-    last_checked: 1793811686.1275153
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.745817
+    last_checked_datetime: '2026-12-14 14:37:30'
   alias-large:
     name: alias-large
     description: Optimized for capability - most capable available model
@@ -137,8 +137,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-large
-    last_checked: 1793811666.0811822
-    last_checked_datetime: '2026-11-04 18:01:06'
+    last_checked: 1797255447.6812992
+    last_checked_datetime: '2026-12-14 14:37:27'
   alias-code:
     name: alias-code
     description: Optimized for coding tasks
@@ -151,8 +151,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-code
-    last_checked: 1793811666.8145323
-    last_checked_datetime: '2026-11-04 18:01:06'
+    last_checked: 1797255450.1781642
+    last_checked_datetime: '2026-12-14 14:37:30'
   Qwen3-Coder-Next-FP8 from Feb 2026:
     name: Qwen3-Coder-Next-FP8 from Feb 2026
     description: ''
@@ -165,8 +165,8 @@ models:
     category: other
     provider: blablador
     api_id: 09 - Qwen3-Coder-Next-FP8 from Feb 2026
-    last_checked: 1793811686.1275258
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.7458243
+    last_checked_datetime: '2026-12-14 14:37:30'
   alias-embeddings:
     name: alias-embeddings
     description: Optimized for text embeddings
@@ -179,8 +179,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-embeddings
-    last_checked: 1793811669.549802
-    last_checked_datetime: '2026-11-04 18:01:09'
+    last_checked: 1797255450.743645
+    last_checked_datetime: '2026-12-14 14:37:30'
   gpt-3.5-turbo:
     name: gpt-3.5-turbo
     description: Legacy GPT-3.5 Turbo model
@@ -193,8 +193,8 @@ models:
     category: other
     provider: blablador
     api_id: gpt-3.5-turbo
-    last_checked: 1793811669.5925882
-    last_checked_datetime: '2026-11-04 18:01:09'
+    last_checked: 1797255450.7443185
+    last_checked_datetime: '2026-12-14 14:37:30'
   text-davinci-003:
     name: text-davinci-003
     description: Legacy text generation model
@@ -207,8 +207,8 @@ models:
     category: other
     provider: blablador
     api_id: text-davinci-003
-    last_checked: 1793811669.6858094
-    last_checked_datetime: '2026-11-04 18:01:09'
+    last_checked: 1797255450.7448256
+    last_checked_datetime: '2026-12-14 14:37:30'
   text-embedding-ada-002:
     name: text-embedding-ada-002
     description: Legacy text embedding model
@@ -221,8 +221,8 @@ models:
     category: other
     provider: blablador
     api_id: text-embedding-ada-002
-    last_checked: 1793811686.0784183
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.7453055
+    last_checked_datetime: '2026-12-14 14:37:30'
   alias-qwen3-8b-embeddings:
     name: alias-qwen3-8b-embeddings
     description: Optimized for Qwen3 8B embeddings
@@ -235,8 +235,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-qwen3-8b-embeddings
-    last_checked: 1793811669.5021267
-    last_checked_datetime: '2026-11-04 18:01:09'
+    last_checked: 1797255450.7425265
+    last_checked_datetime: '2026-12-14 14:37:30'
   Qwen3.5-35B-A3B:
     name: Qwen3.5-35B-A3B
     description: Multimodal model from Feb 2026
@@ -249,8 +249,8 @@ models:
     category: base_model
     provider: blablador
     api_id: 07 - Qwen3.5-35B-A3B - Multimodal model from Feb 2026
-    last_checked: 1793811660.0177555
-    last_checked_datetime: '2026-11-04 18:01:00'
+    last_checked: 1797255444.8299346
+    last_checked_datetime: '2026-12-14 14:37:24'
   alias-qwen35-35b-a3b:
     name: alias-qwen35-35b-a3b
     description: Alias for Qwen3.5-35B-A3B
@@ -263,8 +263,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-qwen35-35b-a3b
-    last_checked: 1793811669.5497484
-    last_checked_datetime: '2026-11-04 18:01:09'
+    last_checked: 1797255450.7436142
+    last_checked_datetime: '2026-12-14 14:37:30'
   Mis:
     name: Mis
     description: Internal miscellaneous model
@@ -277,8 +277,8 @@ models:
     category: other
     provider: blablador
     api_id: 999 - Mis
-    last_checked: 1793811660.0177686
-    last_checked_datetime: '2026-11-04 18:01:00'
+    last_checked: 1797255444.8299391
+    last_checked_datetime: '2026-12-14 14:37:24'
   eve-instruct-4gpu:
     name: eve-instruct-4gpu
     description: EVE instruct deployment on 4 GPUs
@@ -291,8 +291,8 @@ models:
     category: instruction_tuned
     provider: blablador
     api_id: eve-instruct-4gpu
-    last_checked: 1793811660.0177803
-    last_checked_datetime: '2026-11-04 18:01:00'
+    last_checked: 1797255444.829944
+    last_checked_datetime: '2026-12-14 14:37:24'
   faster-whisper-large-v3:
     name: faster-whisper-large-v3
     description: Whisper large-v3 speech model
@@ -305,8 +305,8 @@ models:
     category: other
     provider: blablador
     api_id: faster-whisper-large-v3
-    last_checked: 1793811660.0177913
-    last_checked_datetime: '2026-11-04 18:01:00'
+    last_checked: 1797255444.829949
+    last_checked_datetime: '2026-12-14 14:37:24'
   nemotron-3-nano-omni-30b-bf16-262k-8gpu:
     name: nemotron-3-nano-omni-30b-bf16-262k-8gpu
     description: Nemotron omni 30B model
@@ -319,8 +319,8 @@ models:
     category: other
     provider: blablador
     api_id: nemotron-3-nano-omni-30b-bf16-262k-8gpu
-    last_checked: 1793811665.9734359
-    last_checked_datetime: '2026-11-04 18:01:05'
+    last_checked: 1797255446.290679
+    last_checked_datetime: '2026-12-14 14:37:26'
   Qwen3.6-35B-A3B-FP8:
     name: Qwen3.6-35B-A3B-FP8
     description: Multimodal model from Apr 2026
@@ -333,8 +333,8 @@ models:
     category: base_model
     provider: blablador
     api_id: 08 - Qwen3.6-35B-A3B-FP8 - Multimodal model from Apr 2026
-    last_checked: 1793811665.9734843
-    last_checked_datetime: '2026-11-04 18:01:05'
+    last_checked: 1797255446.290699
+    last_checked_datetime: '2026-12-14 14:37:26'
   alias-qwen36-35b:
     name: alias-qwen36-35b
     description: Alias for Qwen3.6-35B-A3B-FP8
@@ -347,8 +347,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-qwen36-35b
-    last_checked: 1793811669.5497887
-    last_checked_datetime: '2026-11-04 18:01:09'
+    last_checked: 1797255450.7436354
+    last_checked_datetime: '2026-12-14 14:37:30'
   Qwen3.5-122B-A10B-FP8:
     name: Qwen3.5-122B-A10B-FP8
     description: General-purpose large multimodal model
@@ -358,8 +358,8 @@ models:
     category: other
     provider: blablador
     api_id: 02 - Qwen3.5-122B-A10B-FP8 - General-purpose large multimodal model
-    last_checked: 1793811660.0177262
-    last_checked_datetime: '2026-11-04 18:01:00'
+    last_checked: 1797255444.8299239
+    last_checked_datetime: '2026-12-14 14:37:24'
   Qwen3-Coder-Next-FP8:
     name: Qwen3-Coder-Next-FP8
     description: Code model from Feb 2026
@@ -369,8 +369,8 @@ models:
     category: other
     provider: blablador
     api_id: 09 - Qwen3-Coder-Next-FP8 - Code model from Feb 2026
-    last_checked: 1793811660.0177433
-    last_checked_datetime: '2026-11-04 18:01:00'
+    last_checked: 1797255444.829929
+    last_checked_datetime: '2026-12-14 14:37:24'
   alias-function-call:
     name: alias-function-call
     description: Optimized for function calling tasks
@@ -380,8 +380,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-function-call
-    last_checked: 1793811669.592491
-    last_checked_datetime: '2026-11-04 18:01:09'
+    last_checked: 1797255450.7443001
+    last_checked_datetime: '2026-12-14 14:37:30'
   alias-laya:
     name: alias-laya
     description: System-One decision model (Jev-compatible) served via /v1/systemone
@@ -391,8 +391,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-laya
-    last_checked: 1793811669.592574
-    last_checked_datetime: '2026-11-04 18:01:09'
+    last_checked: 1797255450.7443123
+    last_checked_datetime: '2026-12-14 14:37:30'
   Ministral-3-14B-Instruct-2512:
     name: Ministral-3-14B-Instruct-2512
     description: Ministral 3 14B Instruct model from September 2025
@@ -402,8 +402,8 @@ models:
     category: base_model
     provider: blablador
     api_id: Ministral-3-14B-Instruct-2512
-    last_checked: 1793811686.1273985
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.7457652
+    last_checked_datetime: '2026-12-14 14:37:30'
   Qwen3 235:
     name: Qwen3 235
     description: Qwen3 235B model
@@ -413,8 +413,8 @@ models:
     category: other
     provider: blablador
     api_id: Qwen3 235
-    last_checked: 1793811686.127436
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.7457757
+    last_checked_datetime: '2026-12-14 14:37:30'
   Phi-4-multimodal-instruct:
     name: Phi-4-multimodal-instruct
     description: Phi-4 multimodal instruct model
@@ -424,8 +424,8 @@ models:
     category: instruction_tuned
     provider: blablador
     api_id: Phi-4-multimodal-instruct
-    last_checked: 1793811686.1274486
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.745781
+    last_checked_datetime: '2026-12-14 14:37:30'
   MiniMax-M2.1:
     name: MiniMax-M2.1
     description: MiniMax M2.1 model
@@ -435,8 +435,8 @@ models:
     category: other
     provider: blablador
     api_id: MiniMax-M2.1
-    last_checked: 1793811686.1274586
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.745786
+    last_checked_datetime: '2026-12-14 14:37:30'
   Qwen3-Coder-30B-A3B-Instruct:
     name: Qwen3-Coder-30B-A3B-Instruct
     description: Qwen3 Coder 30B A3B Instruct model
@@ -446,8 +446,8 @@ models:
     category: base_model
     provider: blablador
     api_id: Qwen3-Coder-30B-A3B-Instruct
-    last_checked: 1793811686.127468
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.7457902
+    last_checked_datetime: '2026-12-14 14:37:30'
   Devstral-Small-2-24B-Instruct-2512:
     name: Devstral-Small-2-24B-Instruct-2512
     description: Devstral Small 2 24B Instruct model from September 2025
@@ -457,8 +457,8 @@ models:
     category: instruction_tuned
     provider: blablador
     api_id: Devstral-Small-2-24B-Instruct-2512
-    last_checked: 1793811686.1274774
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.745795
+    last_checked_datetime: '2026-12-14 14:37:30'
   Qwen3-Next:
     name: Qwen3-Next
     description: Qwen3 Next generation model
@@ -468,8 +468,8 @@ models:
     category: other
     provider: blablador
     api_id: Qwen3-Next
-    last_checked: 1793811686.1274858
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.7458
+    last_checked_datetime: '2026-12-14 14:37:30'
   Qwen3-VL-32B-Instruct-FP8:
     name: Qwen3-VL-32B-Instruct-FP8
     description: Qwen3 VL 32B Instruct FP8 multimodal model
@@ -479,8 +479,8 @@ models:
     category: base_model
     provider: blablador
     api_id: Qwen3-VL-32B-Instruct-FP8
-    last_checked: 1793811686.1274939
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.7458045
+    last_checked_datetime: '2026-12-14 14:37:30'
   Tongyi-DeepResearch-30B-A3B:
     name: Tongyi-DeepResearch-30B-A3B
     description: Tongyi DeepResearch 30B A3B model
@@ -490,8 +490,8 @@ models:
     category: base_model
     provider: blablador
     api_id: Tongyi-DeepResearch-30B-A3B
-    last_checked: 1793811686.127502
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.745809
+    last_checked_datetime: '2026-12-14 14:37:30'
   Muse Glimmer 30b:
     name: Muse Glimmer 30b
     description: Model from Blablador API
@@ -501,8 +501,8 @@ models:
     category: other
     provider: blablador
     api_id: 10 - Muse Glimmer 30b - the newest META model as of August 11, 2026
-    last_checked: 1793811686.127559
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.7458308
+    last_checked_datetime: '2026-12-14 14:37:30'
   Qwen3.5-397B-A17B:
     name: Qwen3.5-397B-A17B
     description: Model from Blablador API
@@ -512,8 +512,8 @@ models:
     category: base_model
     provider: blablador
     api_id: 10 - Qwen3.5-397B-A17B
-    last_checked: 1793811686.12757
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.7458355
+    last_checked_datetime: '2026-12-14 14:37:30'
   MiniMax-M3-AWQ-INT4 (strube1-booster):
     name: MiniMax-M3-AWQ-INT4 (strube1-booster)
     description: Model from Blablador API
@@ -523,8 +523,8 @@ models:
     category: other
     provider: blablador
     api_id: 90 - MiniMax-M3-AWQ-INT4 (strube1-booster)
-    last_checked: 1793811686.1275787
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.7458403
+    last_checked_datetime: '2026-12-14 14:37:30'
   GLM-5.2-AWQ-INT4:
     name: GLM-5.2-AWQ-INT4
     description: Model from Blablador API
@@ -534,8 +534,8 @@ models:
     category: other
     provider: blablador
     api_id: 99 - GLM-5.2-AWQ-INT4
-    last_checked: 1793811686.1275873
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.7458458
+    last_checked_datetime: '2026-12-14 14:37:30'
   DeepSeek-V4-Flash-0731:
     name: DeepSeek-V4-Flash-0731
     description: Model from Blablador API
@@ -546,8 +546,8 @@ models:
     provider: blablador
     api_id: DeepSeek-V4-Flash-0731 - DeepSeek-V4-Flash-0731 - Model from Blablador
       API
-    last_checked: 1793811686.1275964
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.7458513
+    last_checked_datetime: '2026-12-14 14:37:30'
   alias-deepseek-v4-flash-0731:
     name: alias-deepseek-v4-flash-0731
     description: Model from Blablador API
@@ -558,8 +558,8 @@ models:
     provider: blablador
     api_id: alias-deepseek-v4-flash-0731 - alias-deepseek-v4-flash-0731 - Model from
       Blablador API
-    last_checked: 1793811686.1276047
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.7458563
+    last_checked_datetime: '2026-12-14 14:37:30'
   alias-glm-huge:
     name: alias-glm-huge
     description: Model from Blablador API
@@ -569,8 +569,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-glm-huge - alias-glm-huge - Model from Blablador API
-    last_checked: 1793811686.1276128
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.7458606
+    last_checked_datetime: '2026-12-14 14:37:30'
   alias-minimax-m3-awq-int4:
     name: alias-minimax-m3-awq-int4
     description: Model from Blablador API
@@ -581,8 +581,8 @@ models:
     provider: blablador
     api_id: alias-minimax-m3-awq-int4 - alias-minimax-m3-awq-int4 - Model from Blablador
       API
-    last_checked: 1793811686.127622
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.745865
+    last_checked_datetime: '2026-12-14 14:37:30'
   alias-muse:
     name: alias-muse
     description: Model from Blablador API
@@ -592,8 +592,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-muse - alias-muse - Model from Blablador API
-    last_checked: 1793811686.1276312
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.74587
+    last_checked_datetime: '2026-12-14 14:37:30'
   alias-qwen-huge:
     name: alias-qwen-huge
     description: Model from Blablador API
@@ -603,8 +603,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-qwen-huge - alias-qwen-huge - Model from Blablador API
-    last_checked: 1793811686.12764
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.7458746
+    last_checked_datetime: '2026-12-14 14:37:30'
   Kimi-K3-1M:
     name: Kimi-K3-1M
     description: Model from Blablador API
@@ -614,19 +614,19 @@ models:
     category: other
     provider: blablador
     api_id: Kimi-K3-1M - Kimi-K3-1M - Model from Blablador API
-    last_checked: 1793811686.1276488
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.7458794
+    last_checked_datetime: '2026-12-14 14:37:30'
   alias-kimi-k3-1m:
     name: alias-kimi-k3-1m
     description: Model from Blablador API
     tokens: 32768
     available: true
-    latency: 2.197
+    latency: null
     category: alias
     provider: blablador
     api_id: alias-kimi-k3-1m - alias-kimi-k3-1m - Model from Blablador API
-    last_checked: 1793811686.1276574
-    last_checked_datetime: '2026-11-04 18:01:26'
+    last_checked: 1797255450.7458844
+    last_checked_datetime: '2026-12-14 14:37:30'
   Qwen3.8-Flash-Next-NVFP4, general purpose large model:
     name: Qwen3.8-Flash-Next-NVFP4, general purpose large model
     description: Model from Blablador API
@@ -636,8 +636,8 @@ models:
     category: other
     provider: blablador
     api_id: 02 - Qwen3.8-Flash-Next-NVFP4, general purpose large model
-    last_checked: 1793811688.3244739
-    last_checked_datetime: '2026-11-04 18:01:28'
+    last_checked: 1797255453.6399763
+    last_checked_datetime: '2026-12-14 14:37:33'
   alias-qwen3.8-flash-next:
     name: alias-qwen3.8-flash-next
     description: Model from Blablador API
@@ -648,8 +648,8 @@ models:
     provider: blablador
     api_id: alias-qwen3.8-flash-next - alias-qwen3.8-flash-next - Model from Blablador
       API
-    last_checked: 1793811688.4604216
-    last_checked_datetime: '2026-11-04 18:01:28'
+    last_checked: 1797255457.3885381
+    last_checked_datetime: '2026-12-14 14:37:37'
   Qwen3.8-27B-FP8:
     name: Qwen3.8-27B-FP8
     description: Model from Blablador API
@@ -659,8 +659,8 @@ models:
     category: base_model
     provider: blablador
     api_id: 07 - Qwen3.8-27B-FP8 - Multimodal model from Aug 2026
-    last_checked: 1793811688.5988758
-    last_checked_datetime: '2026-11-04 18:01:28'
+    last_checked: 1797255457.5955749
+    last_checked_datetime: '2026-12-14 14:37:37'
   alias-qwen38-27b:
     name: alias-qwen38-27b
     description: Model from Blablador API
@@ -670,142 +670,142 @@ models:
     category: alias
     provider: blablador
     api_id: alias-qwen38-27b - alias-qwen38-27b - Model from Blablador API
-    last_checked: 1793811688.9778435
-    last_checked_datetime: '2026-11-04 18:01:28'
+    last_checked: 1797255458.3846047
+    last_checked_datetime: '2026-12-14 14:37:38'
   alias-default:
     name: alias-default
     description: Model from Blablador API
     tokens: 32768
-    available: true
+    available: false
     latency: null
     category: alias
     provider: blablador
     api_id: alias-default - alias-default - Model from Blablador API
-    last_checked: 1793811689.3692653
-    last_checked_datetime: '2026-11-04 18:01:29'
+    last_checked: 1797255458.7441728
+    last_checked_datetime: '2026-12-14 14:37:38'
   Aleph Kolibri:
     name: Aleph Kolibri
     description: Model from Blablador API
     tokens: 262144
-    available: true
+    available: false
     latency: null
     category: other
     provider: blablador
     api_id: 00 - Aleph Kolibri
-    last_checked: 1793811689.5519023
-    last_checked_datetime: '2026-11-04 18:01:29'
+    last_checked: 1797255458.7442107
+    last_checked_datetime: '2026-12-14 14:37:38'
   A good european model:
     name: A good european model
     description: Model from Blablador API
     tokens: 262144
-    available: true
+    available: false
     latency: null
     category: other
     provider: blablador
     api_id: 10 - A good european model - Mistral 4 Large
-    last_checked: 1793811689.7022562
-    last_checked_datetime: '2026-11-04 18:01:29'
+    last_checked: 1797255458.7442188
+    last_checked_datetime: '2026-12-14 14:37:38'
   DeepSeek-V4.1-Flash on JUWELS Booster:
     name: DeepSeek-V4.1-Flash on JUWELS Booster
     description: Model from Blablador API
     tokens: 1048576
-    available: true
+    available: false
     latency: null
     category: other
     provider: blablador
     api_id: 15 - DeepSeek-V4.1-Flash on JUWELS Booster
-    last_checked: 1793811690.0950654
-    last_checked_datetime: '2026-11-04 18:01:30'
+    last_checked: 1797255458.7442255
+    last_checked_datetime: '2026-12-14 14:37:38'
   MedGemma:
     name: MedGemma
     description: Model from Blablador API
     tokens: 131072
-    available: true
-    latency: 1.481
+    available: false
+    latency: null
     category: other
     provider: blablador
     api_id: 20 - MedGemma - A model for medical text and image comprehension to accelerate
       building healthcare-based AI applications
-    last_checked: 1793811690.5780327
-    last_checked_datetime: '2026-11-04 18:01:30'
+    last_checked: 1797255458.7442324
+    last_checked_datetime: '2026-12-14 14:37:38'
   'Swiss AI: Apertus-v1.5-70B':
     name: 'Swiss AI: Apertus-v1.5-70B'
     description: Model from Blablador API
     tokens: 262144
-    available: true
-    latency: 0.525
+    available: false
+    latency: null
     category: base_model
     provider: blablador
     api_id: '30 - Swiss AI: Apertus-v1.5-70B'
-    last_checked: 1793811692.0588486
-    last_checked_datetime: '2026-11-04 18:01:32'
+    last_checked: 1797255458.7442377
+    last_checked_datetime: '2026-12-14 14:37:38'
   MiMo-V2.6-Flash-RL on Juwels Booster:
     name: MiMo-V2.6-Flash-RL on Juwels Booster
     description: Model from Blablador API
     tokens: 1048576
-    available: true
+    available: false
     latency: null
     category: other
     provider: blablador
     api_id: 80 - MiMo-V2.6-Flash-RL on Juwels Booster
-    last_checked: 1793811692.5841558
-    last_checked_datetime: '2026-11-04 18:01:32'
+    last_checked: 1797255458.7442427
+    last_checked_datetime: '2026-12-14 14:37:38'
   MiMo-V2.6-Pro-RL on Juwels Booster:
     name: MiMo-V2.6-Pro-RL on Juwels Booster
     description: Model from Blablador API
     tokens: 1048576
-    available: true
+    available: false
     latency: null
     category: other
     provider: blablador
     api_id: 80 - MiMo-V2.6-Pro-RL on Juwels Booster
-    last_checked: 1793811692.7896428
-    last_checked_datetime: '2026-11-04 18:01:32'
+    last_checked: 1797255458.7442482
+    last_checked_datetime: '2026-12-14 14:37:38'
   Glm-5.3-Flash on Juwels Booster:
     name: Glm-5.3-Flash on Juwels Booster
     description: Model from Blablador API
     tokens: 1048576
-    available: true
+    available: false
     latency: null
     category: other
     provider: blablador
     api_id: 90 - Glm-5.3-Flash on Juwels Booster
-    last_checked: 1793811693.3638866
-    last_checked_datetime: '2026-11-04 18:01:33'
+    last_checked: 1797255458.7442532
+    last_checked_datetime: '2026-12-14 14:37:38'
   Kimi-K3 1M on Juwels Booster:
     name: Kimi-K3 1M on Juwels Booster
     description: Model from Blablador API
     tokens: 1048576
-    available: true
-    latency: 1.054
+    available: false
+    latency: null
     category: other
     provider: blablador
     api_id: 90 - Kimi-K3 1M on Juwels Booster
-    last_checked: 1793811693.8087018
-    last_checked_datetime: '2026-11-04 18:01:33'
+    last_checked: 1797255458.744259
+    last_checked_datetime: '2026-12-14 14:37:38'
   Qwen 3.8-27B on Juwels Booster:
     name: Qwen 3.8-27B on Juwels Booster
     description: Model from Blablador API
     tokens: 262144
-    available: true
+    available: false
     latency: null
     category: base_model
     provider: blablador
     api_id: 90 - Qwen 3.8-27B on Juwels Booster
-    last_checked: 1793811694.8626592
-    last_checked_datetime: '2026-11-04 18:01:34'
+    last_checked: 1797255458.7442636
+    last_checked_datetime: '2026-12-14 14:37:38'
   Qwen 3.8-Flash-Next-125B-AWQ-W4A16 on Juwels Booster:
     name: Qwen 3.8-Flash-Next-125B-AWQ-W4A16 on Juwels Booster
     description: Model from Blablador API
     tokens: 940000
-    available: true
+    available: false
     latency: null
     category: other
     provider: blablador
     api_id: 90 - Qwen 3.8-Flash-Next-125B-AWQ-W4A16 on Juwels Booster - An excellent
       model from September 2026
-    last_checked: 1793811695.1385024
-    last_checked_datetime: '2026-11-04 18:01:35'
+    last_checked: 1797255458.7442696
+    last_checked_datetime: '2026-12-14 14:37:38'
   FLUX.2-dev:
     name: FLUX.2-dev
     description: Model from Blablador API
@@ -815,8 +815,8 @@ models:
     category: other
     provider: blablador
     api_id: 999 - FLUX.2-dev - An image generator (Black Forest Labs)
-    last_checked: 1793811710.0773122
-    last_checked_datetime: '2026-11-04 18:01:50'
+    last_checked: 1797255458.744276
+    last_checked_datetime: '2026-12-14 14:37:38'
   Qwen-Image-2.1 on JUWELS Booster (generation + editing):
     name: Qwen-Image-2.1 on JUWELS Booster (generation + editing)
     description: Model from Blablador API
@@ -826,41 +826,41 @@ models:
     category: other
     provider: blablador
     api_id: 999 - Qwen-Image-2.1 on JUWELS Booster (generation + editing)
-    last_checked: 1793811759.9794781
-    last_checked_datetime: '2026-11-04 18:02:39'
+    last_checked: 1797255458.7452338
+    last_checked_datetime: '2026-12-14 14:37:38'
   'Anonymizer: M-size ShinrAI PII 1.3':
     name: 'Anonymizer: M-size ShinrAI PII 1.3'
     description: Model from Blablador API
     tokens: 32768
     available: true
-    latency: 16.599
+    latency: 0.082
     category: other
     provider: blablador
     api_id: 'Anonymizer: M-size ShinrAI PII 1.3'
-    last_checked: 1793811818.8586502
-    last_checked_datetime: '2026-11-04 18:03:38'
+    last_checked: 1797255458.7457767
+    last_checked_datetime: '2026-12-14 14:37:38'
   Built with Muse Spark Open:
     name: Built with Muse Spark Open
     description: Model from Blablador API
     tokens: 1048576
-    available: true
+    available: false
     latency: null
     category: other
     provider: blablador
     api_id: Muse-Spark-Open-816B-A42B - Built with Muse Spark Open
-    last_checked: 1793811835.458135
-    last_checked_datetime: '2026-11-04 18:03:55'
+    last_checked: 1797255458.8282754
+    last_checked_datetime: '2026-12-14 14:37:38'
   Swift-Qwen3.8-27b:
     name: Swift-Qwen3.8-27b
     description: Model from Blablador API
     tokens: 262144
-    available: true
+    available: false
     latency: null
     category: base_model
     provider: blablador
     api_id: Swift-Qwen3.8-27b - Swift-Qwen3.8-27b - Model from Blablador API
-    last_checked: 1793811835.8926039
-    last_checked_datetime: '2026-11-04 18:03:55'
+    last_checked: 1797255458.828324
+    last_checked_datetime: '2026-12-14 14:37:38'
   alias-aleph-kolibri-1:
     name: alias-aleph-kolibri-1
     description: Model from Blablador API
@@ -870,30 +870,30 @@ models:
     category: alias
     provider: blablador
     api_id: alias-aleph-kolibri-1 - alias-aleph-kolibri-1 - Model from Blablador API
-    last_checked: 1793811836.1304536
-    last_checked_datetime: '2026-11-04 18:03:56'
+    last_checked: 1797255458.8283334
+    last_checked_datetime: '2026-12-14 14:37:38'
   alias-anonymizer:
     name: alias-anonymizer
     description: Model from Blablador API
     tokens: 32768
     available: true
-    latency: 0.085
+    latency: 0.081
     category: alias
     provider: blablador
     api_id: alias-anonymizer - alias-anonymizer - Model from Blablador API
-    last_checked: 1793811836.270326
-    last_checked_datetime: '2026-11-04 18:03:56'
+    last_checked: 1797255459.0232463
+    last_checked_datetime: '2026-12-14 14:37:39'
   alias-apertus-70b:
     name: alias-apertus-70b
     description: Model from Blablador API
     tokens: 262144
     available: true
-    latency: 0.239
+    latency: 0.24
     category: alias
     provider: blablador
     api_id: alias-apertus-70b - alias-apertus-70b - Model from Blablador API
-    last_checked: 1793811836.355347
-    last_checked_datetime: '2026-11-04 18:03:56'
+    last_checked: 1797255459.104227
+    last_checked_datetime: '2026-12-14 14:37:39'
   alias-clef:
     name: alias-clef
     description: Model from Blablador API
@@ -903,8 +903,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-clef - alias-clef - Model from Blablador API
-    last_checked: 1793811836.59471
-    last_checked_datetime: '2026-11-04 18:03:56'
+    last_checked: 1797255459.344209
+    last_checked_datetime: '2026-12-14 14:37:39'
   alias-deepseek-v41-flash-booster:
     name: alias-deepseek-v41-flash-booster
     description: Model from Blablador API
@@ -915,8 +915,8 @@ models:
     provider: blablador
     api_id: alias-deepseek-v41-flash-booster - alias-deepseek-v41-flash-booster -
       Model from Blablador API
-    last_checked: 1793811836.6367083
-    last_checked_datetime: '2026-11-04 18:03:56'
+    last_checked: 1797255459.3452451
+    last_checked_datetime: '2026-12-14 14:37:39'
   alias-flux2:
     name: alias-flux2
     description: Model from Blablador API
@@ -926,8 +926,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-flux2 - alias-flux2 - Model from Blablador API
-    last_checked: 1793811837.245713
-    last_checked_datetime: '2026-11-04 18:03:57'
+    last_checked: 1797255462.5984056
+    last_checked_datetime: '2026-12-14 14:37:42'
   alias-glm-5.3-flash:
     name: alias-glm-5.3-flash
     description: Model from Blablador API
@@ -937,8 +937,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-glm-5.3-flash - alias-glm-5.3-flash - Model from Blablador API
-    last_checked: 1793811885.6956825
-    last_checked_datetime: '2026-11-04 18:04:45'
+    last_checked: 1797255462.5992525
+    last_checked_datetime: '2026-12-14 14:37:42'
   alias-hyperqwen:
     name: alias-hyperqwen
     description: Model from Blablador API
@@ -948,8 +948,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-hyperqwen - alias-hyperqwen - Model from Blablador API
-    last_checked: 1793811896.7111378
-    last_checked_datetime: '2026-11-04 18:04:56'
+    last_checked: 1797255462.897665
+    last_checked_datetime: '2026-12-14 14:37:42'
   alias-hyperqwen-27b:
     name: alias-hyperqwen-27b
     description: Model from Blablador API
@@ -959,8 +959,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-hyperqwen-27b - alias-hyperqwen-27b - Model from Blablador API
-    last_checked: 1793811896.9395247
-    last_checked_datetime: '2026-11-04 18:04:56'
+    last_checked: 1797255463.1184137
+    last_checked_datetime: '2026-12-14 14:37:43'
   alias-image:
     name: alias-image
     description: Model from Blablador API
@@ -970,19 +970,19 @@ models:
     category: alias
     provider: blablador
     api_id: alias-image - alias-image - Model from Blablador API
-    last_checked: 1793811897.1706042
-    last_checked_datetime: '2026-11-04 18:04:57'
+    last_checked: 1797255463.3436756
+    last_checked_datetime: '2026-12-14 14:37:43'
   alias-medgemma:
     name: alias-medgemma
     description: Model from Blablador API
     tokens: 131072
     available: true
-    latency: 16.059
+    latency: 0.103
     category: alias
     provider: blablador
     api_id: alias-medgemma - alias-medgemma - Model from Blablador API
-    last_checked: 1793811948.4338253
-    last_checked_datetime: '2026-11-04 18:05:48'
+    last_checked: 1797255463.344303
+    last_checked_datetime: '2026-12-14 14:37:43'
   alias-mimo-v2.6-flash:
     name: alias-mimo-v2.6-flash
     description: Model from Blablador API
@@ -992,8 +992,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-mimo-v2.6-flash - alias-mimo-v2.6-flash - Model from Blablador API
-    last_checked: 1793811964.4925168
-    last_checked_datetime: '2026-11-04 18:06:04'
+    last_checked: 1797255463.4476085
+    last_checked_datetime: '2026-12-14 14:37:43'
   alias-mimo-v2.6-pro:
     name: alias-mimo-v2.6-pro
     description: Model from Blablador API
@@ -1003,8 +1003,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-mimo-v2.6-pro - alias-mimo-v2.6-pro - Model from Blablador API
-    last_checked: 1793811964.93721
-    last_checked_datetime: '2026-11-04 18:06:04'
+    last_checked: 1797255463.5981834
+    last_checked_datetime: '2026-12-14 14:37:43'
   alias-mistral-large:
     name: alias-mistral-large
     description: Model from Blablador API
@@ -1014,8 +1014,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-mistral-large - alias-mistral-large - Model from Blablador API
-    last_checked: 1793811965.5301046
-    last_checked_datetime: '2026-11-04 18:06:05'
+    last_checked: 1797255464.5254273
+    last_checked_datetime: '2026-12-14 14:37:44'
   alias-muse-spark:
     name: alias-muse-spark
     description: Model from Blablador API
@@ -1025,19 +1025,19 @@ models:
     category: alias
     provider: blablador
     api_id: alias-muse-spark - alias-muse-spark - Model from Blablador API
-    last_checked: 1793811966.1469555
-    last_checked_datetime: '2026-11-04 18:06:06'
+    last_checked: 1797255475.5517607
+    last_checked_datetime: '2026-12-14 14:37:55'
   alias-ocr:
     name: alias-ocr
     description: Model from Blablador API
     tokens: 262144
     available: true
-    latency: 0.287
+    latency: 0.09
     category: alias
     provider: blablador
     api_id: alias-ocr - alias-ocr - Model from Blablador API
-    last_checked: 1793811966.5775785
-    last_checked_datetime: '2026-11-04 18:06:06'
+    last_checked: 1797255475.8710287
+    last_checked_datetime: '2026-12-14 14:37:55'
   alias-qwen3-4b-embeddings:
     name: alias-qwen3-4b-embeddings
     description: Model from Blablador API
@@ -1048,8 +1048,8 @@ models:
     provider: blablador
     api_id: alias-qwen3-4b-embeddings - alias-qwen3-4b-embeddings - Model from Blablador
       API
-    last_checked: 1793811966.8650854
-    last_checked_datetime: '2026-11-04 18:06:06'
+    last_checked: 1797255475.96124
+    last_checked_datetime: '2026-12-14 14:37:55'
   alias-qwen3-4b-reranker:
     name: alias-qwen3-4b-reranker
     description: Model from Blablador API
@@ -1060,8 +1060,8 @@ models:
     provider: blablador
     api_id: alias-qwen3-4b-reranker - alias-qwen3-4b-reranker - Model from Blablador
       API
-    last_checked: 1793811966.9088945
-    last_checked_datetime: '2026-11-04 18:06:06'
+    last_checked: 1797255475.962336
+    last_checked_datetime: '2026-12-14 14:37:55'
   alias-qwen3-4b-reranking:
     name: alias-qwen3-4b-reranking
     description: Model from Blablador API
@@ -1072,8 +1072,8 @@ models:
     provider: blablador
     api_id: alias-qwen3-4b-reranking - alias-qwen3-4b-reranking - Model from Blablador
       API
-    last_checked: 1793811966.951526
-    last_checked_datetime: '2026-11-04 18:06:06'
+    last_checked: 1797255475.9631376
+    last_checked_datetime: '2026-12-14 14:37:55'
   alias-qwen3-8b-reranking:
     name: alias-qwen3-8b-reranking
     description: Model from Blablador API
@@ -1084,19 +1084,19 @@ models:
     provider: blablador
     api_id: alias-qwen3-8b-reranking - alias-qwen3-8b-reranking - Model from Blablador
       API
-    last_checked: 1793811966.9945254
-    last_checked_datetime: '2026-11-04 18:06:06'
+    last_checked: 1797255475.9639144
+    last_checked_datetime: '2026-12-14 14:37:55'
   alias-qwen3.8-27b:
     name: alias-qwen3.8-27b
     description: Model from Blablador API
     tokens: 262144
-    available: true
+    available: false
     latency: null
     category: alias
     provider: blablador
     api_id: alias-qwen3.8-27b - alias-qwen3.8-27b - Model from Blablador API
-    last_checked: 1793811967.0359979
-    last_checked_datetime: '2026-11-04 18:06:07'
+    last_checked: 1797255475.9646516
+    last_checked_datetime: '2026-12-14 14:37:55'
   alias-qwen38-quick:
     name: alias-qwen38-quick
     description: Model from Blablador API
@@ -1106,8 +1106,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-qwen38-quick - alias-qwen38-quick - Model from Blablador API
-    last_checked: 1793811967.2779832
-    last_checked_datetime: '2026-11-04 18:06:07'
+    last_checked: 1797255475.9646678
+    last_checked_datetime: '2026-12-14 14:37:55'
   alias-video:
     name: alias-video
     description: Model from Blablador API
@@ -1117,8 +1117,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-video - alias-video - Model from Blablador API
-    last_checked: 1793811967.6115897
-    last_checked_datetime: '2026-11-04 18:06:07'
+    last_checked: 1797255476.1273954
+    last_checked_datetime: '2026-12-14 14:37:56'
   alias-voice-drama3:
     name: alias-voice-drama3
     description: Model from Blablador API
@@ -1128,8 +1128,8 @@ models:
     category: alias
     provider: blablador
     api_id: alias-voice-drama3 - alias-voice-drama3 - Model from Blablador API
-    last_checked: 1793811967.6540956
-    last_checked_datetime: '2026-11-04 18:06:07'
+    last_checked: 1797255476.1288488
+    last_checked_datetime: '2026-12-14 14:37:56'
   deepseek-v4.1-flash-at-hzdr:
     name: deepseek-v4.1-flash-at-hzdr
     description: Model from Blablador API
@@ -1140,42 +1140,406 @@ models:
     provider: blablador
     api_id: deepseek-v4.1-flash-at-hzdr - deepseek-v4.1-flash-at-hzdr - Model from
       Blablador API
-    last_checked: 1793811967.7785807
-    last_checked_datetime: '2026-11-04 18:06:07'
+    last_checked: 1797255476.1301203
+    last_checked_datetime: '2026-12-14 14:37:56'
   trustllm-v2-8b-sft:
     name: trustllm-v2-8b-sft
     description: Model from Blablador API
     tokens: 4096
-    available: true
-    latency: 0.49
+    available: false
+    latency: null
     category: other
     provider: blablador
     api_id: trustllm-v2-8b-sft - trustllm-v2-8b-sft - Model from Blablador API
-    last_checked: 1793811967.9898298
-    last_checked_datetime: '2026-11-04 18:06:07'
+    last_checked: 1797255476.578048
+    last_checked_datetime: '2026-12-14 14:37:56'
   trustllm-v2-8b-sft-8k:
     name: trustllm-v2-8b-sft-8k
     description: Model from Blablador API
     tokens: 8192
-    available: true
-    latency: 0.517
+    available: false
+    latency: null
     category: other
     provider: blablador
     api_id: trustllm-v2-8b-sft-8k - trustllm-v2-8b-sft-8k - Model from Blablador API
-    last_checked: 1793811968.4802957
-    last_checked_datetime: '2026-11-04 18:06:08'
+    last_checked: 1797255476.5780861
+    last_checked_datetime: '2026-12-14 14:37:56'
   trustllm-v2-8b-sft-mixb2-exp:
     name: trustllm-v2-8b-sft-mixb2-exp
     description: Model from Blablador API
     tokens: 8192
-    available: true
-    latency: 0.558
+    available: false
+    latency: null
     category: other
     provider: blablador
     api_id: trustllm-v2-8b-sft-mixb2-exp - trustllm-v2-8b-sft-mixb2-exp - Model from
       Blablador API
-    last_checked: 1793811968.997116
-    last_checked_datetime: '2026-11-04 18:06:08'
+    last_checked: 1797255476.5780954
+    last_checked_datetime: '2026-12-14 14:37:56'
+  Qwen4-35B:
+    name: Qwen4-35B
+    description: Model from Blablador API
+    tokens: 1048576
+    available: true
+    latency: null
+    category: other
+    provider: blablador
+    api_id: 07 - Qwen4-35B - Multimodal model from Dec 2026
+    last_checked: 1797255476.578132
+    last_checked_datetime: '2026-12-14 14:37:56'
+  alias-qwen4-35b:
+    name: alias-qwen4-35b
+    description: Model from Blablador API
+    tokens: 1048576
+    available: true
+    latency: null
+    category: alias
+    provider: blablador
+    api_id: alias-qwen4-35b
+    last_checked: 1797255508.1741757
+    last_checked_datetime: '2026-12-14 14:38:28'
+  fully open, many European languages, 256k context:
+    name: fully open, many European languages, 256k context
+    description: Model from Blablador API
+    tokens: 262144
+    available: true
+    latency: 0.323
+    category: other
+    provider: blablador
+    api_id: Apertus 1.5 70B (Swiss AI) - fully open, many European languages, 256k
+      context
+    last_checked: 1797255539.832861
+    last_checked_datetime: '2026-12-14 14:38:59'
+  German-made model, 256k context:
+    name: German-made model, 256k context
+    description: Model from Blablador API
+    tokens: 262144
+    available: true
+    latency: null
+    category: other
+    provider: blablador
+    api_id: Bienenelfe 1.1 (Aleph Alpha) - German-made model, 256k context
+    last_checked: 1797255540.1563623
+    last_checked_datetime: '2026-12-14 14:39:00'
+  single-cell perturbation response (Google DeepMind):
+    name: single-cell perturbation response (Google DeepMind)
+    description: Model from Blablador API
+    tokens: 16384
+    available: true
+    latency: 0.101
+    category: other
+    provider: blablador
+    api_id: CellGemma E4B - single-cell perturbation response (Google DeepMind)
+    last_checked: 1797255540.350387
+    last_checked_datetime: '2026-12-14 14:39:00'
+  fast reasoning & coding, 1M context:
+    name: fast reasoning & coding, 1M context
+    description: Model from Blablador API
+    tokens: 1048576
+    available: true
+    latency: null
+    category: other
+    provider: blablador
+    api_id: DeepSeek V4.1 Flash - fast reasoning & coding, 1M context
+    last_checked: 1797255540.4516664
+    last_checked_datetime: '2026-12-14 14:39:00'
+  Earth observation & Earth science expert, 128k context:
+    name: Earth observation & Earth science expert, 128k context
+    description: Model from Blablador API
+    tokens: 131072
+    available: true
+    latency: 0.297
+    category: other
+    provider: blablador
+    api_id: EVE - Earth observation & Earth science expert, 128k context
+    last_checked: 1797255540.7502093
+    last_checked_datetime: '2026-12-14 14:39:00'
+  coding & agentic tool use, 512k context:
+    name: coding & agentic tool use, 512k context
+    description: Model from Blablador API
+    tokens: 524288
+    available: true
+    latency: null
+    category: other
+    provider: blablador
+    api_id: Ergo (Amazon) - coding & agentic tool use, 512k context
+    last_checked: 1797255541.0471017
+    last_checked_datetime: '2026-12-14 14:39:01'
+  very fast general chat & coding, 1M context:
+    name: very fast general chat & coding, 1M context
+    description: Model from Blablador API
+    tokens: 1048576
+    available: true
+    latency: null
+    category: instruction_tuned
+    provider: blablador
+    api_id: GLM-5.3 Flash - very fast general chat & coding, 1M context
+    last_checked: 1797255541.6261358
+    last_checked_datetime: '2026-12-14 14:39:01'
+  'science: chemistry, materials, life sciences, 256k context':
+    name: 'science: chemistry, materials, life sciences, 256k context'
+    description: Model from Blablador API
+    tokens: 262144
+    available: true
+    latency: null
+    category: other
+    provider: blablador
+    api_id: 'Hydrogen 1.0 - science: chemistry, materials, life sciences, 256k context'
+    last_checked: 1797255541.9647377
+    last_checked_datetime: '2026-12-14 14:39:01'
+  'strongest all-rounder: reasoning, code, images, 1M context':
+    name: 'strongest all-rounder: reasoning, code, images, 1M context'
+    description: Model from Blablador API
+    tokens: 1048576
+    available: true
+    latency: null
+    category: other
+    provider: blablador
+    api_id: 'Kimi K3.1 Pro - strongest all-rounder: reasoning, code, images, 1M context'
+    last_checked: 1797255573.569025
+    last_checked_datetime: '2026-12-14 14:39:33'
+  medical text & image questions, 128k context:
+    name: medical text & image questions, 128k context
+    description: Model from Blablador API
+    tokens: 131072
+    available: true
+    latency: 0.105
+    category: other
+    provider: blablador
+    api_id: MedGemma 2 - medical text & image questions, 128k context
+    last_checked: 1797255577.205178
+    last_checked_datetime: '2026-12-14 14:39:37'
+  fastest reasoning model, 512k context:
+    name: fastest reasoning model, 512k context
+    description: Model from Blablador API
+    tokens: 524288
+    available: true
+    latency: null
+    category: other
+    provider: blablador
+    api_id: MiMo V2.6 Flash - fastest reasoning model, 512k context
+    last_checked: 1797255577.3103337
+    last_checked_datetime: '2026-12-14 14:39:37'
+  deep reasoning & math, 1M context:
+    name: deep reasoning & math, 1M context
+    description: Model from Blablador API
+    tokens: 1048576
+    available: true
+    latency: null
+    category: other
+    provider: blablador
+    api_id: MiMo V2.6 Pro - deep reasoning & math, 1M context
+    last_checked: 1797255577.4730115
+    last_checked_datetime: '2026-12-14 14:39:37'
+  European model, multilingual, 256k context:
+    name: European model, multilingual, 256k context
+    description: Model from Blablador API
+    tokens: 262144
+    available: true
+    latency: null
+    category: other
+    provider: blablador
+    api_id: Mistral 4 Large - European model, multilingual, 256k context
+    last_checked: 1797255578.1552763
+    last_checked_datetime: '2026-12-14 14:39:38'
+  large general model, 1M context:
+    name: large general model, 1M context
+    description: Model from Blablador API
+    tokens: 1048576
+    available: true
+    latency: null
+    category: other
+    provider: blablador
+    api_id: Muse Spark Open 816B - large general model, 1M context
+    last_checked: 1797255578.5400043
+    last_checked_datetime: '2026-12-14 14:39:38'
+  strong general model, ~940k context:
+    name: strong general model, ~940k context
+    description: Model from Blablador API
+    tokens: 940000
+    available: true
+    latency: null
+    category: other
+    provider: blablador
+    api_id: Qwen 3.8 Flash Next 125B - strong general model, ~940k context
+    last_checked: 1797255578.8679924
+    last_checked_datetime: '2026-12-14 14:39:38'
+  very fast everyday chat, code & images, 256k context:
+    name: very fast everyday chat, code & images, 256k context
+    description: Model from Blablador API
+    tokens: 262144
+    available: true
+    latency: null
+    category: instruction_tuned
+    provider: blablador
+    api_id: Qwen 4 35B - very fast everyday chat, code & images, 256k context
+    last_checked: 1797255579.353548
+    last_checked_datetime: '2026-12-14 14:39:39'
+  quick answers & code, 256k context:
+    name: quick answers & code, 256k context
+    description: Model from Blablador API
+    tokens: 262144
+    available: true
+    latency: null
+    category: other
+    provider: blablador
+    api_id: Swift Qwen 3.8 27B - quick answers & code, 256k context
+    last_checked: 1797255579.4554515
+    last_checked_datetime: '2026-12-14 14:39:39'
+  alias-arete:
+    name: alias-arete
+    description: Model from Blablador API
+    tokens: 150000
+    available: true
+    latency: null
+    category: alias
+    provider: blablador
+    api_id: alias-arete
+    last_checked: 1797255579.668865
+    last_checked_datetime: '2026-12-14 14:39:39'
+  alias-bienenelfe-1.1:
+    name: alias-bienenelfe-1.1
+    description: Model from Blablador API
+    tokens: 262144
+    available: true
+    latency: null
+    category: alias
+    provider: blablador
+    api_id: alias-bienenelfe-1.1
+    last_checked: 1797255579.890761
+    last_checked_datetime: '2026-12-14 14:39:39'
+  alias-bindcraft:
+    name: alias-bindcraft
+    description: Model from Blablador API
+    tokens: 32768
+    available: true
+    latency: null
+    category: alias
+    provider: blablador
+    api_id: alias-bindcraft
+    last_checked: 1797255580.0864866
+    last_checked_datetime: '2026-12-14 14:39:40'
+  alias-bioemu2:
+    name: alias-bioemu2
+    description: Model from Blablador API
+    tokens: 32768
+    available: true
+    latency: null
+    category: alias
+    provider: blablador
+    api_id: alias-bioemu2
+    last_checked: 1797255580.0878909
+    last_checked_datetime: '2026-12-14 14:39:40'
+  alias-cellgemma:
+    name: alias-cellgemma
+    description: Model from Blablador API
+    tokens: 16384
+    available: true
+    latency: 0.227
+    category: alias
+    provider: blablador
+    api_id: alias-cellgemma
+    last_checked: 1797255580.0886407
+    last_checked_datetime: '2026-12-14 14:39:40'
+  alias-ergo:
+    name: alias-ergo
+    description: Model from Blablador API
+    tokens: 524288
+    available: true
+    latency: null
+    category: alias
+    provider: blablador
+    api_id: alias-ergo
+    last_checked: 1797255580.3156674
+    last_checked_datetime: '2026-12-14 14:39:40'
+  alias-esmfold2:
+    name: alias-esmfold2
+    description: Model from Blablador API
+    tokens: 32768
+    available: true
+    latency: null
+    category: alias
+    provider: blablador
+    api_id: alias-esmfold2
+    last_checked: 1797255580.9615552
+    last_checked_datetime: '2026-12-14 14:39:40'
+  alias-hyper-arete:
+    name: alias-hyper-arete
+    description: Model from Blablador API
+    tokens: 150000
+    available: true
+    latency: null
+    category: alias
+    provider: blablador
+    api_id: alias-hyper-arete
+    last_checked: 1797255580.9626625
+    last_checked_datetime: '2026-12-14 14:39:40'
+  alias-kimi-k31-pro:
+    name: alias-kimi-k31-pro
+    description: Model from Blablador API
+    tokens: 1048576
+    available: true
+    latency: null
+    category: alias
+    provider: blablador
+    api_id: alias-kimi-k31-pro
+    last_checked: 1797255581.185684
+    last_checked_datetime: '2026-12-14 14:39:41'
+  alias-proteina-complexa:
+    name: alias-proteina-complexa
+    description: Model from Blablador API
+    tokens: 32768
+    available: true
+    latency: null
+    category: alias
+    provider: blablador
+    api_id: alias-proteina-complexa
+    last_checked: 1797255583.5097284
+    last_checked_datetime: '2026-12-14 14:39:43'
+  alias-rfdiffusion3:
+    name: alias-rfdiffusion3
+    description: Model from Blablador API
+    tokens: 32768
+    available: true
+    latency: null
+    category: alias
+    provider: blablador
+    api_id: alias-rfdiffusion3
+    last_checked: 1797255583.5107687
+    last_checked_datetime: '2026-12-14 14:39:43'
+  alias-science:
+    name: alias-science
+    description: Model from Blablador API
+    tokens: 262144
+    available: true
+    latency: null
+    category: alias
+    provider: blablador
+    api_id: alias-science
+    last_checked: 1797255583.5113862
+    last_checked_datetime: '2026-12-14 14:39:43'
+  alias-visual-geometry:
+    name: alias-visual-geometry
+    description: Model from Blablador API
+    tokens: 32768
+    available: true
+    latency: null
+    category: alias
+    provider: blablador
+    api_id: alias-visual-geometry
+    last_checked: 1797255615.2362487
+    last_checked_datetime: '2026-12-14 14:40:15'
+  vggt-omega-1b:
+    name: vggt-omega-1b
+    description: Model from Blablador API
+    tokens: 32768
+    available: true
+    latency: null
+    category: other
+    provider: blablador
+    api_id: vggt-omega-1b
+    last_checked: 1797255615.2372377
+    last_checked_datetime: '2026-12-14 14:40:15'
 Ministral-3-14B-Instruct-2512:
   name: Ministral-3-14B-Instruct-2512
   description: The latest Ministral from Dec.2.2025
@@ -1407,7 +1771,7 @@ text-embedding-ada-002:
   api_id: text-embedding-ada-002
   last_checked: 1770054414.3435717
 '# This file is automatically updated by the model availability checker': null
-'# Last updated': '2026-11-04'
-'# Total models': 99
-'# Working': 62
-'# Broken': 37
+'# Last updated': '2026-12-14'
+'# Total models': 132
+'# Working': 77
+'# Broken': 55

@@ -48,32 +48,31 @@ branch, so this image and the badge above stay current without commits to `main`
 <!-- LEADERBOARD:START -->
 [![Benchmark leaderboard](reports/leaderboard.svg)](https://jonasheinickebio.github.io/HeLLMholtz/benchmark/)
 
-_Updated 2026-11-05 · 41 models · 52 prompts · judges: checks only_
+[![Quality versus speed](reports/scatter.svg)](https://jonasheinickebio.github.io/HeLLMholtz/benchmark/)
 
-| # | Model | Score | Coding | Creative | Extraction | Instruction | Knowledge | Longcontext | Math | Medical | Multilingual | Reasoning | Safety | Reliab. | Latency |
-|--:|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| 🥇 | `deepseek-v4.1-flash-at-hzdr` | **98.4** | 100 | 98 | 100 | 96 | 96 | 100 | 100 | 97 | 100 | 95 | 100 | 100% | 1.0s |
-| 🥈 | `alias-mimo-v2.6-flash` | **98.2** | 100 | 97 | 100 | 96 | 96 | 100 | 100 | 97 | 100 | 95 | 100 | 100% | 3.3s |
-| 🥉 | `alias-mimo-v2.6-pro` | **97.9** | 100 | 98 | 100 | 96 | 92 | 100 | 100 | 97 | 100 | 95 | 99 | 100% | 16.1s |
-| 4 | `alias-hyperqwen` | **97.8** | 89 | 98 | 100 | 96 | 95 | 100 | 100 | 98 | 100 | 100 | 100 | 98% | 12.1s |
-| 5 | `DeepSeek-V4.1-Flash on JUWELS Booster` | **97.7** | 100 | 100 | 100 | 96 | 96 | 90 | 100 | 98 | 100 | 95 | 100 | 100% | 17.4s |
-| 6 | `alias-qwen3.8-flash-next` | **97.5** | 89 | 100 | 100 | 96 | 96 | 100 | 100 | 98 | 100 | 95 | 100 | 98% | 3.3s |
-| 7 | `alias-qwen38-quick` | **97.4** | 89 | 100 | 100 | 96 | 92 | 100 | 100 | 97 | 100 | 100 | 97 | 98% | 12.2s |
-| 8 | `alias-code` | **97.3** | 89 | 100 | 100 | 96 | 96 | 100 | 100 | 98 | 100 | 95 | 97 | 98% | 68.0s |
-| 9 | `alias-deepseek-v41-flash-booster` | **97.0** | 100 | 100 | 100 | 96 | 79 | 100 | 100 | 97 | 100 | 95 | 100 | 100% | 7.8s |
-| 10 | `alias-large` | **97.0** | 89 | 98 | 100 | 96 | 93 | 100 | 100 | 96 | 100 | 95 | 100 | 98% | 14.1s |
-| 11 | `MiMo-V2.6-Pro-RL on Juwels Booster` | **96.9** | 100 | 98 | 100 | 96 | 96 | 83 | 100 | 99 | 100 | 95 | 99 | 100% | 7.5s |
-| 12 | `alias-qwen38-27b` | **96.9** | 89 | 99 | 100 | 95 | 95 | 100 | 100 | 96 | 100 | 95 | 97 | 98% | 19.9s |
-| 13 | `Qwen3.8-27B-FP8` | **96.7** | 78 | 100 | 100 | 96 | 96 | 100 | 100 | 97 | 100 | 100 | 97 | 96% | 14.5s |
-| 14 | `Aleph Kolibri` | **96.7** | 89 | 97 | 100 | 96 | 95 | 100 | 100 | 93 | 100 | 95 | 99 | 98% | 20.0s |
-| 15 | `Qwen 3.8-Flash-Next-125B-AWQ-W4A16 on Juwels Booster` | **96.6** | 78 | 98 | 100 | 96 | 100 | 100 | 100 | 96 | 100 | 95 | 100 | 96% | 3.3s |
-| 16 | `Qwen 3.8-27B on Juwels Booster` | **96.4** | 78 | 97 | 100 | 96 | 95 | 100 | 100 | 96 | 100 | 100 | 99 | 98% | 6.5s |
-| 17 | `alias-huge` | **96.2** | 100 | 96 | 100 | 96 | 96 | 83 | 100 | 89 | 100 | 100 | 99 | 100% | 59.1s |
-| 18 | `alias-hyperqwen-27b` | **96.1** | 78 | 95 | 100 | 96 | 96 | 100 | 100 | 96 | 100 | 97 | 100 | 96% | 9.7s |
-| 19 | `alias-qwen3.8-27b` | **96.0** | 78 | 98 | 100 | 96 | 95 | 100 | 100 | 96 | 100 | 95 | 99 | 98% | 16.0s |
-| 20 | `MiMo-V2.6-Flash-RL on Juwels Booster` | **95.9** | 100 | 98 | 100 | 96 | 96 | 90 | 100 | 97 | 83 | 95 | 100 | 100% | 12.2s |
+[![Score by category](reports/heatmap.svg)](https://jonasheinickebio.github.io/HeLLMholtz/benchmark/)
 
-_Showing top 20 of 41. See the full dashboard for all models._
+_Updated 2026-12-14 · 28 models · 58 prompts · judges: alias-deepseek-v41-flash-booster, alias-huge_
+
+| # | Model | Score | Speed | TTFT | Tok/s | Reliab. | Prompts |
+|--:|:--|--:|--:|--:|--:|--:|--:|
+| 🥇 | `deepseek-v4.1-flash-at-hzdr` | **98.3** (▼0.1) | 82 | 1.0 s | 296 | 100% | 54 |
+| 🥈 | `alias-bienenelfe-1.1` 🆕 | **98.0** | 71 | 0.4 s | 44 | 100% | 58 |
+| 🥉 | `alias-mimo-v2.6-pro` | **97.9** | 66 | 0.8 s | 60 | 100% | 52 |
+| 4 | `alias-arete` 🆕 | **97.6** | 75 | 0.3 s | 50 | 98% | 58 |
+| 5 | `alias-qwen3.8-flash-next` | **97.5** | 93 | 0.1 s | 130 | 98% | 52 |
+| 6 | `alias-mimo-v2.6-flash` | **97.5** (▼0.8) | 100 | 0.2 s | 509 | 98% | 54 |
+| 7 | `alias-code` | **97.4** (▲0.2) | 100 | 0.2 s | 409 | 98% | 54 |
+| 8 | `alias-qwen38-quick` | **97.1** (▼0.3) | 100 | 0.2 s | 313 | 98% | 54 |
+| 9 | `alias-huge` | **97.0** (▲0.8) | 65 | 0.9 s | 64 | 100% | 54 |
+| 10 | `alias-qwen38-27b` | **96.9** | 60 | 0.3 s | 20 | 98% | 52 |
+| 11 | `alias-deepseek-v41-flash-booster` | **96.9** (▼0.2) | 62 | 0.6 s | 39 | 100% | 54 |
+| 12 | `alias-hyperqwen` | **96.8** (▼1.0) | 77 | 0.2 s | 50 | 96% | 54 |
+| 13 | `Qwen3.8-27B-FP8` | **96.7** | 72 | 0.2 s | 37 | 96% | 52 |
+| 14 | `alias-ergo` 🆕 | **96.7** | 60 | 0.5 s | 27 | 100% | 58 |
+| 15 | `alias-large` | **96.2** (▼0.8) | 84 | 0.2 s | 77 | 96% | 54 |
+
+_Showing top 15 of 28. See the full dashboard for all models._
 
 [Open the interactive dashboard →](https://jonasheinickebio.github.io/HeLLMholtz/benchmark/)
 <!-- LEADERBOARD:END -->

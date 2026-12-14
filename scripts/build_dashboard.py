@@ -133,7 +133,7 @@ def build_data(
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     prompts = {p.id: p for p in get_all_prompts()}
     cats = {pid: p.category for pid, p in prompts.items()}
-    rows = leaderboard(records, cats)
+    rows = leaderboard(records, cats, {pid: p.difficulty for pid, p in prompts.items()})
     categories = sorted({c for r in rows for c in r["categories"]})
 
     # per-model per-prompt detail (mean over replications, details from the best-scoring run)
@@ -236,8 +236,8 @@ def render_markdown(data: dict[str, Any], top: int = 15) -> str:
         f"_Updated {data['generated']} · {len(data['rows'])} models · {data['n_prompts']} prompts · "
         f"judges: {', '.join(data['judges']) or 'checks only'}_",
         "",
-        "| # | Model | Score | Speed | TTFT | Tok/s | Reliab. | Prompts |",
-        "|--:|:--|--:|--:|--:|--:|--:|--:|",
+        "| # | Model | Score | Hard | Speed | TTFT | Tok/s | Reliab. | Prompts |",
+        "|--:|:--|--:|--:|--:|--:|--:|--:|--:|",
     ]
     for r in data["rows"][:top]:
         badge = " 🆕" if r["new"] else ""
@@ -250,7 +250,7 @@ def render_markdown(data: dict[str, Any], top: int = 15) -> str:
 
         lines.append(
             f"| {medal(r['rank'])} | `{r['display']}`{badge} | **{r['score']:.1f}**{delta} | "
-            f"{fmt(r.get('speed_score'))} | {fmt(r.get('ttft_s'), 1, ' s')} | "
+            f"{fmt(r.get('hard_score'))} | {fmt(r.get('speed_score'))} | {fmt(r.get('ttft_s'), 1, ' s')} | "
             f"{fmt(r.get('decode_tps'))} | {r['reliability']:.0f}% | {r.get('prompts', '–')} |"
         )
     if len(data["rows"]) > top:

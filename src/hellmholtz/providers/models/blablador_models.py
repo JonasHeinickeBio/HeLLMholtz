@@ -24,7 +24,7 @@ KIND_ENDPOINTS: dict[str, str] = {
     "molecular": "/v1/responses with a JSON job request",
 }
 # Kinds that answer on /v1/chat/completions; only "chat" is benchmarked for quality.
-CHAT_CAPABLE_KINDS = frozenset({"chat", "ocr", "anonymizer"})
+CHAT_CAPABLE_KINDS = frozenset({"chat", "ocr", "anonymizer", "specialist"})
 
 
 # (kind, identifier prefixes, identifier substrings) checked in order against the
@@ -41,6 +41,8 @@ _KIND_RULES: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = (
     ("molecular", ("esmfold", "bioemu", "rfdiffusion", "bindcraft", "proteina"), ()),
     ("ocr", ("ocr",), ("lightonocr",)),
     ("anonymizer", ("anonymizer",), ()),
+    # Needs its own prompt format (one user message with a fixed structure): not a general chat model.
+    ("specialist", ("cellgemma",), ()),
 )
 
 
@@ -84,7 +86,7 @@ class BlabladorModel(BaseModel):
         max_context_tokens: Maximum context window size in tokens
         available: Whether the model is available (online check succeeded)
         model_kind: API surface of the model: 'chat' (OpenAI-compatible chat
-            completions), 'ocr' / 'anonymizer' (chat-style utilities), or a
+            completions), 'ocr' / 'anonymizer' / 'specialist' (chat-style utilities that are not quality-benchmarked), or a
             non-chat kind from KIND_ENDPOINTS such as 'systemone', 'embedding',
             'image' or 'molecular'. Left at 'chat' it is inferred from the name.
     """
