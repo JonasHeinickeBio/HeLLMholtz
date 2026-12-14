@@ -137,3 +137,27 @@ def test_a_hanging_probe_does_not_block_the_result(monkeypatch):
     assert _time.monotonic() - started < 10
     assert data["models"]["alias-fast"]["status"] == "up"
     assert data["models"]["alias-code"]["status"] == "down"
+
+
+def test_a_hanging_inventory_request_does_not_block_the_result(monkeypatch):
+    import threading
+    import time as _time
+
+    release = threading.Event()
+
+    def fake(url, key, body=None, timeout=90):
+        if url.endswith("/models"):
+            release.wait(30)
+            return 200, {"data": []}, 0.1
+        return 200, {"choices": [{}]}, 0.2
+
+    monkeypatch.setattr(mod, "_request", fake)
+    monkeypatch.setattr(mod, "INVENTORY_LIMIT", 0.5)
+    started = _time.monotonic()
+    try:
+        data = mod.build("https://api", "k", {"models": {"alias-fast": {"status": "up"}}}, workers=1)
+    finally:
+        release.set()
+    assert _time.monotonic() - started < 10
+    assert data["summary"]["api_reachable"] is False
+    assert data["models"]["alias-fast"]["status"] == "up"

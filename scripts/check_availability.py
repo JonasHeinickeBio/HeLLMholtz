@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor, wait
+from concurrent.futures import TimeoutError as FutureTimeout
 from datetime import UTC, datetime
 import html
 import importlib.util
@@ -36,6 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HISTORY_POINTS = 168  # one week of hourly points
 PROMPT = "Reply with the single word: ok"
 TIMEOUT = 90
+INVENTORY_LIMIT = 60  # wall-clock seconds for the /models request
 DEADLINE = 360  # seconds for all probes; the publish step must still fit into the job limit
 
 
@@ -102,7 +104,13 @@ def chat_aliases(listed: list[str]) -> list[str]:
 
 def build(base: str, key: str, previous: dict[str, Any], workers: int) -> dict[str, Any]:
     deadline = time.monotonic() + DEADLINE  # covers the inventory request too
-    code, payload, _ = _request(f"{base}/models", key)
+    inventory = ThreadPoolExecutor(max_workers=1)
+    pending = inventory.submit(_request, f"{base}/models", key)
+    try:
+        code, payload, _ = pending.result(timeout=INVENTORY_LIMIT)
+    except FutureTimeout:
+        code, payload = 0, None
+    inventory.shutdown(wait=False, cancel_futures=True)
     now = datetime.now(UTC)
     api_ok = code == 200 and bool(payload)
     if api_ok:
