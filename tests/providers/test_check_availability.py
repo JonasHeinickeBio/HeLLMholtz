@@ -161,3 +161,37 @@ def test_a_hanging_inventory_request_does_not_block_the_result(monkeypatch):
     assert _time.monotonic() - started < 10
     assert data["summary"]["api_reachable"] is False
     assert data["models"]["alias-fast"]["status"] == "up"
+
+
+def test_main_writes_files_and_exits_while_a_request_hangs(tmp_path):
+    import subprocess
+    import sys
+    import textwrap
+    import time as _time
+
+    script = Path(__file__).resolve().parents[2] / "scripts/check_availability.py"
+    runner = textwrap.dedent(
+        f"""
+        import importlib.util, sys, time
+        spec = importlib.util.spec_from_file_location("ca", {str(script)!r})
+        ca = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ca)
+        ca.INVENTORY_LIMIT = 0.5
+        def hang(*a, **k):
+            time.sleep(60)
+        ca._request = hang
+        sys.argv = ["check_availability.py", "--out", {str(tmp_path)!r}]
+        raise SystemExit(ca.main())
+        """
+    )
+    started = _time.monotonic()
+    proc = subprocess.run(  # noqa: S603  # nosec B603
+        [sys.executable, "-I", "-c", runner],
+        env={"BLABLADOR_API_KEY": "test-key", "PATH": ""},
+        capture_output=True,
+        timeout=30,
+    )
+    assert proc.returncode == 0, proc.stderr.decode()
+    assert _time.monotonic() - started < 25
+    for name in ("availability.json", "badge.json", "availability.svg"):
+        assert (tmp_path / name).stat().st_size > 0
