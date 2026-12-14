@@ -1,0 +1,65 @@
+name: Hourly Availability
+
+# One tiny request per Blablador chat alias, once an hour. The result is force-pushed to the
+# `status-data` branch (README badge, status image and dashboard read it from there), so the
+# default branch gets no hourly commits. The job needs no dependency install: it is ~20 s
+# of runner time per run.
+
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: availability
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        sparse-checkout: |
+          scripts
+          src/hellmholtz/providers
+        fetch-depth: 1
+
+    - name: Check for API key
+      id: keys
+      env:
+        KEY: ${{ secrets.BLABLADOR_API_KEY }}
+      run: |
+        if [ -n "$KEY" ]; then echo "available=true" >> "$GITHUB_OUTPUT"; else echo "::notice::BLABLADOR_API_KEY not set; skipping"; fi
+
+    - name: Fetch previous status
+      if: steps.keys.outputs.available == 'true'
+      run: |
+        git fetch --depth=1 origin status-data 2>/dev/null \
+          && git show FETCH_HEAD:availability.json > previous.json || echo '{}' > previous.json
+
+    - name: Probe the models
+      if: steps.keys.outputs.available == 'true'
+      env:
+        BLABLADOR_API_KEY: ${{ secrets.BLABLADOR_API_KEY }}
+        BLABLADOR_API_BASE: ${{ secrets.BLABLADOR_API_BASE }}
+      run: python3 -I scripts/check_availability.py --out status-out --previous previous.json
+
+    - name: Publish to the status-data branch
+      if: steps.keys.outputs.available == 'true'
+      env:
+        TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+      run: |
+        cd status-out
+        printf '# Live status data\n\nWritten hourly by `hourly-availability.yml`; this branch holds one commit.\n' > README.md
+        git init -q -b status-data
+        git config user.email "action@github.com"
+        git config user.name "GitHub Action"
+        git add -A
+        git commit -q -m "status: $(date -u +%Y-%m-%dT%H:%MZ)"
+        git push -q --force "https://x-access-token:${TOKEN}@github.com/${REPO}.git" status-data

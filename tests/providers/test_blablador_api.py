@@ -81,3 +81,39 @@ def test_retry_after_is_read_from_headers_and_text():
     assert _retry_after_seconds(Err("429")) == 42.0
     assert _retry_after_seconds(Exception("Too many requests, retry after 30 s")) == 30.0
     assert _retry_after_seconds(Exception("boom")) is None
+
+
+def test_pacing_spaces_requests_per_model(monkeypatch):
+    from hellmholtz.benchmark import pacing
+
+    monkeypatch.delenv("HELLM_NO_PACING", raising=False)
+    slept: list[float] = []
+    monkeypatch.setattr(pacing.time, "sleep", slept.append)
+    monkeypatch.setattr(pacing, "_next_slot", {})
+    assert pacing.min_interval("blablador:alias-fast") == pytest.approx(60 / (60 * 0.8))
+    pacing.wait_turn("blablador:alias-fast")
+    pacing.wait_turn("blablador:alias-fast")
+    assert slept and slept[0] == pytest.approx(1.25, abs=0.05)
+    assert pacing.wait_turn("openai:gpt-4o") == 0.0
+
+
+def test_selector_prefers_aliases_over_descriptive_names():
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location(
+        "select_models", Path(__file__).resolve().parents[2] / "scripts/select_models.py"
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    status = {
+        "models": {
+            "alias-fast": {"available": True},
+            "01 - GPT-OSS-120b - open": {"available": True},
+            "alias-embeddings": {"available": True},
+            "alias-esmfold2": {"available": True},
+            "alias-code": {"available": False},
+        }
+    }
+    assert mod.chat_models(status) == {"alias-fast"}
+    assert "01 - GPT-OSS-120b - open" in mod.chat_models(status, include_descriptive=True)

@@ -26,7 +26,9 @@ import sys
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import charts  # noqa: E402
 from hellmholtz.benchmark.prompts import get_all_prompts  # noqa: E402
 from hellmholtz.benchmark.scoring import (  # noqa: E402
     dedupe_attempts,
@@ -228,29 +230,28 @@ def medal(rank: int) -> str:
     return {1: "🥇", 2: "🥈", 3: "🥉"}.get(rank, str(rank))
 
 
-def render_markdown(data: dict[str, Any], top: int = 20) -> str:
+def render_markdown(data: dict[str, Any], top: int = 15) -> str:
+    """Compact README table; the heatmap carries the per-category scores."""
     lines = [
         f"_Updated {data['generated']} · {len(data['rows'])} models · {data['n_prompts']} prompts · "
         f"judges: {', '.join(data['judges']) or 'checks only'}_",
         "",
-        "| # | Model | Score | "
-        + " | ".join(c.capitalize() for c in data["categories"])
-        + " | Reliab. | Latency |",
-        "|--:|:--|--:|" + "--:|" * len(data["categories"]) + "--:|--:|",
+        "| # | Model | Score | Speed | TTFT | Tok/s | Reliab. | Prompts |",
+        "|--:|:--|--:|--:|--:|--:|--:|--:|",
     ]
     for r in data["rows"][:top]:
-        cells = " | ".join(
-            f"{r['categories'][c]:.0f}" if c in r["categories"] else "–"
-            for c in data["categories"]
-        )
         badge = " 🆕" if r["new"] else ""
         delta = ""
         if r["delta"]:
             delta = f" ({'▲' if r['delta'] > 0 else '▼'}{abs(r['delta']):.1f})"
-        lat = f"{r['median_latency_s']:.1f}s" if r["median_latency_s"] is not None else "–"
+
+        def fmt(v: Any, nd: int = 0, unit: str = "") -> str:
+            return "–" if v is None else f"{v:.{nd}f}{unit}"
+
         lines.append(
-            f"| {medal(r['rank'])} | `{r['display']}`{badge} | **{r['score']:.1f}**{delta} | {cells} | "
-            f"{r['reliability']:.0f}% | {lat} |"
+            f"| {medal(r['rank'])} | `{r['display']}`{badge} | **{r['score']:.1f}**{delta} | "
+            f"{fmt(r.get('speed_score'))} | {fmt(r.get('ttft_s'), 1, ' s')} | "
+            f"{fmt(r.get('decode_tps'))} | {r['reliability']:.0f}% | {r.get('prompts', '–')} |"
         )
     if len(data["rows"]) > top:
         lines.append(
@@ -314,6 +315,8 @@ def update_readme(readme: Path, markdown: str, svg_rel: str, dash_url: str) -> b
     block = (
         f"{README_START}\n"
         f"[![Benchmark leaderboard]({svg_rel})]({dash_url})\n\n"
+        f"[![Quality versus speed](reports/scatter.svg)]({dash_url})\n\n"
+        f"[![Score by category](reports/heatmap.svg)]({dash_url})\n\n"
         f"{markdown}\n"
         f"[Open the interactive dashboard →]({dash_url})\n"
         f"{README_END}"
@@ -398,6 +401,8 @@ def main(argv: list[str] | None = None) -> int:
         "# Benchmark leaderboard\n\n" + markdown, encoding="utf-8"
     )
     (args.reports_dir / "leaderboard.svg").write_text(render_svg(data), encoding="utf-8")
+    (args.reports_dir / "scatter.svg").write_text(charts.render_scatter(data), encoding="utf-8")
+    (args.reports_dir / "heatmap.svg").write_text(charts.render_heatmap(data), encoding="utf-8")
     changed = args.readme.exists() and update_readme(
         args.readme, markdown, "reports/leaderboard.svg", args.dashboard_url
     )

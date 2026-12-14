@@ -92,6 +92,26 @@ otherwise shadow the real client. Reasoning models need a generous `--max-tokens
 they spend the budget thinking and return an empty answer. `HELLM_REQUEST_TIMEOUT` (default
 120 s) bounds each request.
 
+## Rate limits and model selection
+
+Blablador limits requests per key and per exact model string (see
+[Blablador API](blablador-api.md#rate-limits)). The benchmark therefore
+
+* spaces requests per model at 80 % of the documented limit (`benchmark/pacing.py`, tier from
+  `BLABLADOR_RATE_TIER`, default `external`; `HELLM_NO_PACING=1` switches it off), for the
+  benchmark prompts and for every judge call;
+* waits for `Retry-After` on a 429 instead of hammering a model that is locked for 60-120 s;
+* selects aliases and bare ids only (`scripts/select_models.py`; `--include-descriptive` adds the
+  long display names), because descriptive names share the slow default bucket and duplicate the
+  alias of the same deployment.
+
+## Charts in the README
+
+`scripts/build_dashboard.py` also writes `reports/scatter.svg` (quality against speed with the
+Pareto frontier) and `reports/heatmap.svg` (score by category for the top models) through
+`scripts/charts.py`; the README block between the `LEADERBOARD` markers embeds them next to the
+leaderboard bars. All three follow the light and dark theme.
+
 ## Docs and wiki pages
 
 `scripts/build_docs.py` turns the dashboard data into `docs/performance.md`, the model table in
@@ -105,6 +125,7 @@ GitHub UI (Wiki tab -> Create the first page); until then the step is skipped.
 | Workflow | When | What |
 |---|---|---|
 | `daily-model-check.yml` | daily 02:00 UTC | Syncs the model registry and sends one 5-token request per listed model; commits `models_status.yaml`. No benchmarks |
+| `hourly-availability.yml` | hourly (minute 7) | One 8-token request per listed chat alias; force-pushes `availability.json`, `badge.json` and `availability.svg` to the `status-data` branch (README badge and status image, no commits to `main`). Needs no dependency install, about 20 s of runner time per run |
 | `weekly-benchmark.yml` | Sundays (quick), 1st of month (full), or manually | Benchmarks all (or only new / selected) models, judges, merges into the rolling `reports/results_latest.json`, rebuilds the dashboard + README leaderboard, commits, deploys to Pages |
 
 New models are merged per (model, prompt), so an "only new models" run adds them to the

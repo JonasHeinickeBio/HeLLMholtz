@@ -1,0 +1,46 @@
+"""README chart generators: valid SVG, sensible geometry, no crashes on sparse data."""
+
+import importlib.util
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+SPEC = importlib.util.spec_from_file_location(
+    "charts", Path(__file__).resolve().parents[2] / "scripts/charts.py"
+)
+charts = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(charts)
+
+
+def _data(n=12):
+    rows = [
+        {
+            "display": f"alias-model-{i}",
+            "score": 99 - i * 3,
+            "speed_score": 10 + i * 7,
+            "categories": {"coding": 90 - i, "math": None if i % 3 == 0 else 80},
+            "new": i == 0,
+        }
+        for i in range(n)
+    ]
+    return {"generated": "2026-12-14", "rows": rows, "categories": ["coding", "math"]}
+
+
+def test_pareto_keeps_only_unbeaten_points():
+    pts = [(1, 5, 0), (2, 4, 1), (3, 3, 2), (2, 2, 3)]
+    assert sorted(charts.pareto(pts)) == [0, 1, 2]
+
+
+def test_scatter_and_heatmap_are_well_formed_svg():
+    for svg in (charts.render_scatter(_data()), charts.render_heatmap(_data())):
+        root = ET.fromstring(svg)
+        assert root.tag.endswith("svg")
+    assert "alias-model-0".removeprefix("alias-") in charts.render_scatter(_data())
+
+
+def test_charts_survive_missing_speed_and_empty_rows():
+    data = _data(3)
+    for r in data["rows"]:
+        r["speed_score"] = None
+    ET.fromstring(charts.render_scatter(data))
+    ET.fromstring(charts.render_scatter({"generated": "x", "rows": [], "categories": []}))
+    ET.fromstring(charts.render_heatmap({"generated": "x", "rows": [], "categories": []}))

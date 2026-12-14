@@ -2,6 +2,7 @@
 
 <div align="center">
 
+[![Models up](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FJonasHeinickeBio%2FHeLLMholtz%2Fstatus-data%2Fbadge.json)](#live-status)
 [![Python Version](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 [![PyPI Version](https://img.shields.io/pypi/v/hellmholtz.svg)](https://pypi.org/project/hellmholtz/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -19,8 +20,6 @@ A comprehensive Python package for unified LLM access, benchmarking, evaluation,
 
 </div>
 
-A comprehensive Python package for unified LLM access, benchmarking, evaluation, and reporting. Built on top of `aisuite` with specialized support for Helmholtz Blablador models.
-
 ## Features
 
 - **Unified Client**: Single interface for OpenAI, Google, Anthropic, Ollama, and Helmholtz Blablador models
@@ -35,6 +34,14 @@ A comprehensive Python package for unified LLM access, benchmarking, evaluation,
 - **LiteLLM Proxy**: Built-in proxy server for model routing and load balancing
 - **Throughput Testing**: Performance benchmarking for high-throughput scenarios
 - **Model Discovery**: Dynamic model listing and availability checking (19+ BLABLADOR models currently available)
+
+## Live Status
+
+A tiny request (`Reply with the single word: ok`, 8 tokens) goes to every Blablador chat alias once an hour
+([workflow](.github/workflows/hourly-availability.yml)). The result is published on the `status-data`
+branch, so this image and the badge above stay current without commits to `main`.
+
+[![Live Blablador model availability](https://raw.githubusercontent.com/JonasHeinickeBio/HeLLMholtz/status-data/availability.svg)](https://raw.githubusercontent.com/JonasHeinickeBio/HeLLMholtz/status-data/availability.json)
 
 ## Model Leaderboard
 

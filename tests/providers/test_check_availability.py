@@ -1,0 +1,71 @@
+"""The hourly availability probe: classification, delisting and published artefacts."""
+
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+SPEC = importlib.util.spec_from_file_location(
+    "check_availability", Path(__file__).resolve().parents[2] / "scripts/check_availability.py"
+)
+mod = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(mod)
+
+
+def test_only_stable_chat_aliases_are_probed():
+    listed = [
+        "alias-fast",
+        "alias-embeddings",
+        "alias-esmfold2",
+        "alias-ocr",
+        "01 - GPT-OSS-120b - open",
+        "deepseek-v4.1-flash-at-hzdr",
+    ]
+    assert mod.chat_aliases(listed) == ["alias-fast", "alias-ocr", "deepseek-v4.1-flash-at-hzdr"]
+
+
+def test_probe_classifies_responses(monkeypatch):
+    replies = iter(
+        [
+            (200, {"choices": [{}]}, 0.4),
+            (429, None, 0.1),
+            (502, None, 60.0),
+            (0, None, 90.0),
+        ]
+    )
+    monkeypatch.setattr(mod, "_request", lambda *a, **k: next(replies))
+    assert [mod.probe("b", "k", "m")["status"] for _ in range(4)] == [
+        "up",
+        "limited",
+        "down",
+        "down",
+    ]
+
+
+def test_build_marks_delisted_models_and_keeps_history(monkeypatch):
+    def fake(url, key, body=None):
+        if url.endswith("/models"):
+            return 200, {"data": [{"id": "alias-fast"}, {"id": "alias-code"}]}, 0.1
+        return (200, {"choices": [{}]}, 0.3) if body["model"] == "alias-fast" else (502, None, 1.0)
+
+    monkeypatch.setattr(mod, "_request", fake)
+    previous = {
+        "models": {"alias-old": {"status": "up"}},
+        "history": [{"t": "x", "up": 1, "probed": 1}],
+    }
+    data = mod.build("https://api", "k", previous, workers=2)
+    assert data["models"]["alias-fast"]["status"] == "up"
+    assert data["models"]["alias-code"]["status"] == "down"
+    assert data["models"]["alias-old"]["status"] == "gone"
+    assert data["summary"]["up"] == 1 and data["summary"]["down"] == 2
+    assert len(data["history"]) == 2
+    assert mod.badge(data)["message"] == "1/3"
+    image = mod.svg(data)
+    assert image.startswith("<svg") and "alias-fast" in image and "gone" in image
+
+
+def test_badge_when_api_unreachable(monkeypatch):
+    monkeypatch.setattr(mod, "_request", lambda *a, **k: (0, None, 1.0))
+    data = mod.build("https://api", "k", {}, workers=1)
+    assert mod.badge(data)["message"] == "API unreachable"
+    assert data["summary"]["probed"] == 0

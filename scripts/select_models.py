@@ -23,8 +23,18 @@ import yaml
 from hellmholtz.providers.models.blablador_models import infer_model_kind
 
 
-def chat_models(status: dict[str, Any]) -> set[str]:
-    """Available models that answer chat and are worth a quality benchmark."""
+def is_descriptive(name: str) -> bool:
+    """Long display names ("90 - Kimi-K3 1M on Juwels Booster"); aliases and bare ids are not."""
+    return " " in name
+
+
+def chat_models(status: dict[str, Any], include_descriptive: bool = False) -> set[str]:
+    """Available models that answer chat and are worth a quality benchmark.
+
+    Blablador rate-limits per exact model string and gives every descriptive name the slow
+    default bucket (20 requests/min), while the same deployment is also reachable through an
+    alias. Descriptive names are therefore skipped unless asked for.
+    """
     models = (status or {}).get("models", {})
     return {
         name
@@ -33,6 +43,7 @@ def chat_models(status: dict[str, Any]) -> set[str]:
         and info.get("available")
         and "," not in name
         and infer_model_kind(name) == "chat"
+        and (include_descriptive or not is_descriptive(name))
     }
 
 
@@ -56,11 +67,17 @@ def main() -> int:
         "--new-since", default=None, help="git ref; keep only newly available models"
     )
     parser.add_argument("--models", default=None, help="comma-separated subset of model names")
+    parser.add_argument(
+        "--include-descriptive",
+        action="store_true",
+        help="also select long display names (they share the slow default rate limit)",
+    )
     args = parser.parse_args()
+    descriptive = args.include_descriptive
 
-    names = chat_models(yaml.safe_load(args.status.read_text()) or {})
+    names = chat_models(yaml.safe_load(args.status.read_text()) or {}, descriptive)
     if args.new_since:
-        names -= chat_models(load_at_ref(args.status, args.new_since))
+        names -= chat_models(load_at_ref(args.status, args.new_since), descriptive)
     if args.models:
         wanted = {
             m.strip().removeprefix("blablador:") for m in args.models.split(",") if m.strip()

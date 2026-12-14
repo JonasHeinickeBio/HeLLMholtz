@@ -14,6 +14,7 @@ from typing import Any
 from tqdm import tqdm
 
 from hellmholtz.benchmark.checks import auto_score, run_checks
+from hellmholtz.benchmark.pacing import wait_turn
 from hellmholtz.benchmark.scoring import final_score
 from hellmholtz.client import chat_raw
 from hellmholtz.core.prompts import Prompt
@@ -325,6 +326,7 @@ def run_benchmarks(  # noqa: C901
                                 msg: list[dict[str, str]] = messages,
                                 kw: dict[str, Any] = call_kwargs,
                             ) -> Any:
+                                wait_turn(m)
                                 return chat_raw(model=m, messages=msg, **kw)
 
                             response = _retry_with_backoff(_make_api_call, max_retries=3)

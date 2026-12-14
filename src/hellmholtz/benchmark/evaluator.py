@@ -16,6 +16,7 @@ import re
 from typing import Any
 
 from hellmholtz.benchmark.checks import strip_reasoning
+from hellmholtz.benchmark.pacing import wait_turn
 from hellmholtz.benchmark.runner import BenchmarkResult, _retry_with_backoff
 from hellmholtz.benchmark.scoring import final_score, judge_score, rating_from_score
 from hellmholtz.client import chat_raw
@@ -160,9 +161,15 @@ def judge_one(
     for attempt in range(3):
         try:
             raw = _retry_with_backoff(
-                lambda: chat_raw(
-                    model=judge_model, messages=messages, temperature=0.0, max_tokens=max_tokens
-                )
+                lambda: (
+                    wait_turn(judge_model),
+                    chat_raw(
+                        model=judge_model,
+                        messages=messages,
+                        temperature=0.0,
+                        max_tokens=max_tokens,
+                    ),
+                )[1]
             )
         except Exception as exc:
             logger.warning("Judge %s failed on %s: %s", judge_model, prompt.id, exc)

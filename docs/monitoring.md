@@ -11,6 +11,13 @@ The monitoring system provides:
 - **Accessibility Testing**: Test actual model accessibility with real API calls
 - **Health Monitoring**: Monitor API endpoints and model status
 
+## Live status
+
+The `hourly-availability.yml` workflow sends one tiny request to every Blablador chat alias each hour
+and publishes the result on the `status-data` branch: `availability.json` (status, HTTP code and latency
+per model plus a week of hourly points), `badge.json` (the README badge) and `availability.svg`.
+Run it locally with `python3 -I scripts/check_availability.py --out status-out`.
+
 ## Python API
 
 ### Basic Monitoring
