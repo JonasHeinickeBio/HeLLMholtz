@@ -1,6 +1,6 @@
 # Benchmark leaderboard
 
-_Updated 2026-12-14 · 28 models · 73 prompts · judges: checks only_
+_Updated 2026-12-14 · 28 models · 73 prompts · judges: alias-deepseek-v41-flash-booster, alias-huge_
 
 | # | Model | Score | Hard | Speed | TTFT | Tok/s | Reliab. | Prompts |
 |--:|:--|--:|--:|--:|--:|--:|--:|--:|

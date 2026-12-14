@@ -52,7 +52,7 @@ branch, so this image and the badge above stay current without commits to `main`
 
 [![Score by category](reports/heatmap.svg)](https://jonasheinickebio.github.io/HeLLMholtz/benchmark/)
 
-_Updated 2026-12-14 · 28 models · 73 prompts · judges: checks only_
+_Updated 2026-12-14 · 28 models · 73 prompts · judges: alias-deepseek-v41-flash-booster, alias-huge_
 
 | # | Model | Score | Hard | Speed | TTFT | Tok/s | Reliab. | Prompts |
 |--:|:--|--:|--:|--:|--:|--:|--:|--:|

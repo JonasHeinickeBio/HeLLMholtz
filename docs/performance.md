@@ -1,6 +1,6 @@
 # Model performance
 
-_Updated 2026-12-14 · 28 models · 73 prompts · judges: checks only_
+_Updated 2026-12-14 · 28 models · 73 prompts · judges: alias-deepseek-v41-flash-booster, alias-huge_
 
 - **Best overall:** `alias-mimo-v2.6-flash` with **97.9** points
 - **Fastest of the top group (within 5 points of #1):** `alias-mimo-v2.6-flash` - 0.26 s to first token, 660 tok/s
