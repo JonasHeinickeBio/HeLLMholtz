@@ -199,9 +199,25 @@ def sync_models(
         if name in config_names_set or short_id in config_ids_set:
             unchanged_models.append(full_api_id)
 
+    known_context = {model.name: model.max_context_tokens for model in KNOWN_MODELS}
+    context_changes: list[str] = []
+    for model_data in api_models_data:
+        if not isinstance(model_data, dict) or not model_data.get("id"):
+            continue
+        reported = model_data.get("max_model_len") or model_data.get("context_length")
+        model_name = _extract_model_name_from_api_id(model_data["id"])
+        if (
+            isinstance(reported, int)
+            and reported > 0
+            and model_name in known_context
+            and known_context[model_name] != reported
+        ):
+            context_changes.append(f"{model_name}: {known_context[model_name]} -> {reported}")
+
     result["new_models"] = sorted(new_api_models)
     result["removed_models"] = sorted(removed_models)
     result["unchanged_models"] = sorted(unchanged_models)
+    result["context_changes"] = sorted(context_changes)
 
     # Generate actions
     actions = []
@@ -216,6 +232,11 @@ def sync_models(
         for model_name in sorted(removed_models):
             actions.append(f"    - {model_name}")
 
+    if context_changes:
+        actions.append(f"  - Update the context size of {len(context_changes)} models")
+        for change in sorted(context_changes):
+            actions.append(f"    - {change}")
+
     if unchanged_models:
         actions.append(f"  - Keep {len(unchanged_models)} unchanged models")
 
@@ -228,8 +249,9 @@ def sync_models(
         "new_count": len(new_api_models),
         "removed_count": len(removed_models),
         "unchanged_count": len(unchanged_models),
+        "context_changes_count": len(context_changes),
         "sync_status": "up-to-date"
-        if not new_api_models and not removed_models
+        if not new_api_models and not removed_models and not context_changes
         else "needs-update",
     }
 
@@ -243,7 +265,9 @@ def sync_models(
     # Store dry-run result
     if dry_run:
         result["dry_run"] = True
-        result["would_update"] = len(new_api_models) > 0 or len(removed_models) > 0
+        result["would_update"] = (
+            len(new_api_models) > 0 or len(removed_models) > 0 or len(context_changes) > 0
+        )
 
     return result
 

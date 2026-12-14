@@ -69,3 +69,22 @@ def test_badge_when_api_unreachable(monkeypatch):
     data = mod.build("https://api", "k", {}, workers=1)
     assert mod.badge(data)["message"] == "API unreachable"
     assert data["summary"]["probed"] == 0
+
+
+def test_failed_inventory_does_not_delist_known_models(monkeypatch):
+    def fake(url, key, body=None):
+        if url.endswith("/models"):
+            return 503, None, 0.1
+        return 200, {"choices": [{}]}, 0.2
+
+    monkeypatch.setattr(mod, "_request", fake)
+    previous = {"models": {"alias-fast": {"status": "up"}}, "history": []}
+    data = mod.build("https://api", "k", previous, workers=1)
+    assert data["summary"]["api_reachable"] is False
+    assert data["models"]["alias-fast"]["status"] == "up"
+
+
+def test_probes_after_the_deadline_are_reported_down(monkeypatch):
+    monkeypatch.setattr(mod, "_request", lambda *a, **k: pytest.fail("no request expected"))
+    result = mod.probe("b", "k", "m", deadline=0.0)
+    assert result["status"] == "down" and result["http"] == 0

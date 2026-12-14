@@ -2,9 +2,9 @@ models:
   alias-apertus:
     name: alias-apertus
     description: Alias for Apertus models
-    tokens: 32768
+    tokens: 262144
     hf_tokens: null
-    configured_tokens: 32768
+    configured_tokens: 262144
     available: true
     accessible: true
     latency: 0.235
@@ -30,9 +30,9 @@ models:
   alias-eve:
     name: alias-eve
     description: Alias for EVE-Instruct models
-    tokens: 32768
+    tokens: 131072
     hf_tokens: null
-    configured_tokens: 32768
+    configured_tokens: 131072
     available: true
     accessible: true
     latency: 0.204
@@ -44,9 +44,9 @@ models:
   EVE-Instruct:
     name: EVE-Instruct
     description: Expert Earth Observation and Earth Science (ES) domains
-    tokens: 32768
+    tokens: 131072
     hf_tokens: null
-    configured_tokens: 32768
+    configured_tokens: 131072
     available: false
     accessible: true
     latency: null
@@ -72,9 +72,9 @@ models:
   alias-fast:
     name: alias-fast
     description: Optimized for speed - fastest available model
-    tokens: 32768
+    tokens: 131072
     hf_tokens: null
-    configured_tokens: 32768
+    configured_tokens: 131072
     available: true
     accessible: false
     latency: null
@@ -100,9 +100,9 @@ models:
   alias-huge:
     name: alias-huge
     description: Optimized for maximum capability - largest available model
-    tokens: 131072
+    tokens: 1048576
     hf_tokens: null
-    configured_tokens: 131072
+    configured_tokens: 1048576
     available: true
     accessible: true
     latency: null
@@ -128,9 +128,9 @@ models:
   alias-large:
     name: alias-large
     description: Optimized for capability - most capable available model
-    tokens: 131072
+    tokens: 262144
     hf_tokens: null
-    configured_tokens: 131072
+    configured_tokens: 262144
     available: true
     accessible: false
     latency: null
@@ -142,9 +142,9 @@ models:
   alias-code:
     name: alias-code
     description: Optimized for coding tasks
-    tokens: 131072
+    tokens: 262144
     hf_tokens: null
-    configured_tokens: 131072
+    configured_tokens: 262144
     available: true
     accessible: true
     latency: null
@@ -184,9 +184,9 @@ models:
   gpt-3.5-turbo:
     name: gpt-3.5-turbo
     description: Legacy GPT-3.5 Turbo model
-    tokens: 16384
+    tokens: 8192
     hf_tokens: null
-    configured_tokens: 16384
+    configured_tokens: 8192
     available: true
     accessible: false
     latency: null
@@ -198,9 +198,9 @@ models:
   text-davinci-003:
     name: text-davinci-003
     description: Legacy text generation model
-    tokens: 4096
+    tokens: 8192
     hf_tokens: null
-    configured_tokens: 4096
+    configured_tokens: 8192
     available: true
     accessible: false
     latency: null
@@ -226,9 +226,9 @@ models:
   alias-qwen3-8b-embeddings:
     name: alias-qwen3-8b-embeddings
     description: Optimized for Qwen3 8B embeddings
-    tokens: 32000
+    tokens: 8192
     hf_tokens: null
-    configured_tokens: 32000
+    configured_tokens: 8192
     available: true
     accessible: false
     latency: null
@@ -240,9 +240,9 @@ models:
   Qwen3.5-35B-A3B:
     name: Qwen3.5-35B-A3B
     description: Multimodal model from Feb 2026
-    tokens: 131072
+    tokens: 262144
     hf_tokens: 131072
-    configured_tokens: 131072
+    configured_tokens: 262144
     available: false
     accessible: true
     latency: null
@@ -619,7 +619,7 @@ models:
   alias-kimi-k3-1m:
     name: alias-kimi-k3-1m
     description: Model from Blablador API
-    tokens: 32768
+    tokens: 1048576
     available: true
     latency: null
     category: alias
@@ -731,7 +731,7 @@ models:
   'Swiss AI: Apertus-v1.5-70B':
     name: 'Swiss AI: Apertus-v1.5-70B'
     description: Model from Blablador API
-    tokens: 262144
+    tokens: 131072
     available: false
     latency: null
     category: base_model
@@ -986,7 +986,7 @@ models:
   alias-mimo-v2.6-flash:
     name: alias-mimo-v2.6-flash
     description: Model from Blablador API
-    tokens: 1048576
+    tokens: 524288
     available: true
     latency: null
     category: alias
@@ -1279,7 +1279,7 @@ models:
   'science: chemistry, materials, life sciences, 256k context':
     name: 'science: chemistry, materials, life sciences, 256k context'
     description: Model from Blablador API
-    tokens: 262144
+    tokens: 1048576
     available: true
     latency: null
     category: other
@@ -1673,7 +1673,7 @@ Tongyi-DeepResearch-30B-A3B:
 alias-fast:
   name: alias-fast
   description: Optimized for speed - fastest available model
-  tokens: 32768
+  tokens: 131072
   available: true
   latency: null
   category: alias
@@ -1683,7 +1683,7 @@ alias-fast:
 alias-large:
   name: alias-large
   description: Optimized for capability - most capable available model
-  tokens: 131072
+  tokens: 262144
   available: false
   latency: null
   category: alias
@@ -1693,7 +1693,7 @@ alias-large:
 alias-huge:
   name: alias-huge
   description: Optimized for maximum capability - largest available model
-  tokens: 131072
+  tokens: 1048576
   available: true
   latency: null
   category: alias
@@ -1703,7 +1703,7 @@ alias-huge:
 alias-code:
   name: alias-code
   description: Optimized for coding tasks
-  tokens: 131072
+  tokens: 262144
   available: true
   latency: null
   category: alias
@@ -1713,7 +1713,7 @@ alias-code:
 alias-apertus:
   name: alias-apertus
   description: Alias for Apertus models
-  tokens: 32768
+  tokens: 262144
   available: true
   latency: null
   category: alias
@@ -1743,7 +1743,7 @@ alias-embeddings:
 gpt-3.5-turbo:
   name: gpt-3.5-turbo
   description: Legacy GPT-3.5 Turbo model
-  tokens: 16384
+  tokens: 8192
   available: true
   latency: null
   category: other
@@ -1753,7 +1753,7 @@ gpt-3.5-turbo:
 text-davinci-003:
   name: text-davinci-003
   description: Legacy text generation model
-  tokens: 4096
+  tokens: 8192
   available: true
   latency: null
   category: other

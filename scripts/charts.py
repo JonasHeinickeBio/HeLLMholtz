@@ -11,8 +11,9 @@ STYLE = (
     ".g{stroke:#d1d9e0;stroke-width:1}.f{stroke:#2f6fdb;stroke-width:1.5;fill:none;stroke-dasharray:4 3}"
     ".p{fill:#2f6fdb;fill-opacity:.8;stroke:#fff;stroke-width:1}.q{fill:#d97706;fill-opacity:.9;stroke:#fff}"
     ".c{font:600 11px system-ui,sans-serif;fill:#1f2328}"
+    ".o{fill:none;stroke:#2f6fdb;stroke-width:2}"
     "@media (prefers-color-scheme:dark){.bg{fill:#0d1117}.t,.l,.c{fill:#e6edf3}.s{fill:#9198a1}"
-    ".g{stroke:#30363d}.f{stroke:#5b9cf6}.p{fill:#5b9cf6;stroke:#0d1117}.q{fill:#f0a43a;stroke:#0d1117}}"
+    ".g{stroke:#30363d}.f{stroke:#5b9cf6}.p{fill:#5b9cf6;stroke:#0d1117}.q{fill:#f0a43a;stroke:#0d1117}.o{stroke:#5b9cf6}}"
     "</style>"
 )
 
@@ -44,6 +45,7 @@ def render_scatter(data: dict[str, Any], label_top: int = 6) -> str:
     lo = max(0.0, (ordered[len(ordered) // 5] if ordered else 0) - 4)
     hi = min(100.0, (ordered[-1] if ordered else 100) + 2)
     span = max(hi - lo, 1.0)
+    below = [r for r in rows if r["score"] < lo]
 
     def px(r: dict[str, Any]) -> float:
         return float(left + pw * r["speed_score"] / 100)
@@ -57,6 +59,11 @@ def render_scatter(data: dict[str, Any], label_top: int = 6) -> str:
         f'<text class="s" x="16" y="44">{html.escape(data["generated"])} · up and to the right '
         "is better · dashed line: models nothing beats on both axes</text>",
     ]
+    if below:
+        out.append(
+            f'<text class="s" x="{w - 16}" y="26" text-anchor="end">hollow circles sit below the '
+            f"axis ({len(below)}); true score in the label</text>"
+        )
     for t in range(0, 101, 25):
         x = left + pw * t / 100
         out.append(f'<line class="g" x1="{x:.0f}" y1="{top}" x2="{x:.0f}" y2="{top + ph}"/>')
@@ -79,17 +86,27 @@ def render_scatter(data: dict[str, Any], label_top: int = 6) -> str:
     if len(path) > 1:
         pts = " ".join(f"{px(rows[i]):.0f},{py(rows[i]):.0f}" for i in path)
         out.append(f'<polyline class="f" points="{pts}"/>')
-    labelled = sorted(set(front) | set(range(min(label_top, len(rows)))))
+    labelled = sorted(
+        set(front) | set(range(min(label_top, len(rows)))) | {i for i, r in enumerate(rows) if r["score"] < lo}
+    )
     for r in rows:
-        out.append(
-            f'<circle class="{"q" if r.get("new") else "p"}" cx="{px(r):.0f}" cy="{py(r):.0f}" r="6">'
-            f"<title>{html.escape(r['display'])}: score {r['score']:.1f}, speed {r['speed_score']:.0f}"
-            "</title></circle>"
+        title = (
+            f"<title>{html.escape(r['display'])}: score {r['score']:.1f}, "
+            f"speed {r['speed_score']:.0f}</title>"
         )
+        if r["score"] < lo:
+            out.append(f'<circle class="o" cx="{px(r):.0f}" cy="{py(r):.0f}" r="6">{title}</circle>')
+        else:
+            out.append(
+                f'<circle class="{"q" if r.get("new") else "p"}" cx="{px(r):.0f}" '
+                f'cy="{py(r):.0f}" r="6">{title}</circle>'
+            )
     taken: list[tuple[float, float, float, float]] = []
     for i in sorted(labelled, key=lambda k: -rows[k]["score"]):
         r = rows[i]
         text = r["display"].removeprefix("alias-")[:22]
+        if r["score"] < lo:
+            text += f" ({r['score']:.0f})"
         width = 6.2 * len(text)
         x, y = px(r), py(r)
         anchor_left = x + 12 + width > w - 8
@@ -127,7 +144,7 @@ def render_heatmap(data: dict[str, Any], top: int = 16) -> str:
     shown = [r["score"] for r in rows] + [
         v for r in rows for v in r["categories"].values() if v is not None
     ]
-    lo = max(0.0, (min(shown) // 10) * 10) if shown else 50.0
+    lo = min(max(0.0, (min(shown) // 10) * 10), 90.0) if shown else 50.0
     out = _head(w, h, "Score by category")
     out += [
         '<text class="t" x="16" y="26">Score by category</text>',

@@ -886,6 +886,7 @@ KNOWN_MODELS: list[BlabladorModel] = [
         name="single-cell perturbation response (Google DeepMind)",
         description="Model from Blablador API",
         max_context_tokens=16384,
+        model_kind="specialist",
     ),
     BlabladorModel(
         id="DeepSeek V4.1 Flash - fast reasoning & coding, 1M context",

@@ -54,6 +54,7 @@ class BlabladorProvider(Provider):
         self.client: openai.OpenAI = openai.OpenAI(**config)
         self._available_models: list[str] | None = None
         self._models_cache_time: float | None = None
+        self._listing_fetched = False  # False while the list is only the registry fallback
         self._cache_ttl = 300  # 5 minutes TTL for model list
         logger.info("BlabladorProvider initialized")
 
@@ -69,6 +70,7 @@ class BlabladorProvider(Provider):
                 models = list_models()
                 self._available_models = [m.api_id for m in models]
                 self._models_cache_time = current_time
+                self._listing_fetched = True
                 logger.debug(f"Cached {len(self._available_models)} available models")
             except Exception as e:
                 logger.warning(
@@ -77,6 +79,7 @@ class BlabladorProvider(Provider):
                 # Fallback to known models if API fetch fails
                 self._available_models = [m.api_id for m in KNOWN_MODELS]
                 self._models_cache_time = current_time
+                self._listing_fetched = False
         return self._available_models
 
     def check_model_availability(self, model: str) -> bool:
@@ -105,7 +108,8 @@ class BlabladorProvider(Provider):
                     if not m.is_chat_capable:
                         # Embedders, media generators, molecular jobs...: a chat request
                         # would fail, so check the /v1/models listing (costs no tokens).
-                        return m.api_id in self._get_available_models()
+                        listed = self._get_available_models()
+                        return self._listing_fetched and m.api_id in listed
                     break
 
             # Make a minimal test request

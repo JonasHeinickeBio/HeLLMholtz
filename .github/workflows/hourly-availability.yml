@@ -3,7 +3,8 @@ name: Hourly Availability
 # One tiny request per Blablador chat alias, once an hour. The result is force-pushed to the
 # `status-data` branch (README badge, status image and dashboard read it from there), so the
 # default branch gets no hourly commits. The job needs no dependency install: it is ~20 s
-# of runner time per run.
+# of runner time per run. Probes stop starting after 6 minutes (DEADLINE in the script), so a
+# backend outage still publishes its failures instead of timing the job out.
 
 on:
   schedule:
@@ -47,6 +48,7 @@ jobs:
       env:
         BLABLADOR_API_KEY: ${{ secrets.BLABLADOR_API_KEY }}
         BLABLADOR_API_BASE: ${{ secrets.BLABLADOR_API_BASE }}
+      timeout-minutes: 8
       run: python3 -I scripts/check_availability.py --out status-out --previous previous.json
 
     - name: Publish to the status-data branch

@@ -182,8 +182,12 @@ fetch(LIVE_URL, {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(j =>
   if (!j) return;
   LIVE = j;
   const s = j.summary, total = s.up + s.down;
-  $('#live').innerHTML = `<span style="color:${s.down ? '#d4a72c' : '#2da44e'}">●</span> Live: ${s.up}/${total} chat aliases answering · median ${s.median_latency_s ?? '–'} s · checked ${esc(j.checked_at)}`;
+  $('#live').innerHTML = s.api_reachable === false
+    ? `<span style="color:#cf222e">●</span> Live status: API unreachable · checked ${esc(j.checked_at)}`
+    : `<span style="color:${s.down ? '#d4a72c' : '#2da44e'}">●</span> Live: ${s.up}/${total} chat aliases answering · median ${s.median_latency_s ?? '–'} s · checked ${esc(j.checked_at)}`;
+  const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.m : null;
   table();
+  if (focused) { const row = [...document.querySelectorAll('#lb tbody tr')].find(t => t.dataset.m === focused); if (row) row.focus(); }
 }).catch(() => {});
 
 function table() {

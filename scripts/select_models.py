@@ -20,7 +20,16 @@ from typing import Any
 
 import yaml
 
-from hellmholtz.providers.models.blablador_models import infer_model_kind
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from hellmholtz.providers.models.blablador_models import KNOWN_MODELS, infer_model_kind
+
+_REGISTRY_KIND = {m.name: m.model_kind for m in KNOWN_MODELS}
+
+
+def model_kind(name: str) -> str:
+    """Registry kind when the name is a known model, else inferred from the name."""
+    return _REGISTRY_KIND.get(name) or infer_model_kind(name)
 
 
 def is_descriptive(name: str) -> bool:
@@ -42,7 +51,7 @@ def chat_models(status: dict[str, Any], include_descriptive: bool = False) -> se
         if isinstance(info, dict)
         and info.get("available")
         and "," not in name
-        and infer_model_kind(name) == "chat"
+        and model_kind(name) == "chat"
         and (include_descriptive or not is_descriptive(name))
     }
 

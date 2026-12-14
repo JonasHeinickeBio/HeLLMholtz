@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HISTORY_POINTS = 168  # one week of hourly points
 PROMPT = "Reply with the single word: ok"
 TIMEOUT = 90
+DEADLINE = 360  # seconds for all probes; the publish step must still fit into the job limit
 
 
 def _load(name: str, rel: str) -> Any:
@@ -71,7 +72,9 @@ def _request(url: str, key: str, body: dict[str, Any] | None = None) -> tuple[in
         return 0, None, time.perf_counter() - start
 
 
-def probe(base: str, key: str, model: str) -> dict[str, Any]:
+def probe(base: str, key: str, model: str, deadline: float | None = None) -> dict[str, Any]:
+    if deadline is not None and time.monotonic() > deadline:
+        return {"status": "down", "http": 0, "latency_s": None}
     body = {
         "model": model,
         "messages": [{"role": "user", "content": PROMPT}],
@@ -96,22 +99,26 @@ def chat_aliases(listed: list[str]) -> list[str]:
 def build(base: str, key: str, previous: dict[str, Any], workers: int) -> dict[str, Any]:
     code, payload, _ = _request(f"{base}/models", key)
     now = datetime.now(UTC)
-    if code != 200 or not payload:
-        listed: list[str] = []
-        api_ok = False
-    else:
+    api_ok = code == 200 and bool(payload)
+    if api_ok:
         listed = [m["id"] for m in payload.get("data", []) if m.get("id")]
-        api_ok = True
+    else:
+        # No inventory: keep the models we knew about and probe them, rather than
+        # declaring everything removed.
+        listed = list((previous.get("models") or {}).keys())
     targets = chat_aliases(listed)
+    deadline = time.monotonic() + DEADLINE
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        results = dict(zip(targets, pool.map(lambda m: probe(base, key, m), targets), strict=True))
+        results = dict(
+            zip(targets, pool.map(lambda m: probe(base, key, m, deadline), targets), strict=True)
+        )
     models: dict[str, dict[str, Any]] = {
         m: {**r, "kind": KINDS.infer_model_kind(m)} for m, r in results.items()
     }
     delisted = sorted(
         m
         for m, info in (previous.get("models") or {}).items()
-        if m not in listed and info.get("status") in {"up", "limited"}
+        if api_ok and m not in listed and info.get("status") in {"up", "limited"}
     )
     for m in delisted:
         models[m] = {"status": "gone", "http": 0, "latency_s": None, "kind": "chat"}

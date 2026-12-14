@@ -44,3 +44,19 @@ def test_charts_survive_missing_speed_and_empty_rows():
     ET.fromstring(charts.render_scatter(data))
     ET.fromstring(charts.render_scatter({"generated": "x", "rows": [], "categories": []}))
     ET.fromstring(charts.render_heatmap({"generated": "x", "rows": [], "categories": []}))
+
+
+def test_scatter_marks_points_below_the_axis():
+    data = _data(10)
+    data["rows"][-1]["score"] = 12.0
+    svg = charts.render_scatter(data)
+    ET.fromstring(svg)
+    assert 'class="o"' in svg and "(12)" in svg
+
+
+def test_heatmap_scale_stays_below_the_top():
+    data = _data(3)
+    for r in data["rows"]:
+        r["score"] = 100.0
+        r["categories"] = {c: 100.0 for c in data["categories"]}
+    assert "scale 90-100" in charts.render_heatmap(data)

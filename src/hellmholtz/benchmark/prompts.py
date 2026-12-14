@@ -1433,7 +1433,8 @@ PROMPTS += [
         "instruction",
         "Write exactly 5 sentences about the ocean. Every sentence has at most 12 words. The "
         "third sentence must start with the word 'Beneath'. Do not use the letter 'z' anywhere. "
-        "The last sentence must be a question. Output only the 5 sentences.",
+        "The last sentence must be a question. Together the sentences must have at least 25 "
+        "words. Output only the 5 sentences.",
         description="Five simultaneous formatting constraints",
         checks=[
             {"type": "sentence_count", "value": 5, "name": "5 sentences"},
@@ -1490,11 +1491,18 @@ PROMPTS += [
         "signed, and in which two cities? Answer in two sentences.",
         description="Specific historical recall",
         checks=[
+            {"type": "sentence_count", "value": 2, "name": "2 sentences"},
             {"type": "contains", "values": ["1648"], "name": "year"},
             {"type": "contains_any", "values": ["osnabr"], "name": "Osnabrueck"},
             {"type": "regex", "pattern": r"m(?:ü|u|ue)nster", "flags": "i", "name": "Muenster"},
         ],
         reference="Treaties of Osnabrueck and Muenster, 1648.",
+        rubric=[
+            "Names both treaties: the Treaty of Osnabrueck and the Treaty of Muenster",
+            "Gives 1648 as the year of signing",
+            "Names Osnabrueck and Muenster as the two cities",
+            "Uses two sentences and states no wrong facts",
+        ],
         difficulty=3,
     ),
 ]

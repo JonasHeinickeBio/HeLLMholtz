@@ -314,6 +314,7 @@ def run_benchmarks(  # noqa: C901
                         response_text = None
                         finish_reason = None
                         transport_failure = False
+                        paced = [0.0]
 
                         try:
                             # Call with temperature and other parameters with retry logic
@@ -325,8 +326,9 @@ def run_benchmarks(  # noqa: C901
                                 m: str = model,
                                 msg: list[dict[str, str]] = messages,
                                 kw: dict[str, Any] = call_kwargs,
+                                waited: list[float] = paced,
                             ) -> Any:
-                                wait_turn(m)
+                                waited[0] += wait_turn(m)
                                 return chat_raw(model=m, messages=msg, **kw)
 
                             response = _retry_with_backoff(_make_api_call, max_retries=3)
@@ -389,7 +391,8 @@ def run_benchmarks(  # noqa: C901
                             )
 
                         end_time = time.perf_counter()
-                        latency = end_time - start_time
+                        # Time spent in our own pacing gate is not model latency.
+                        latency = max(end_time - start_time - paced[0], 0.0)
 
                         result = BenchmarkResult(
                             model=model,

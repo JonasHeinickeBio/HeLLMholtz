@@ -88,6 +88,7 @@ def test_pacing_spaces_requests_per_model(monkeypatch):
     from hellmholtz.benchmark import pacing
 
     monkeypatch.delenv("HELLM_NO_PACING", raising=False)
+    monkeypatch.setenv("BLABLADOR_RATE_TIER", "external")
     slept: list[float] = []
     monkeypatch.setattr(pacing.time, "sleep", slept.append)
     monkeypatch.setattr(pacing, "_next_slot", {})
