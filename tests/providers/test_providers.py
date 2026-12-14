@@ -60,10 +60,11 @@ class TestBlabladorProvider:
         with patch.dict("os.environ", {}, clear=True), pytest.raises(ValueError, match="Blablador API key is missing"):
             BlabladorProvider()
 
-    def test_init_missing_base_url(self) -> None:
-        """Test initialization fails without base URL."""
-        with patch.dict("os.environ", {"BLABLADOR_API_KEY": "test_key"}, clear=True), pytest.raises(ValueError, match="Blablador Base URL is missing"):
-            BlabladorProvider()
+    def test_init_missing_base_url_uses_default(self) -> None:
+        """Without a base URL the public endpoint is used."""
+        with patch.dict("os.environ", {"BLABLADOR_API_KEY": "test_key"}, clear=True):
+            provider = BlabladorProvider()
+        assert "api.blablador.fz-juelich.de" in str(provider.client.base_url)
 
     @patch("hellmholtz.providers.blablador_provider.openai.OpenAI")
     def test_chat_completions_create_basic(self, mock_openai_cls: MagicMock) -> None:

@@ -103,7 +103,7 @@ if [[ $UPDATED -eq 0 && -z "$API_KEY" ]]; then
 fi || echo "✓ API key configured"
 
 UPDATED=0
-update_config_key "BLABLADOR_API_BASE" "$BASE_URL" "https://api.blablador.example.com/v1" && UPDATED=1
+update_config_key "BLABLADOR_API_BASE" "$BASE_URL" "https://api.blablador.fz-juelich.de/v1" && UPDATED=1
 if [[ $UPDATED -eq 0 && -z "$BASE_URL" ]]; then
     echo "⚠ Base URL not set (edit $CONFIG_FILE to add)"
 fi || echo "✓ Base URL configured"

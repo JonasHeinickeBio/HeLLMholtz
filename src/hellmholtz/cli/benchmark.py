@@ -21,6 +21,7 @@ from hellmholtz.cli.common import (
     parse_temperatures,
     save_report_to_file,
 )
+from hellmholtz.providers.blablador_api import in_default_rate_bucket, rate_limit_per_minute
 from hellmholtz.reporting import load_results
 
 logger = logging.getLogger(__name__)
@@ -172,6 +173,14 @@ def _bench_impl(  # noqa: C901
         temp_list = parse_temperatures(temperatures)
 
         typer.echo(f"Testing {len(model_list)} models: {', '.join(model_list)}")
+        slow = [m for m in model_list if " " in m and in_default_rate_bucket(m)]
+        if slow:
+            typer.echo(
+                f"Note: {len(slow)} descriptive model name(s) share Blablador's default rate "
+                f"limit ({rate_limit_per_minute('default')} requests/min); their aliases "
+                "(e.g. alias-fast, alias-large) have their own, higher limits.",
+                err=True,
+            )
 
         # Load prompts
         if prompts_file:

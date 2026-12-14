@@ -115,7 +115,7 @@ class TestGetTokenLimit:
     def test_get_token_limit_by_alias(self) -> None:
         """Test getting token limit by model alias."""
         limit = get_token_limit("fast")
-        assert limit == 32768  # 32k tokens
+        assert limit == 131072  # ceiling reported by /v1/models
 
     def test_get_token_limit_for_qwen(self) -> None:
         """Test getting token limit for Qwen models."""
@@ -130,7 +130,7 @@ class TestGetTokenLimit:
     def test_get_token_limit_for_legacy(self) -> None:
         """Test getting token limit for legacy models."""
         limit = get_token_limit("text-davinci-003")
-        assert limit == 4096  # 4k tokens
+        assert limit == 8192  # served by the 8B embedder
 
     def test_get_token_limit_default_fallback(self) -> None:
         """Test that unknown models return default token limit."""
@@ -144,7 +144,7 @@ class TestGetTokenLimit:
             ("GPT-OSS-120b", 131072),  # Large GPT
             ("Apertus-8B-Instruct-2509", 32768),  # Medium Apertus
             ("Phi-4-multimodal-instruct", 16384),  # Phi model
-            ("gpt-3.5-turbo", 16384),  # Legacy GPT
+            ("gpt-3.5-turbo", 8192),  # Legacy name served by the 8B embedder
             ("text-embedding-ada-002", 8192),  # Embedding
         ]
 
@@ -206,9 +206,6 @@ class TestTokenLimitCategories:
             "Qwen3-Next",
             "Qwen3-VL-32B-Instruct-FP8",
             "Tongyi-DeepResearch-30B-A3B",
-            "alias-code",
-            "alias-large",
-            "alias-huge",
             "alias-function-call",
         ]
 
@@ -222,8 +219,6 @@ class TestTokenLimitCategories:
             "Apertus-8B-Instruct-2509",
             "NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
             "option-g-2T-step-47250",
-            "alias-fast",
-            "alias-apertus",
         ]
 
         for name in models_32k:
@@ -234,7 +229,6 @@ class TestTokenLimitCategories:
         """Test that 16k models are properly categorized."""
         models_16k = [
             "Phi-4-multimodal-instruct",
-            "gpt-3.5-turbo",
         ]
 
         for name in models_16k:
@@ -246,6 +240,8 @@ class TestTokenLimitCategories:
         models_8k = [
             "alias-embeddings",
             "text-embedding-ada-002",
+            "gpt-3.5-turbo",
+            "text-davinci-003",
         ]
 
         for name in models_8k:
@@ -254,9 +250,7 @@ class TestTokenLimitCategories:
 
     def test_4k_models(self) -> None:
         """Test that 4k models are properly categorized."""
-        models_4k = [
-            "text-davinci-003",
-        ]
+        models_4k: list[str] = []
 
         for name in models_4k:
             limit = get_token_limit(name)

@@ -133,7 +133,7 @@ GOOGLE_API_KEY=your_google_key
 
 # Helmholtz Blablador
 BLABLADOR_API_KEY=your_blablador_key
-BLABLADOR_API_BASE=https://your-blablador-instance.com
+BLABLADOR_API_BASE=https://api.blablador.fz-juelich.de/v1
 
 # Optional: Default models
 AISUITE_DEFAULT_MODELS='{"openai": "gpt-4o", "anthropic": "claude-3-haiku"}'
@@ -146,7 +146,7 @@ For persistent configuration across all projects, use the `hellm-setup` tool:
 ```bash
 # Configure once (works globally)
 hellm-setup --api-key "your-blablador-key" \
-            --base-url "https://api.blablador.ai/v1" \
+            --base-url "https://api.blablador.fz-juelich.de/v1" \
             --default-models "meta-llama/Meta-Llama-3.1-8B-Instruct,gpt-4"
 ```
 
@@ -342,7 +342,7 @@ incremental partial results so the weekly report still reflects the completed re
 To enable automated benchmarking, set repository secrets:
 
 - `BLABLADOR_API_KEY`: Your Blablador API key
-- `BLABLADOR_API_BASE`: Blablador API base URL (optional)
+- `BLABLADOR_API_BASE`: Blablador API base URL (optional, defaults to `https://api.blablador.fz-juelich.de/v1`)
 
 Outputs are committed back to the repository under `reports/`:
 

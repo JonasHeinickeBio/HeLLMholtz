@@ -9,9 +9,25 @@ from aisuite.provider import LLMError, Provider
 from hellmholtz.core.logging_utils import log_failure
 from hellmholtz.providers import systemone
 from hellmholtz.providers.blablador import list_models
+from hellmholtz.providers.blablador_api import resolve_api_base
 from hellmholtz.providers.blablador_config import KNOWN_MODELS
 
 logger = logging.getLogger(__name__)
+
+
+def _require_chat(model: Any, requested: str) -> None:
+    """Raise a helpful LLMError for models without a chat surface."""
+    if model.is_chat_capable:
+        return
+    if model.model_kind == "systemone":
+        raise LLMError(
+            f"Model '{requested}' is a System-One typed-decision model and does not "
+            f"support chat completions. Use `hellm systemone route` instead."
+        )
+    raise LLMError(
+        f"Model '{requested}' is a {model.model_kind} model and does not support chat "
+        f"completions. Use {model.endpoint} instead."
+    )
 
 
 class BlabladorProvider(Provider):
@@ -21,7 +37,7 @@ class BlabladorProvider(Provider):
         """
         # Ensure API key and base URL are provided
         config.setdefault("api_key", os.getenv("BLABLADOR_API_KEY"))
-        config.setdefault("base_url", os.getenv("BLABLADOR_API_BASE"))
+        config.setdefault("base_url", resolve_api_base())
 
         if not config["api_key"]:
             raise ValueError(
@@ -86,6 +102,10 @@ class BlabladorProvider(Provider):
                         # System-One models have no chat surface; probe their
                         # dedicated typed-decision endpoint instead.
                         return systemone.check_availability(m.name)
+                    if not m.is_chat_capable:
+                        # Embedders, media generators, molecular jobs...: a chat request
+                        # would fail, so check the /v1/models listing (costs no tokens).
+                        return m.api_id in self._get_available_models()
                     break
 
             # Make a minimal test request
@@ -114,11 +134,7 @@ class BlabladorProvider(Provider):
         resolved = model
         for m in KNOWN_MODELS:
             if m.id == model or m.name == model or m.alias == model:
-                if m.model_kind == "systemone":
-                    raise LLMError(
-                        f"Model '{model}' is a System-One typed-decision model and does not "
-                        f"support chat completions. Use `hellm systemone route` instead."
-                    )
+                _require_chat(m, model)
                 resolved = m.api_id
                 break
         return self.client.chat.completions.create(
@@ -134,11 +150,7 @@ class BlabladorProvider(Provider):
             resolved_model = model
             for m in KNOWN_MODELS:
                 if m.id == model or m.name == model or m.alias == model:
-                    if m.model_kind == "systemone":
-                        raise LLMError(
-                            f"Model '{model}' is a System-One typed-decision model and does not "
-                            f"support chat completions. Use `hellm systemone route` instead."
-                        )
+                    _require_chat(m, model)
                     resolved_model = m.api_id
                     break
 

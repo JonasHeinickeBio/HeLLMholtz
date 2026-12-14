@@ -48,7 +48,7 @@ print(analysis)
 # Use custom API credentials
 monitor = ModelAvailabilityMonitor(
     api_key="your-api-key",
-    api_base="https://your-blablador-instance.com/v1"
+    api_base="https://api.blablador.fz-juelich.de/v1"
 )
 ```
 
@@ -105,7 +105,7 @@ The monitoring system uses the same environment variables as the main client:
 ```bash
 # Required
 BLABLADOR_API_KEY=your-api-key
-BLABLADOR_API_BASE=https://api.blablador.example.com/v1
+BLABLADOR_API_BASE=https://api.blablador.fz-juelich.de/v1
 
 # Optional
 HELMHOLTZ_TIMEOUT_SECONDS=30

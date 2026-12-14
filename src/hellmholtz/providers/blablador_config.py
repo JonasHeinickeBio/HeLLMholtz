@@ -19,6 +19,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from hellmholtz.providers.blablador_api import resolve_api_base
+
 from .models.blablador_models import (
     DEFAULT_TOKEN_LIMIT,
     KNOWN_MODELS,
@@ -138,9 +140,7 @@ def sync_models(
     }
 
     # Get API models
-    api_base_url = api_base or os.getenv(
-        "BLABLADOR_API_BASE", "https://api.helmholtz-blablador.fz-juelich.de/v1"
-    )
+    api_base_url = resolve_api_base(api_base)
     api_key = api_key or os.getenv("BLABLADOR_API_KEY", "")
 
     try:
@@ -440,6 +440,7 @@ def _update_models_file(
         # Build new model configurations from API
         new_models_lines: list[str] = []
         updated_models: list[str] = []
+        context_updates: set[str] = set()
 
         for model_data in api_models_data:
             model_id = model_data.get("id", "")
@@ -453,6 +454,16 @@ def _update_models_file(
             if model_name in existing_models_by_name:
                 # Model exists - mark as available if it was previously unavailable
                 updated_models.append(model_name)
+                reported = model_data.get("max_model_len") or model_data.get("context_length")
+                if isinstance(reported, int) and reported > 0:
+                    start, end, _ = existing_models_by_name[model_name]
+                    for i in range(start, end + 1):
+                        m = re.match(r"(\s*max_context_tokens=)\d+(.*)$", existing_lines[i])
+                        if m and f"={reported}," not in existing_lines[i].replace(" ", ""):
+                            # Keep the registry in step with the ceiling the API reports.
+                            existing_lines[i] = f"{m.group(1)}{reported}{m.group(2)}"
+                            context_updates.add(model_name)
+                            break
                 continue
 
             # Extract model info from API response
@@ -528,7 +539,12 @@ def _update_models_file(
                 seen.add(model_key)
             unique_new_models.append(line)
 
-        if not new_models_lines and not removed_models_marked and not reenabled_marked:
+        if (
+            not new_models_lines
+            and not removed_models_marked
+            and not reenabled_marked
+            and not context_updates
+        ):
             logger.info("No new models to add, no models to mark as unavailable")
             return {
                 "success": True,
@@ -583,6 +599,7 @@ def _update_models_file(
             else 0,  # Each model is 6 lines
             "models_unavailable": len(removed_models_marked),
             "models_reenabled": len(reenabled_marked),
+            "contexts_updated": len(context_updates),
         }
     except Exception as e:
         logger.error(f"Failed to update models file: {e}")
@@ -607,9 +624,7 @@ def get_available_models(
     """
     import requests
 
-    api_base_url = api_base or os.getenv(
-        "BLABLADOR_API_BASE", "https://api.helmholtz-blablador.fz-juelich.de/v1"
-    )
+    api_base_url = resolve_api_base(api_base)
     api_key = api_key or os.getenv("BLABLADOR_API_KEY", "")
 
     try:

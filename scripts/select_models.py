@@ -2,7 +2,7 @@
 """Print the comma-separated ``blablador:<name>`` list of chat models to benchmark.
 
 Reads models_status.yaml (written by the model monitor). Skips unavailable models,
-non-chat endpoints (embeddings, rerankers, speech, image/video/OCR) and names that
+non-chat endpoints (embeddings, rerankers, speech, image/video/OCR, molecular jobs) and names that
 contain a comma, which the ``--models`` list syntax cannot carry (use their alias).
 
     select_models.py                    # every available chat model
@@ -14,20 +14,17 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
-import re
 import subprocess  # nosec B404 - only runs `git show` on a repo path
 import sys
 from typing import Any
 
 import yaml
 
-NON_CHAT = re.compile(
-    r"embed|rerank|whisper|audio|flux|image|ocr|video|voice|anonymizer|clef|laya|ada-002|davinci|gpt-3\.5",
-    re.IGNORECASE,
-)
+from hellmholtz.providers.models.blablador_models import infer_model_kind
 
 
 def chat_models(status: dict[str, Any]) -> set[str]:
+    """Available models that answer chat and are worth a quality benchmark."""
     models = (status or {}).get("models", {})
     return {
         name
@@ -35,7 +32,7 @@ def chat_models(status: dict[str, Any]) -> set[str]:
         if isinstance(info, dict)
         and info.get("available")
         and "," not in name
-        and not NON_CHAT.search(name)
+        and infer_model_kind(name) == "chat"
     }
 
 

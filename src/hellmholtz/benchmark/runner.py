@@ -49,6 +49,24 @@ def _is_rate_limited(error: Exception) -> bool:
     return "429" in text or "too many requests" in text or "rate limit" in text
 
 
+def _retry_after_seconds(error: BaseException) -> float | None:
+    """Seconds the API asked us to wait (``Retry-After``), searching the exception chain."""
+    seen: set[int] = set()
+    err: BaseException | None = error
+    while err is not None and id(err) not in seen:
+        seen.add(id(err))
+        headers = getattr(getattr(err, "response", None), "headers", None)
+        value = headers.get("retry-after") if headers is not None else None
+        try:
+            if value is not None:
+                return max(0.0, float(value))
+        except (TypeError, ValueError):
+            pass
+        err = err.__cause__ or err.__context__
+    match = re.search(r"retry[- ]after\D{0,3}(\d+(?:\.\d+)?)", str(error), re.IGNORECASE)
+    return float(match.group(1)) if match else None
+
+
 def _retry_with_backoff(
     func: Callable[..., Any],
     max_retries: int = 3,
@@ -58,9 +76,10 @@ def _retry_with_backoff(
 ) -> Any:
     """Retry a function with exponential backoff for retryable errors.
 
-    Rate limiting (HTTP 429) gets a longer schedule (8s, 16s, 32s, 60s, 60s...) and
-    two extra attempts: retrying a throttled API after one second just burns the
-    retry budget while the limit window is still open.
+    Rate limiting (HTTP 429) gets two extra attempts and waits as long as the API asks
+    (``Retry-After``). Blablador throttles the model for 60 s after a first violation and
+    120 s after each further one, so without the header the wait is 61 s, then 121 s:
+    retrying sooner only extends the lockout.
     """
     last_exception = None
     attempt = 0
@@ -75,7 +94,8 @@ def _retry_with_backoff(
                 raise e
 
             if limited:
-                delay = min(8.0 * (2**attempt), 60.0)
+                asked = _retry_after_seconds(e)
+                delay = min(asked + 1.0, 180.0) if asked else (61.0 if attempt == 0 else 121.0)
             else:
                 delay = min(base_delay * (backoff_factor**attempt), max_delay)
             jitter = random.uniform(0.1, 1.0) * delay * 0.1  # nosec: non-cryptographic jitter

@@ -24,7 +24,7 @@ GOOGLE_API_KEY=your_google_key
 
 # Helmholtz Blablador
 BLABLADOR_API_KEY=your_blablador_key
-BLABLADOR_API_BASE=https://your-blablador-instance.com
+BLABLADOR_API_BASE=https://api.blablador.fz-juelich.de/v1
 
 # Optional: Default models
 AISUITE_DEFAULT_MODELS='{"openai": "gpt-4o", "anthropic": "claude-3-haiku"}'
@@ -46,7 +46,7 @@ For persistent configuration across all projects (especially useful for `pipx` i
 ```bash
 # Configure once (works globally for all projects)
 hellm-setup --api-key "your-blablador-key" \
-            --base-url "https://api.blablador.ai/v1" \
+            --base-url "https://api.blablador.fz-juelich.de/v1" \
             --default-models "meta-llama/Meta-Llama-3.1-8B-Instruct,gpt-4"
 ```
 
@@ -60,7 +60,7 @@ Create the directory and file:
 mkdir -p ~/.config/hellmholtz
 cat > ~/.config/hellmholtz/.env << EOF
 BLABLADOR_API_KEY="your-blablador-api-key"
-BLABLADOR_API_BASE="https://api.blablador.ai/v1"
+BLABLADOR_API_BASE="https://api.blablador.fz-juelich.de/v1"
 AISUITE_DEFAULT_MODELS="meta-llama/Meta-Llama-3.1-8B-Instruct,gpt-4"
 HELMHOLTZ_TIMEOUT_SECONDS=30.0
 EOF
@@ -90,7 +90,7 @@ This allows you to set global defaults and override per-project.
 | Variable | Description | Required |
 |----------|-------------|----------|
 | `BLABLADOR_API_KEY` | Your Blablador API key | Yes (for Blablador models) |
-| `BLABLADOR_API_BASE` | Base URL for the API | Yes (for Blablador models) |
+| `BLABLADOR_API_BASE` | Base URL for the API (default `https://api.blablador.fz-juelich.de/v1`) | No |
 | `AISUITE_DEFAULT_MODELS` | Comma-separated list of default models | No |
 | `HELMHOLTZ_TIMEOUT_SECONDS` | API request timeout in seconds | No (default: 30.0) |
 | `OPENAI_API_KEY` | OpenAI API key | No |
@@ -136,7 +136,7 @@ cd ~/projects/my-project
 
 # 2. Run setup (one-time)
 hellm-setup --api-key "sk-blablador-xyz" \
-            --base-url "https://api.blablador.ai/v1" \
+            --base-url "https://api.blablador.fz-juelich.de/v1" \
             --default-models "meta-llama/Meta-Llama-3.1-8B-Instruct,gpt-4"
 
 # 3. Verify configuration

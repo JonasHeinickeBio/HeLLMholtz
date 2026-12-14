@@ -172,7 +172,11 @@ def judge_one(
             message = raw.choices[0].message
             text = message.content or ""
             if "{" not in text:
-                text = getattr(message, "reasoning_content", None) or text
+                text = (
+                    getattr(message, "reasoning_content", None)
+                    or getattr(message, "reasoning", None)
+                    or text
+                )
         verdict = parse_verdict(strip_reasoning(text) or text, len(prompt.rubric))
         if verdict is not None:
             verdict["judge"] = judge_model

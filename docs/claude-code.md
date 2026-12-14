@@ -1,5 +1,12 @@
 # Claude Code via the LiteLLM Proxy
 
+!!! tip "Direct route"
+    Blablador now serves the Anthropic Messages API itself. Point Claude Code at
+    `ANTHROPIC_BASE_URL=https://api.blablador.fz-juelich.de` (no `/v1`) with
+    `ANTHROPIC_AUTH_TOKEN=$BLABLADOR_API_KEY` and `ANTHROPIC_MODEL=alias-code`; see
+    [Blablador API](blablador-api.md#anthropic-and-responses-dialects). The proxy below is still
+    useful for routing several providers behind one endpoint.
+
 HeLLMholtz can run a local LiteLLM proxy that speaks **both** the OpenAI API
 (`POST /v1/chat/completions`) and the Anthropic Messages API
 (`POST /v1/messages`). This lets you point

@@ -24,7 +24,7 @@ hellm doctor --skip-chat  # offline-ish checks only
 Any client that accepts a custom base URL works without HeLLMholtz running:
 
 ```
-Base URL:  https://api.helmholtz-blablador.fz-juelich.de/v1
+Base URL:  https://api.blablador.fz-juelich.de/v1
 API key:   your Blablador token (BLABLADOR_API_KEY)
 Model:     bare id, e.g. alias-fast — NOT blablador:alias-fast
 ```

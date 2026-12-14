@@ -237,7 +237,7 @@ class TestGetModelByName:
     def test_find_eve_instruct_by_name(self):
         m = get_model_by_name("EVE-Instruct")
         assert m is not None
-        assert m.max_context_tokens == 32768
+        assert m.max_context_tokens == 131072
 
 
 # ---------------------------------------------------------------------------
@@ -915,7 +915,7 @@ class TestGetBlabladorTokenLimit:
 
     def test_known_model_by_alias(self):
         result = _get_blablador_token_limit("fast")
-        assert result == 32768
+        assert result == 131072
 
     def test_unknown_model(self):
         # Unknown models return -1 to indicate "not found" (converted to DEFAULT_TOKEN_LIMIT by caller)

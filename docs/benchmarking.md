@@ -55,7 +55,7 @@ Quality and speed are reported separately; the speed probe never touches the sco
   the final answer, the judge also rates the working through a process rubric, so a lucky
   guess does not score like a sound derivation.
 * **Thinking behaviour.** `Think %` is the share of output tokens spent on reasoning,
-  from the provider's `reasoning_tokens` or estimated from `reasoning_content` /
+  from the provider's `reasoning_tokens` or estimated from `reasoning` (Blablador) or `reasoning_content` /
   `<think>` blocks. `Cut-off %` is the share of runs that hit the token limit
   (`finish_reason=length`), typically reasoning models running out of budget.
 
