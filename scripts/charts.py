@@ -117,10 +117,16 @@ def render_scatter(data: dict[str, Any], label_top: int = 6) -> str:
         box = (x0, y - 11, x0 + width, y + 3)
         dy = 0.0
         if r["score"] < lo:
-            # Hollow markers must always carry their true score: slide the label down.
-            while clash(box) and dy < 120:
-                dy += 13
-                box = (x0, y - 11 + dy, x0 + width, y + 3 + dy)
+            # Hollow markers must always carry their true score: try nearby free slots,
+            # alternating below and above, without leaving the plot area.
+            for step in range(0, 20):
+                cand = (step + 1) // 2 * 13 * (1 if step % 2 else -1)
+                if not top + 8 <= y + cand <= top + ph - 2:
+                    continue
+                box = (x0, y - 11 + cand, x0 + width, y + 3 + cand)
+                dy = float(cand)
+                if not clash(box):
+                    break
         elif clash(box):
             continue
         y += dy
