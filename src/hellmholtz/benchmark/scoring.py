@@ -37,6 +37,26 @@ JUDGE_STRICTNESS = 1.8
 DIFFICULTY_WEIGHTS: dict[int, float] = {1: 0.4, 2: 1.0, 3: 2.5}
 
 
+# Prompts every model solves (or none does) say nothing about who is better. Each prompt's
+# weight is also scaled by 4*p*(1-p), where p is the share of models scoring >= SOLVED_AT on
+# it, never below INFO_FLOOR and only once enough models were measured on it.
+SOLVED_AT = 90.0
+INFO_FLOOR = 0.15
+MIN_MODELS_FOR_INFO = 6
+
+
+def prompt_information(prompt_means: dict[str, list[float]]) -> dict[str, float]:
+    """Informativeness weight in [INFO_FLOOR, 1] per prompt id from per-model prompt means."""
+    out: dict[str, float] = {}
+    for pid, means in prompt_means.items():
+        if len(means) < MIN_MODELS_FOR_INFO:
+            out[pid] = 1.0
+            continue
+        p = sum(m >= SOLVED_AT for m in means) / len(means)
+        out[pid] = max(INFO_FLOOR, 4 * p * (1 - p))
+    return out
+
+
 def strict_judge(score: float) -> float:
     """Judge score as it counts toward the final score (see ``JUDGE_STRICTNESS``)."""
     return float(min(max(score, 0.0), 1.0) ** JUDGE_STRICTNESS)
@@ -166,7 +186,7 @@ def _rescored(rec: dict[str, Any]) -> float | None:
     return None if score is None else float(score)
 
 
-def leaderboard(
+def leaderboard(  # noqa: C901
     records: list[dict[str, Any]],
     categories: dict[str, str] | None = None,
     difficulties: dict[str, int] | None = None,
@@ -183,32 +203,47 @@ def leaderboard(
     for rec in records:
         by_model[model_key(rec)].append(rec)
 
+    per_model_prompts: dict[str, dict[tuple[str, str], list[float]]] = {}
+    for model, all_recs in by_model.items():
+        per_prompt: dict[tuple[str, str], list[float]] = defaultdict(list)
+        for rec in all_recs:
+            if rec.get("category") == "speed":
+                continue
+            score = _rescored(rec)
+            if score is None:
+                continue
+            cat = rec.get("category") or categories.get(rec.get("prompt_id", ""), "other")
+            per_prompt[(cat, rec.get("prompt_id", ""))].append(float(score))
+        per_model_prompts[model] = per_prompt
+    prompt_means: dict[str, list[float]] = defaultdict(list)
+    for per_prompt_scores in per_model_prompts.values():
+        for (_cat, pid), vals in per_prompt_scores.items():
+            prompt_means[pid].append(sum(vals) / len(vals))
+    information = prompt_information(prompt_means)
+
     rows: list[dict[str, Any]] = []
     for model, all_recs in by_model.items():
         # Speed-probe runs measure speed only; they never enter the quality score.
         probes = [r for r in all_recs if r.get("category") == "speed"]
         recs = [r for r in all_recs if r.get("category") != "speed"]
         # per (category, prompt): average over replications / temperatures
-        per_prompt: dict[tuple[str, str], list[float]] = defaultdict(list)
-        for rec in recs:
-            score = _rescored(rec)
-            if score is None:
-                continue
-            cat = rec.get("category") or categories.get(rec.get("prompt_id", ""), "other")
-            per_prompt[(cat, rec.get("prompt_id", ""))].append(float(score))
+        per_prompt = per_model_prompts[model]
 
         cat_scores: dict[str, list[tuple[float, float]]] = defaultdict(list)
         hard: list[float] = []
         for (cat, pid), vals in per_prompt.items():
             mean = sum(vals) / len(vals)
             level = difficulties.get(pid, 2)
-            cat_scores[cat].append((mean, DIFFICULTY_WEIGHTS.get(level, 1.0)))
+            cat_scores[cat].append(
+                (mean, DIFFICULTY_WEIGHTS.get(level, 1.0) * information.get(pid, 1.0))
+            )
             if level >= 3:
                 hard.append(mean)
         cat_means = {
             c: round(sum(m * w for m, w in v) / sum(w for _, w in v), 2)
             for c, v in cat_scores.items()
         }
+        raw_means = [sum(m for m, _ in v) / len(v) for v in cat_scores.values()]
         if not cat_means:
             continue
         flat = [m for v in cat_scores.values() for m, _ in v]
@@ -237,6 +272,7 @@ def leaderboard(
                 "model": model,
                 "score": round(sum(cat_means.values()) / len(cat_means), 2),
                 "ci95": round(_ci95(flat), 2),
+                "raw_score": round(sum(raw_means) / len(raw_means), 2) if raw_means else None,
                 "hard_score": round(sum(hard) / len(hard), 2) if hard else None,
                 "hard_prompts": len(hard),
                 "categories": cat_means,

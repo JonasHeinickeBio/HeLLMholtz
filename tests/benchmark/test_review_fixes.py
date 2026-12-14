@@ -172,3 +172,26 @@ def test_reused_results_do_not_reset_the_failure_streak(monkeypatch, tmp_path):
     )
     assert len(calls) == 5  # stops at the cutoff despite the stored success in between
     assert any(r.prompt_id == "p1" and r.success for r in out)
+
+
+def test_prompts_everyone_solves_carry_little_weight():
+    from hellmholtz.benchmark.scoring import INFO_FLOOR, leaderboard, prompt_information
+
+    means = {
+        "easy": [100.0] * 8,
+        "split": [100.0, 100.0, 100.0, 100.0, 0.0, 0.0, 0.0, 0.0],
+        "few": [100.0, 0.0],
+    }
+    info = prompt_information(means)
+    assert info["easy"] == INFO_FLOOR
+    assert info["split"] == 1.0
+    assert info["few"] == 1.0  # too few models to judge
+    records = [
+        {"model": f"m{i}", "prompt_id": pid, "category": "c", "success": True, "final_score": sc}
+        for i in range(8)
+        for pid, sc in (("easy", 100.0), ("hard", 100.0 if i < 4 else 0.0))
+    ]
+    rows = leaderboard(records, difficulties={"easy": 1, "hard": 3})
+    top, bottom = rows[0], rows[-1]
+    assert top["raw_score"] == 100.0 and bottom["raw_score"] == 50.0
+    assert bottom["score"] < 20  # the easy prompt barely counts, the split one dominates

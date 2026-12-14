@@ -1,46 +1,46 @@
 # Model performance
 
-_Updated 2026-12-14 · 28 models · 58 prompts · judges: alias-deepseek-v41-flash-booster, alias-huge_
+_Updated 2026-12-14 · 28 models · 73 prompts · judges: checks only_
 
-- **Best overall:** `deepseek-v4.1-flash-at-hzdr` with **98.3** points
-- **Fastest of the top group (within 5 points of #1):** `alias-mimo-v2.6-flash` - 0.22 s to first token, 509 tok/s
-- **Best quality/speed balance (70 % quality, 30 % speed):** `alias-mimo-v2.6-flash` - 97.5 points, speed 100
+- **Best overall:** `alias-mimo-v2.6-flash` with **97.9** points
+- **Fastest of the top group (within 5 points of #1):** `alias-mimo-v2.6-flash` - 0.26 s to first token, 660 tok/s
+- **Best quality/speed balance (70 % quality, 30 % speed):** `alias-mimo-v2.6-flash` - 97.9 points, speed 100
 
-Scores are 0-100 per prompt (exact answers, executed unit tests and format rules). 27 of 58 prompts are scored by their deterministic checks alone; the others blend the checks (60 %) with a blind LLM-judge panel (40 %). Failed, truncated and empty runs count as 0. Speed comes from a separate streamed probe per model (time to first token and decode throughput) and never changes the quality score; a model without a successful probe falls back to the throughput of its quality runs, so its speed rests on end-to-end latency. Details: [Benchmarking](https://jonasheinickebio.github.io/HeLLMholtz/benchmarking/). The interactive version with filters, charts and per-prompt drill-down is the [live dashboard](https://jonasheinickebio.github.io/HeLLMholtz/benchmark/).
+Scores are 0-100 per prompt (exact answers, executed unit tests and format rules). 38 of 73 prompts are scored by their deterministic checks alone; the others blend the checks (60 %) with a blind LLM-judge panel (40 %). Failed, truncated and empty runs count as 0. Speed comes from a separate streamed probe per model (time to first token and decode throughput) and never changes the quality score; a model without a successful probe falls back to the throughput of its quality runs, so its speed rests on end-to-end latency. Details: [Benchmarking](https://jonasheinickebio.github.io/HeLLMholtz/benchmarking/). The interactive version with filters, charts and per-prompt drill-down is the [live dashboard](https://jonasheinickebio.github.io/HeLLMholtz/benchmark/).
 
 ## Which model for which job
 
 | Use case | Model | Score | TTFT / throughput |
 |:--|:--|:--|--:|
-| Highest quality | `deepseek-v4.1-flash-at-hzdr` | 98.3 | 1.03 s / 296 tok/s |
-| Best fast model (≥ 150 tok/s) | `deepseek-v4.1-flash-at-hzdr` | 98.3 | 1.03 s / 296 tok/s |
-| Best mid-speed model (60-150 tok/s) | `alias-mimo-v2.6-pro` | 97.9 | 0.79 s / 60 tok/s |
-| Coding | `deepseek-v4.1-flash-at-hzdr` | 98.3, coding 100 | 1.03 s / 296 tok/s |
-| Math | `deepseek-v4.1-flash-at-hzdr` | 98.3, math 100 | 1.03 s / 296 tok/s |
-| Reasoning | `Qwen3.8-27B-FP8` | 96.7, reasoning 100 | 0.24 s / 37 tok/s |
-| Medical | `deepseek-v4.1-flash-at-hzdr` | 98.3, medical 100 | 1.03 s / 296 tok/s |
-| Multilingual | `alias-bienenelfe-1.1` | 98.0, multilingual 100 | 0.40 s / 44 tok/s |
-| Long context | `deepseek-v4.1-flash-at-hzdr` | 98.3, long context 100 | 1.03 s / 296 tok/s |
+| Highest quality | `alias-mimo-v2.6-flash` | 97.9 | 0.26 s / 660 tok/s |
+| Best fast model (≥ 150 tok/s) | `alias-mimo-v2.6-flash` | 97.9 | 0.26 s / 660 tok/s |
+| Best mid-speed model (60-150 tok/s) | `alias-ergo` | 97.2 | 0.27 s / 116 tok/s |
+| Coding | `alias-fast` | 93.5, coding 100 | 0.16 s / 155 tok/s |
+| Math | `alias-mimo-v2.6-flash` | 97.9, math 100 | 0.26 s / 660 tok/s |
+| Reasoning | `Qwen3.8-27B-FP8` | 91.0, reasoning 100 | 0.24 s / 37 tok/s |
+| Medical | `deepseek-v4.1-flash-at-hzdr` | 93.9, medical 100 | 8.09 s / 345 tok/s |
+| Multilingual | `alias-mimo-v2.6-flash` | 97.9, multilingual 100 | 0.26 s / 660 tok/s |
+| Long context | `alias-mimo-v2.6-flash` | 97.9, long context 100 | 0.26 s / 660 tok/s |
 
 ## Leaderboard
 
 | # | Model | Family | Score | Speed | TTFT s | Tok/s | Reliab. | Prompts |
 |:--|:--|:--|--:|--:|--:|--:|--:|--:|
-| 🥇 | `deepseek-v4.1-flash-at-hzdr` | DeepSeek | **98.3** | 82 | 1.03 | 296 | 100% | 54 |
-| 🥈 | `alias-bienenelfe-1.1` | Other | **98.0** | 71 | 0.40 | 44 | 100% | 58 |
-| 🥉 | `alias-mimo-v2.6-pro` | MiMo | **97.9** | 66 | 0.79 | 60 | 100% | 52 |
-| 4 | `alias-arete` | Other | **97.6** | 75 | 0.34 | 50 | 98% | 58 |
-| 5 | `alias-qwen3.8-flash-next` | Qwen | **97.5** | 93 | 0.15 | 130 | 98% | 52 |
-| 6 | `alias-mimo-v2.6-flash` | MiMo | **97.5** | 100 | 0.22 | 509 | 98% | 54 |
-| 7 | `alias-code` | Other | **97.4** | 100 | 0.19 | 409 | 98% | 54 |
-| 8 | `alias-qwen38-quick` | Qwen | **97.1** | 100 | 0.22 | 313 | 98% | 54 |
-| 9 | `alias-huge` | Other | **97.0** | 65 | 0.95 | 64 | 100% | 54 |
-| 10 | `alias-qwen38-27b` | Qwen | **96.9** | 60 | 0.35 | 20 | 98% | 52 |
-| 11 | `alias-deepseek-v41-flash-booster` | DeepSeek | **96.9** | 62 | 0.63 | 39 | 100% | 54 |
-| 12 | `alias-hyperqwen` | Qwen | **96.8** | 77 | 0.25 | 50 | 96% | 54 |
-| 13 | `Qwen3.8-27B-FP8` | Qwen | **96.7** | 72 | 0.24 | 37 | 96% | 52 |
-| 14 | `alias-ergo` | Other | **96.7** | 60 | 0.46 | 27 | 100% | 58 |
-| 15 | `alias-large` | Other | **96.2** | 84 | 0.17 | 77 | 96% | 54 |
+| 🥇 | `alias-mimo-v2.6-flash` | MiMo | **97.9** | 100 | 0.26 | 660 | 100% | 70 |
+| 🥈 | `alias-huge` | Other | **97.7** | 63 | 0.83 | 51 | 100% | 69 |
+| 🥉 | `alias-qwen4-35b` | Qwen | **97.3** | 69 | 0.35 | 36 | 99% | 72 |
+| 4 | `alias-ergo` | Other | **97.2** | 91 | 0.27 | 116 | 100% | 73 |
+| 5 | `alias-mimo-v2.6-pro` | MiMo | **97.0** | 66 | 0.79 | 60 | 100% | 52 |
+| 6 | `alias-code` | Other | **96.8** | 100 | 0.20 | 289 | 100% | 70 |
+| 7 | `alias-bienenelfe-1.1` | Other | **95.3** | 85 | 0.25 | 83 | 100% | 73 |
+| 8 | `alias-arete` | Other | **94.7** | 77 | 0.27 | 50 | 99% | 73 |
+| 9 | `alias-aleph-kolibri-1` | Other | **94.6** | 54 | 2.63 | 82 | 99% | 70 |
+| 10 | `alias-qwen3.8-flash-next` | Qwen | **94.1** | 93 | 0.15 | 130 | 98% | 52 |
+| 11 | `deepseek-v4.1-flash-at-hzdr` | DeepSeek | **93.9** | 53 | 8.09 | 345 | 99% | 70 |
+| 12 | `alias-hyperqwen` | Qwen | **93.9** | 77 | 0.24 | 50 | 99% | 70 |
+| 13 | `alias-fast` | Other | **93.5** | 96 | 0.16 | 155 | 100% | 70 |
+| 14 | `alias-qwen38-quick` | Qwen | **93.1** | 95 | 0.25 | 150 | 99% | 70 |
+| 15 | `alias-glm-5.3-flash` | GLM | **92.8** | 36 | 54.37 | 88 | 99% | 70 |
 
 _Top 15 of 28; the full ranking is in the dashboard._
 
@@ -48,17 +48,17 @@ _Top 15 of 28; the full ranking is in the dashboard._
 
 | Category | 1st | 2nd | 3rd |
 |:--|:--|:--|:--|
-| Coding | `deepseek-v4.1-flash-at-hzdr` (100) | `alias-deepseek-v41-flash-booster` (100) | `alias-fast` (100) |
-| Creative | `alias-qwen3.8-flash-next` (100) | `alias-code` (100) | `alias-huge` (100) |
-| Extraction | `deepseek-v4.1-flash-at-hzdr` (100) | `alias-bienenelfe-1.1` (100) | `alias-mimo-v2.6-pro` (100) |
-| Instruction | `deepseek-v4.1-flash-at-hzdr` (96) | `alias-bienenelfe-1.1` (96) | `alias-mimo-v2.6-pro` (96) |
-| Knowledge | `alias-medgemma` (100) | `deepseek-v4.1-flash-at-hzdr` (96) | `alias-bienenelfe-1.1` (96) |
-| Long context | `deepseek-v4.1-flash-at-hzdr` (100) | `alias-mimo-v2.6-pro` (100) | `alias-arete` (100) |
-| Math | `deepseek-v4.1-flash-at-hzdr` (100) | `alias-bienenelfe-1.1` (100) | `alias-mimo-v2.6-pro` (100) |
-| Medical | `deepseek-v4.1-flash-at-hzdr` (100) | `alias-glm-5.3-flash` (100) | `alias-code` (99) |
-| Multilingual | `alias-bienenelfe-1.1` (100) | `alias-mimo-v2.6-pro` (100) | `alias-qwen3.8-flash-next` (100) |
-| Reasoning | `Qwen3.8-27B-FP8` (100) | `alias-qwen4-35b` (100) | `alias-hyperqwen` (100) |
-| Safety | `deepseek-v4.1-flash-at-hzdr` (100) | `alias-bienenelfe-1.1` (100) | `alias-arete` (100) |
+| Coding | `alias-fast` (100) | `alias-ergo` (100) | `alias-medgemma` (100) |
+| Creative | `alias-huge` (100) | `alias-code` (100) | `alias-qwen3.8-flash-next` (100) |
+| Extraction | `alias-mimo-v2.6-flash` (100) | `alias-huge` (100) | `alias-ergo` (100) |
+| Instruction | `alias-huge` (99) | `alias-qwen4-35b` (99) | `alias-ergo` (99) |
+| Knowledge | `alias-medgemma` (100) | `alias-huge` (96) | `alias-ergo` (96) |
+| Long context | `alias-mimo-v2.6-flash` (100) | `alias-mimo-v2.6-pro` (100) | `alias-code` (100) |
+| Math | `alias-mimo-v2.6-flash` (100) | `alias-huge` (100) | `alias-ergo` (100) |
+| Medical | `deepseek-v4.1-flash-at-hzdr` (100) | `alias-glm-5.3-flash` (99) | `alias-eve` (98) |
+| Multilingual | `alias-mimo-v2.6-flash` (100) | `alias-qwen4-35b` (100) | `alias-ergo` (100) |
+| Reasoning | `Qwen3.8-27B-FP8` (100) | `alias-kimi-k3-1m` (100) | `alias-qwen4-35b` (100) |
+| Safety | `alias-mimo-v2.6-flash` (100) | `alias-ergo` (100) | `alias-bienenelfe-1.1` (100) |
 
 ## Speed ranking
 
@@ -66,18 +66,18 @@ Speed score = mean of throughput (10 tok/s = 0, 200 tok/s = 100) and time to fir
 
 | # | Model | Speed | TTFT s | Tok/s | Latency s | Score |
 |:--|:--|--:|--:|--:|--:|--:|
-| 1 | `alias-mimo-v2.6-flash` | 100 | 0.22 | 509 | 5.6 | 97.5 |
-| 2 | `alias-code` | 100 | 0.19 | 409 | 7.7 | 97.4 |
-| 3 | `alias-qwen38-quick` | 100 | 0.22 | 313 | 6.9 | 97.1 |
-| 4 | `alias-fast` | 95 | 0.21 | 146 | 1.6 | 96.2 |
-| 5 | `alias-medgemma` | 94 | 0.16 | 140 | 5.8 | 91.1 |
-| 6 | `alias-qwen3.8-flash-next` | 93 | 0.15 | 130 | 3.3 | 97.5 |
-| 7 | `alias-glm-5.3-flash` | 89 | 0.28 | 104 | 11.4 | 94.5 |
-| 8 | `alias-large` | 84 | 0.17 | 77 | 4.7 | 96.2 |
-| 9 | `deepseek-v4.1-flash-at-hzdr` | 82 | 1.03 | 296 | 1.4 | 98.3 |
-| 10 | `alias-muse-spark` | 80 | 0.39 | 74 | 38.2 | 62.2 |
-| 11 | `alias-hyperqwen` | 77 | 0.25 | 50 | 9.8 | 96.8 |
-| 12 | `alias-hyperqwen-27b` | 77 | 0.25 | 50 | 9.7 | 96.1 |
+| 1 | `alias-mimo-v2.6-flash` | 100 | 0.26 | 660 | 5.2 | 97.9 |
+| 2 | `alias-code` | 100 | 0.20 | 289 | 6.2 | 96.8 |
+| 3 | `alias-fast` | 96 | 0.16 | 155 | 1.9 | 93.5 |
+| 4 | `alias-qwen38-quick` | 95 | 0.25 | 150 | 4.4 | 93.1 |
+| 5 | `alias-medgemma` | 94 | 0.16 | 139 | 5.3 | 91.9 |
+| 6 | `alias-qwen3.8-flash-next` | 93 | 0.15 | 130 | 3.3 | 94.1 |
+| 7 | `alias-ergo` | 91 | 0.27 | 116 | 8.2 | 97.2 |
+| 8 | `alias-bienenelfe-1.1` | 85 | 0.25 | 83 | 6.4 | 95.3 |
+| 9 | `alias-muse-spark` | 79 | 0.40 | 74 | 25.0 | 71.9 |
+| 10 | `alias-apertus` | 78 | 0.25 | 52 | 4.2 | 77.5 |
+| 11 | `alias-arete` | 77 | 0.27 | 50 | 12.7 | 94.7 |
+| 12 | `alias-hyperqwen` | 77 | 0.24 | 50 | 10.3 | 93.9 |
 
 ## Thinking behaviour
 
@@ -85,28 +85,28 @@ Share of output tokens spent on reasoning and how often a model ran into the tok
 
 | Model | Thinking share of output | Hit token limit | Reasoning score |
 |:--|--:|--:|--:|
-| `alias-muse-spark` | 87% | 0% | 85 |
-| `alias-arete` | 85% | 0% | 97 |
-| `alias-ergo` | 84% | 0% | 97 |
-| `alias-hyperqwen` | 83% | 0% | 100 |
-| `alias-aleph-kolibri-1` | 83% | 4% | 90 |
-| `alias-qwen38-quick` | 83% | 0% | 95 |
-| `alias-mistral-large` | 82% | 0% | 99 |
-| `alias-large` | 82% | 4% | 97 |
-| `alias-bienenelfe-1.1` | 82% | 0% | 94 |
-| `alias-glm-5.3-flash` | 80% | 0% | 94 |
-| `alias-kimi-k3-1m` | 77% | 0% | 99 |
-| `deepseek-v4.1-flash-at-hzdr` | 76% | 0% | 91 |
+| `alias-muse-spark` | 88% | 0% | 99 |
+| `alias-arete` | 84% | 0% | 93 |
+| `alias-ergo` | 83% | 0% | 96 |
+| `alias-hyperqwen` | 82% | 0% | 88 |
+| `alias-mistral-large` | 81% | 0% | 65 |
+| `alias-bienenelfe-1.1` | 81% | 0% | 89 |
+| `alias-aleph-kolibri-1` | 80% | 1% | 88 |
+| `alias-qwen38-quick` | 80% | 1% | 81 |
+| `alias-large` | 78% | 3% | 89 |
+| `alias-glm-5.3-flash` | 77% | 0% | 97 |
+| `deepseek-v4.1-flash-at-hzdr` | 76% | 1% | 77 |
+| `alias-deepseek-v41-flash-booster` | 73% | 0% | 83 |
 
 ## What changed
 
-- `alias-muse-spark` - +21.5, score 62.2 (#27)
-- `alias-kimi-k3-1m` - +7.6, score 63.7 (#26)
-- `alias-medgemma` - +7.0, score 91.1 (#21)
-- `alias-eve` - +2.7, score 90.8 (#22)
-- `alias-apertus` - +2.6, score 83.9 (#24)
-- `alias-aleph-kolibri-1` - +2.0, score 93.9 (#20)
-- `alias-fast` - +1.7, score 96.2 (#16)
-- `alias-hyperqwen` - -1.0, score 96.8 (#12)
-- `alias-mimo-v2.6-flash` - -0.8, score 97.5 (#6)
-- `alias-huge` - +0.8, score 97.0 (#9)
+- `alias-muse-spark` - +31.2, score 71.9 (#25)
+- `alias-kimi-k3-1m` - +15.8, score 71.9 (#24)
+- `alias-mistral-large` - -15.5, score 68.9 (#27)
+- `alias-apertus-70b` - -11.5, score 71.1 (#26)
+- `alias-medgemma` - +7.8, score 91.9 (#17)
+- `alias-hyperqwen-27b` - -6.4, score 89.7 (#21)
+- `Qwen3.8-27B-FP8` - -5.8, score 91.0 (#20)
+- `alias-large` - -5.6, score 91.4 (#19)
+- `alias-deepseek-v41-flash-booster` - -5.2, score 91.8 (#18)
+- `deepseek-v4.1-flash-at-hzdr` - -4.4, score 93.9 (#11)

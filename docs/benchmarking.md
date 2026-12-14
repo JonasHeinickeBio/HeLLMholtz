@@ -35,6 +35,10 @@ critical (all in `benchmark/scoring.py`):
   it found nothing to fix.
 * **Prompts are weighted by difficulty** (easy 0.4, medium 1.0, hard 2.5) inside each category, so the
   many easy prompts every model solves cannot push the field against the ceiling.
+* **Prompts are weighted by how much they tell models apart.** On top of the difficulty weight, each
+  prompt counts `4 * p * (1 - p)` (at least 0.15), where `p` is the share of models scoring 90 or more
+  on it: a prompt every model solves carries almost no weight, one that splits the field carries full
+  weight. The unweighted macro mean stays available as `raw_score` in `data.json`.
 * **A separate `Hard` score** (mean over the difficulty-3 prompts) is shown next to the overall score.
 
 Stored records keep their raw auto and judge scores; the leaderboard recomputes every final score
