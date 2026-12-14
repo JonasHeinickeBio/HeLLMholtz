@@ -75,9 +75,10 @@ def test_below_axis_labels_stay_inside_the_chart():
     import re
 
     data = _data(25)
-    for r in data["rows"][-6:]:
+    for r in data["rows"][-5:]:
         r["score"] = 10.0
         r["speed_score"] = 50.0
     svg = charts.render_scatter(data)
+    assert svg.count('class="o"') == 5
     ys = [float(y) for y in re.findall(r'<text class="l" x="[\d.]+" y="([\d.]+)"', svg)]
     assert ys and max(ys) < 480 - 48
