@@ -11,6 +11,13 @@ The monitoring system provides:
 - **Accessibility Testing**: Test actual model accessibility with real API calls
 - **Health Monitoring**: Monitor API endpoints and model status
 
+## Live status
+
+The `hourly-availability.yml` workflow sends one tiny request to every Blablador chat alias each hour
+and publishes the result on the `status-data` branch: `availability.json` (status, HTTP code and latency
+per model plus a week of hourly points), `badge.json` (the README badge) and `availability.svg`.
+Run it locally with `python3 -I scripts/check_availability.py --out status-out`.
+
 ## Python API
 
 ### Basic Monitoring
@@ -48,7 +55,7 @@ print(analysis)
 # Use custom API credentials
 monitor = ModelAvailabilityMonitor(
     api_key="your-api-key",
-    api_base="https://your-blablador-instance.com/v1"
+    api_base="https://api.blablador.fz-juelich.de/v1"
 )
 ```
 
@@ -105,7 +112,7 @@ The monitoring system uses the same environment variables as the main client:
 ```bash
 # Required
 BLABLADOR_API_KEY=your-api-key
-BLABLADOR_API_BASE=https://api.blablador.example.com/v1
+BLABLADOR_API_BASE=https://api.blablador.fz-juelich.de/v1
 
 # Optional
 HELMHOLTZ_TIMEOUT_SECONDS=30

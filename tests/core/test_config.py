@@ -26,7 +26,7 @@ class TestSettings:
             assert settings.default_models == []
             assert settings.timeout_seconds == 30.0
             assert settings.blablador_api_key is None
-            assert settings.blablador_base_url is None
+            assert settings.blablador_base_url == "https://api.blablador.fz-juelich.de/v1"
 
     def test_settings_env_override_default_models(self) -> None:
         """Test overriding default_models via environment variable."""
@@ -88,7 +88,8 @@ class TestSettings:
 
             assert settings.default_models == []
             assert settings.blablador_api_key == ""
-            assert settings.blablador_base_url == ""
+            # an empty base URL must not override the public default endpoint
+            assert settings.blablador_base_url == "https://api.blablador.fz-juelich.de/v1"
 
     def test_settings_whitespace_handling(self) -> None:
         """Test that whitespace in environment variables is handled properly."""

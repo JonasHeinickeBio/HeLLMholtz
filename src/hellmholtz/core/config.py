@@ -4,6 +4,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from hellmholtz.providers.blablador_api import DEFAULT_API_BASE
+
 # Configuration directories
 USER_CONFIG_DIR = Path.home() / ".config" / "hellmholtz"
 USER_CONFIG_FILE = USER_CONFIG_DIR / ".env"
@@ -65,7 +67,7 @@ def get_settings() -> Settings:
 
     # Blablador config
     blablador_key = os.getenv("BLABLADOR_API_KEY")
-    blablador_url = os.getenv("BLABLADOR_API_BASE")
+    blablador_url = os.getenv("BLABLADOR_API_BASE") or DEFAULT_API_BASE
 
     # System-One (Jev-compatible) endpoint override; when unset, the client
     # defaults to the dedicated Laya host (see providers.systemone).

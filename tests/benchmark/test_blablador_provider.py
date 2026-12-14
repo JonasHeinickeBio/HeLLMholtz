@@ -42,9 +42,9 @@ class TestInit:
             BlabladorProvider(base_url="https://x.com")
 
     @patch.dict("os.environ", {}, clear=True)
-    def test_missing_base_url_raises(self) -> None:
-        with pytest.raises(ValueError, match="Base URL is missing"):
-            BlabladorProvider(api_key="k")
+    def test_missing_base_url_uses_public_default(self) -> None:
+        provider = BlabladorProvider(api_key="k")
+        assert str(provider.client.base_url).startswith("https://api.blablador.fz-juelich.de")
 
     @patch("hellmholtz.providers.blablador_provider.openai.OpenAI")
     @patch.dict("os.environ", {}, clear=True)

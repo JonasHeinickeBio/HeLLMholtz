@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Informativeness weighting.** Prompts solved by (almost) every model count less (`4*p*(1-p)`, floor
+  0.15); the unweighted mean is kept as `raw_score`.
+
+- **Hard tier.** 15 new difficulty-3 prompts (math, reasoning, coding with unit tests, instruction,
+  extraction, knowledge) and `hellm bench --hard`, because the first suite saturated at 95-100.
+
+- **Live availability.** `hourly-availability.yml` probes every Blablador chat alias once an hour
+  with an 8-token request and publishes `availability.json`, a shields badge and a status image
+  on the `status-data` branch; the README shows both. No hourly commits on `main`.
+- **README charts.** Quality-versus-speed scatter with Pareto frontier and a category heatmap,
+  next to the leaderboard bars; the README table is now compact (score, speed, reliability, prompts).
+- **Rate-limit pacing.** Benchmark and judge requests are spaced per model at 80 % of Blablador's
+  documented limit; 429s wait for `Retry-After`. The selector prefers aliases over descriptive names.
+
 - **Generated docs and wiki.** `scripts/build_docs.py` writes a performance page, a
   scored model table and the GitHub wiki pages from the latest benchmark; the docs site
   (with the dashboard at `/benchmark/`) is now built and deployed to Pages by the weekly

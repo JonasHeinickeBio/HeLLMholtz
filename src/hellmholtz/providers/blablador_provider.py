@@ -9,9 +9,25 @@ from aisuite.provider import LLMError, Provider
 from hellmholtz.core.logging_utils import log_failure
 from hellmholtz.providers import systemone
 from hellmholtz.providers.blablador import list_models
+from hellmholtz.providers.blablador_api import resolve_api_base
 from hellmholtz.providers.blablador_config import KNOWN_MODELS
 
 logger = logging.getLogger(__name__)
+
+
+def _require_chat(model: Any, requested: str) -> None:
+    """Raise a helpful LLMError for models without a chat surface."""
+    if model.is_chat_capable:
+        return
+    if model.model_kind == "systemone":
+        raise LLMError(
+            f"Model '{requested}' is a System-One typed-decision model and does not "
+            f"support chat completions. Use `hellm systemone route` instead."
+        )
+    raise LLMError(
+        f"Model '{requested}' is a {model.model_kind} model and does not support chat "
+        f"completions. Use {model.endpoint} instead."
+    )
 
 
 class BlabladorProvider(Provider):
@@ -21,7 +37,7 @@ class BlabladorProvider(Provider):
         """
         # Ensure API key and base URL are provided
         config.setdefault("api_key", os.getenv("BLABLADOR_API_KEY"))
-        config.setdefault("base_url", os.getenv("BLABLADOR_API_BASE"))
+        config.setdefault("base_url", resolve_api_base())
 
         if not config["api_key"]:
             raise ValueError(
@@ -38,6 +54,7 @@ class BlabladorProvider(Provider):
         self.client: openai.OpenAI = openai.OpenAI(**config)
         self._available_models: list[str] | None = None
         self._models_cache_time: float | None = None
+        self._listing_fetched = False  # False while the list is only the registry fallback
         self._cache_ttl = 300  # 5 minutes TTL for model list
         logger.info("BlabladorProvider initialized")
 
@@ -53,6 +70,7 @@ class BlabladorProvider(Provider):
                 models = list_models()
                 self._available_models = [m.api_id for m in models]
                 self._models_cache_time = current_time
+                self._listing_fetched = True
                 logger.debug(f"Cached {len(self._available_models)} available models")
             except Exception as e:
                 logger.warning(
@@ -61,6 +79,7 @@ class BlabladorProvider(Provider):
                 # Fallback to known models if API fetch fails
                 self._available_models = [m.api_id for m in KNOWN_MODELS]
                 self._models_cache_time = current_time
+                self._listing_fetched = False
         return self._available_models
 
     def check_model_availability(self, model: str) -> bool:
@@ -86,6 +105,11 @@ class BlabladorProvider(Provider):
                         # System-One models have no chat surface; probe their
                         # dedicated typed-decision endpoint instead.
                         return systemone.check_availability(m.name)
+                    if not m.is_chat_capable:
+                        # Embedders, media generators, molecular jobs...: a chat request
+                        # would fail, so check the /v1/models listing (costs no tokens).
+                        listed = self._get_available_models()
+                        return self._listing_fetched and m.api_id in listed
                     break
 
             # Make a minimal test request
@@ -114,11 +138,7 @@ class BlabladorProvider(Provider):
         resolved = model
         for m in KNOWN_MODELS:
             if m.id == model or m.name == model or m.alias == model:
-                if m.model_kind == "systemone":
-                    raise LLMError(
-                        f"Model '{model}' is a System-One typed-decision model and does not "
-                        f"support chat completions. Use `hellm systemone route` instead."
-                    )
+                _require_chat(m, model)
                 resolved = m.api_id
                 break
         return self.client.chat.completions.create(
@@ -134,11 +154,7 @@ class BlabladorProvider(Provider):
             resolved_model = model
             for m in KNOWN_MODELS:
                 if m.id == model or m.name == model or m.alias == model:
-                    if m.model_kind == "systemone":
-                        raise LLMError(
-                            f"Model '{model}' is a System-One typed-decision model and does not "
-                            f"support chat completions. Use `hellm systemone route` instead."
-                        )
+                    _require_chat(m, model)
                     resolved_model = m.api_id
                     break
 

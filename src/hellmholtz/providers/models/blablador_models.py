@@ -6,9 +6,56 @@ For automatic synchronization with the API, use: hellm models sync
 """
 
 from dataclasses import dataclass
+import re
 
 # Default token limit for unknown models
 DEFAULT_TOKEN_LIMIT = 32768
+
+# Endpoint each non-chat kind is served from (see the Blablador API reference / model shims).
+KIND_ENDPOINTS: dict[str, str] = {
+    "systemone": "/v1/systemone",
+    "embedding": "/v1/embeddings",
+    "rerank": "/v1/rerank (or /v1/score)",
+    "image": "/v1/images/generations and /v1/images/edits",
+    "video": "/v1/videos/sync",
+    "speech": "/v1/audio/speech",
+    "transcription": "/v1/audio/transcriptions",
+    "geometry": "/v1/chat/completions with photos and text commands (alias-visual-geometry)",
+    "molecular": "/v1/responses with a JSON job request",
+}
+# Kinds that answer on /v1/chat/completions; only "chat" is benchmarked for quality.
+CHAT_CAPABLE_KINDS = frozenset({"chat", "ocr", "anonymizer", "specialist"})
+
+
+# (kind, identifier prefixes, identifier substrings) checked in order against the
+# identifier only (never the description, which may say "images" for a chat model).
+_KIND_RULES: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = (
+    ("systemone", ("clef", "laya"), ()),
+    ("embedding", ("gpt-3.5", "text-davinci"), ("embed",)),
+    ("rerank", (), ("rerank",)),
+    ("image", ("flux", "qwen-image", "image"), ()),
+    ("video", ("video", "minimax-h"), ()),
+    ("speech", ("voice", "fish", "drama"), ()),
+    ("transcription", (), ("whisper",)),
+    ("geometry", ("visual-geometry", "vggt"), ()),
+    ("molecular", ("esmfold", "bioemu", "rfdiffusion", "bindcraft", "proteina"), ()),
+    ("ocr", ("ocr",), ("lightonocr",)),
+    ("anonymizer", ("anonymizer",), ()),
+    # Needs its own prompt format (one user message with a fixed structure): not a general chat model.
+    ("specialist", ("cellgemma",), ()),
+)
+
+
+def infer_model_kind(name: str) -> str:
+    """Endpoint family of a model, judged from its identifier (not its description)."""
+    ident = re.sub(r"^\d+\s*-\s*", "", name.strip().lower()).removeprefix("alias-")
+    ident = ident.split(" - ")[0]
+    for kind, prefixes, parts in _KIND_RULES:
+        if ident.startswith(prefixes) if prefixes else False:
+            return kind
+        if any(part in ident for part in parts):
+            return kind
+    return "chat"
 
 
 @dataclass
@@ -38,9 +85,10 @@ class BlabladorModel(BaseModel):
         description_separator: Separator used in API ID formatting
         max_context_tokens: Maximum context window size in tokens
         available: Whether the model is available (online check succeeded)
-        model_kind: API surface of the model ('chat' for OpenAI-compatible
-            chat completions, 'systemone' for the Jev-compatible
-            /v1/systemone typed-decision endpoint)
+        model_kind: API surface of the model: 'chat' (OpenAI-compatible chat
+            completions), 'ocr' / 'anonymizer' / 'specialist' (chat-style utilities that are not quality-benchmarked), or a
+            non-chat kind from KIND_ENDPOINTS such as 'systemone', 'embedding',
+            'image' or 'molecular'. Left at 'chat' it is inferred from the name.
     """
 
     id: str = ""
@@ -48,7 +96,20 @@ class BlabladorModel(BaseModel):
     description_separator: str = " - "  # Separator between name and description in API ID
     max_context_tokens: int = DEFAULT_TOKEN_LIMIT  # Default context window size
     available: bool = True  # Whether the model is available (online check succeeded)
-    model_kind: str = "chat"  # 'chat' or 'systemone' (typed-decision endpoint)
+    model_kind: str = "chat"  # inferred from the name when left at "chat"; see infer_model_kind
+
+    def __post_init__(self) -> None:
+        if self.model_kind == "chat":
+            self.model_kind = infer_model_kind(self.name)
+
+    @property
+    def is_chat_capable(self) -> bool:
+        """True if the model answers on /v1/chat/completions."""
+        return self.model_kind in CHAT_CAPABLE_KINDS
+
+    @property
+    def endpoint(self) -> str:
+        return KIND_ENDPOINTS.get(self.model_kind, "/v1/chat/completions")
 
     @property
     def display_string(self) -> str:
@@ -110,7 +171,7 @@ KNOWN_MODELS: list[BlabladorModel] = [
         name="EVE-Instruct",
         description="Expert Earth Observation and Earth Science domains",
         source="Blablador",
-        max_context_tokens=32768,
+        max_context_tokens=131072,
     ),
     BlabladorModel(
         id="01",
@@ -197,7 +258,7 @@ KNOWN_MODELS: list[BlabladorModel] = [
         alias="fast",
         description="Optimized for speed - fastest available model",
         source="Blablador",
-        max_context_tokens=32768,  # Typically uses smaller models with 32k
+        max_context_tokens=131072,  # Typically uses smaller models with 32k
     ),
     BlabladorModel(
         id="",  # No numeric ID, uses name directly
@@ -205,7 +266,7 @@ KNOWN_MODELS: list[BlabladorModel] = [
         alias="large",
         description="Optimized for capability - most capable available model",
         source="Blablador",
-        max_context_tokens=131072,  # Large models typically have 128k
+        max_context_tokens=262144,  # Large models typically have 128k
     ),
     BlabladorModel(
         id="",  # No numeric ID, uses name directly
@@ -213,7 +274,7 @@ KNOWN_MODELS: list[BlabladorModel] = [
         alias="huge",
         description="Optimized for maximum capability - largest available model",
         source="Blablador",
-        max_context_tokens=131072,  # Huge models typically have 128k+
+        max_context_tokens=1048576,  # Huge models typically have 128k+
     ),
     BlabladorModel(
         id="",
@@ -221,7 +282,7 @@ KNOWN_MODELS: list[BlabladorModel] = [
         alias="code",
         description="Optimized for coding tasks (128k context, 32768 output)",
         source="Blablador",
-        max_context_tokens=131072,
+        max_context_tokens=262144,
     ),
     BlabladorModel(
         id="",  # No numeric ID, uses name directly
@@ -229,7 +290,7 @@ KNOWN_MODELS: list[BlabladorModel] = [
         alias="apertus",
         description="Alias for Apertus models",
         source="Blablador",
-        max_context_tokens=32768,  # 32k for Apertus
+        max_context_tokens=262144,  # 32k for Apertus
     ),
     BlabladorModel(
         id="",  # No numeric ID, uses name directly
@@ -237,7 +298,7 @@ KNOWN_MODELS: list[BlabladorModel] = [
         alias="eve",
         description="Alias for EVE-Instruct models",
         source="Blablador",
-        max_context_tokens=32768,
+        max_context_tokens=131072,
     ),
     BlabladorModel(
         id="",  # No numeric ID, uses name directly
@@ -245,7 +306,7 @@ KNOWN_MODELS: list[BlabladorModel] = [
         alias="qwen3-8b-embeddings",
         description="Optimized for Qwen3 8B embeddings",
         source="Blablador",
-        max_context_tokens=32000,
+        max_context_tokens=8192,
     ),
     BlabladorModel(
         id="",  # No numeric ID, uses name directly
@@ -299,14 +360,14 @@ KNOWN_MODELS: list[BlabladorModel] = [
         name="gpt-3.5-turbo",
         description="Legacy GPT-3.5 Turbo model",
         source="Blablador",
-        max_context_tokens=16384,  # 16k context for GPT-3.5-turbo
+        max_context_tokens=8192,  # 16k context for GPT-3.5-turbo
     ),
     BlabladorModel(
         id="",  # No numeric ID, uses name directly
         name="text-davinci-003",
         description="Legacy text generation model",
         source="Blablador",
-        max_context_tokens=4096,  # 4k context for legacy models
+        max_context_tokens=8192,  # 4k context for legacy models
     ),
     BlabladorModel(
         id="",  # No numeric ID, uses name directly
@@ -482,7 +543,7 @@ KNOWN_MODELS: list[BlabladorModel] = [
         id="",
         name="alias-kimi-k3-1m",
         description="Model from Blablador API",
-        max_context_tokens=32768,
+        max_context_tokens=1048576,
     ),
     BlabladorModel(
         id="02 - Qwen3.8-Flash-Next-NVFP4, general purpose large model",
@@ -513,72 +574,84 @@ KNOWN_MODELS: list[BlabladorModel] = [
         name="alias-default",
         description="Model from Blablador API",
         max_context_tokens=32768,
+        available=False,
     ),
     BlabladorModel(
         id="00 - Aleph Kolibri",
         name="Aleph Kolibri",
         description="Model from Blablador API",
         max_context_tokens=262144,
+        available=False,
     ),
     BlabladorModel(
         id="10 - A good european model - Mistral 4 Large",
         name="A good european model",
         description="Model from Blablador API",
         max_context_tokens=262144,
+        available=False,
     ),
     BlabladorModel(
         id="15 - DeepSeek-V4.1-Flash on JUWELS Booster",
         name="DeepSeek-V4.1-Flash on JUWELS Booster",
         description="Model from Blablador API",
         max_context_tokens=1048576,
+        available=False,
     ),
     BlabladorModel(
         id="20 - MedGemma - A model for medical text and image comprehension to accelerate building healthcare-based AI applications",
         name="MedGemma",
         description="Model from Blablador API",
         max_context_tokens=131072,
+        available=False,
     ),
     BlabladorModel(
         id="30 - Swiss AI: Apertus-v1.5-70B",
         name="Swiss AI: Apertus-v1.5-70B",
         description="Model from Blablador API",
         max_context_tokens=262144,
+        available=False,
     ),
     BlabladorModel(
         id="80 - MiMo-V2.6-Flash-RL on Juwels Booster",
         name="MiMo-V2.6-Flash-RL on Juwels Booster",
         description="Model from Blablador API",
         max_context_tokens=1048576,
+        available=False,
     ),
     BlabladorModel(
         id="80 - MiMo-V2.6-Pro-RL on Juwels Booster",
         name="MiMo-V2.6-Pro-RL on Juwels Booster",
         description="Model from Blablador API",
         max_context_tokens=1048576,
+        available=False,
     ),
     BlabladorModel(
         id="90 - Glm-5.3-Flash on Juwels Booster",
         name="Glm-5.3-Flash on Juwels Booster",
         description="Model from Blablador API",
         max_context_tokens=1048576,
+        available=False,
     ),
     BlabladorModel(
         id="90 - Kimi-K3 1M on Juwels Booster",
         name="Kimi-K3 1M on Juwels Booster",
         description="Model from Blablador API",
         max_context_tokens=1048576,
+        available=False,
     ),
     BlabladorModel(
         id="90 - Qwen 3.8-27B on Juwels Booster",
         name="Qwen 3.8-27B on Juwels Booster",
         description="Model from Blablador API",
         max_context_tokens=262144,
+        available=False,
     ),
     BlabladorModel(
         id="90 - Qwen 3.8-Flash-Next-125B-AWQ-W4A16 on Juwels Booster - An excellent model from September 2026",
         name="Qwen 3.8-Flash-Next-125B-AWQ-W4A16 on Juwels Booster",
         description="Model from Blablador API",
         max_context_tokens=940000,
+        available=False,
     ),
     BlabladorModel(
         id="999 - FLUX.2-dev - An image generator (Black Forest Labs)",
@@ -603,12 +676,14 @@ KNOWN_MODELS: list[BlabladorModel] = [
         name="Built with Muse Spark Open",
         description="Model from Blablador API",
         max_context_tokens=1048576,
+        available=False,
     ),
     BlabladorModel(
         id="",
         name="Swift-Qwen3.8-27b",
         description="Model from Blablador API",
         max_context_tokens=262144,
+        available=False,
     ),
     BlabladorModel(
         id="",
@@ -680,7 +755,7 @@ KNOWN_MODELS: list[BlabladorModel] = [
         id="",
         name="alias-mimo-v2.6-flash",
         description="Model from Blablador API",
-        max_context_tokens=1048576,
+        max_context_tokens=524288,
     ),
     BlabladorModel(
         id="",
@@ -735,6 +810,7 @@ KNOWN_MODELS: list[BlabladorModel] = [
         name="alias-qwen3.8-27b",
         description="Model from Blablador API",
         max_context_tokens=262144,
+        available=False,
     ),
     BlabladorModel(
         id="",
@@ -765,17 +841,219 @@ KNOWN_MODELS: list[BlabladorModel] = [
         name="trustllm-v2-8b-sft",
         description="Model from Blablador API",
         max_context_tokens=4096,
+        available=False,
     ),
     BlabladorModel(
         id="",
         name="trustllm-v2-8b-sft-8k",
         description="Model from Blablador API",
         max_context_tokens=8192,
+        available=False,
     ),
     BlabladorModel(
         id="",
         name="trustllm-v2-8b-sft-mixb2-exp",
         description="Model from Blablador API",
         max_context_tokens=8192,
+        available=False,
+    ),
+    BlabladorModel(
+        id="07 - Qwen4-35B - Multimodal model from Dec 2026",
+        name="Qwen4-35B",
+        description="Model from Blablador API",
+        max_context_tokens=1048576,
+    ),
+    BlabladorModel(
+        id="",
+        name="alias-qwen4-35b",
+        description="Model from Blablador API",
+        max_context_tokens=1048576,
+    ),
+    BlabladorModel(
+        id="Apertus 1.5 70B (Swiss AI) - fully open, many European languages, 256k context",
+        name="fully open, many European languages, 256k context",
+        description="Model from Blablador API",
+        max_context_tokens=262144,
+    ),
+    BlabladorModel(
+        id="Bienenelfe 1.1 (Aleph Alpha) - German-made model, 256k context",
+        name="German-made model, 256k context",
+        description="Model from Blablador API",
+        max_context_tokens=262144,
+    ),
+    BlabladorModel(
+        id="CellGemma E4B - single-cell perturbation response (Google DeepMind)",
+        name="single-cell perturbation response (Google DeepMind)",
+        description="Model from Blablador API",
+        max_context_tokens=16384,
+        model_kind="specialist",
+    ),
+    BlabladorModel(
+        id="DeepSeek V4.1 Flash - fast reasoning & coding, 1M context",
+        name="fast reasoning & coding, 1M context",
+        description="Model from Blablador API",
+        max_context_tokens=1048576,
+    ),
+    BlabladorModel(
+        id="EVE - Earth observation & Earth science expert, 128k context",
+        name="Earth observation & Earth science expert, 128k context",
+        description="Model from Blablador API",
+        max_context_tokens=131072,
+    ),
+    BlabladorModel(
+        id="Ergo (Amazon) - coding & agentic tool use, 512k context",
+        name="coding & agentic tool use, 512k context",
+        description="Model from Blablador API",
+        max_context_tokens=524288,
+    ),
+    BlabladorModel(
+        id="GLM-5.3 Flash - very fast general chat & coding, 1M context",
+        name="very fast general chat & coding, 1M context",
+        description="Model from Blablador API",
+        max_context_tokens=1048576,
+    ),
+    BlabladorModel(
+        id="Hydrogen 1.0 - science: chemistry, materials, life sciences, 256k context",
+        name="science: chemistry, materials, life sciences, 256k context",
+        description="Model from Blablador API",
+        max_context_tokens=262144,
+    ),
+    BlabladorModel(
+        id="Kimi K3.1 Pro - strongest all-rounder: reasoning, code, images, 1M context",
+        name="strongest all-rounder: reasoning, code, images, 1M context",
+        description="Model from Blablador API",
+        max_context_tokens=1048576,
+    ),
+    BlabladorModel(
+        id="MedGemma 2 - medical text & image questions, 128k context",
+        name="medical text & image questions, 128k context",
+        description="Model from Blablador API",
+        max_context_tokens=131072,
+    ),
+    BlabladorModel(
+        id="MiMo V2.6 Flash - fastest reasoning model, 512k context",
+        name="fastest reasoning model, 512k context",
+        description="Model from Blablador API",
+        max_context_tokens=524288,
+    ),
+    BlabladorModel(
+        id="MiMo V2.6 Pro - deep reasoning & math, 1M context",
+        name="deep reasoning & math, 1M context",
+        description="Model from Blablador API",
+        max_context_tokens=1048576,
+    ),
+    BlabladorModel(
+        id="Mistral 4 Large - European model, multilingual, 256k context",
+        name="European model, multilingual, 256k context",
+        description="Model from Blablador API",
+        max_context_tokens=262144,
+    ),
+    BlabladorModel(
+        id="Muse Spark Open 816B - large general model, 1M context",
+        name="large general model, 1M context",
+        description="Model from Blablador API",
+        max_context_tokens=1048576,
+    ),
+    BlabladorModel(
+        id="Qwen 3.8 Flash Next 125B - strong general model, ~940k context",
+        name="strong general model, ~940k context",
+        description="Model from Blablador API",
+        max_context_tokens=940000,
+    ),
+    BlabladorModel(
+        id="Qwen 4 35B - very fast everyday chat, code & images, 256k context",
+        name="very fast everyday chat, code & images, 256k context",
+        description="Model from Blablador API",
+        max_context_tokens=262144,
+    ),
+    BlabladorModel(
+        id="Swift Qwen 3.8 27B - quick answers & code, 256k context",
+        name="quick answers & code, 256k context",
+        description="Model from Blablador API",
+        max_context_tokens=262144,
+    ),
+    BlabladorModel(
+        id="",
+        name="alias-arete",
+        description="Model from Blablador API",
+        max_context_tokens=150000,
+    ),
+    BlabladorModel(
+        id="",
+        name="alias-bienenelfe-1.1",
+        description="Model from Blablador API",
+        max_context_tokens=262144,
+    ),
+    BlabladorModel(
+        id="",
+        name="alias-bindcraft",
+        description="Model from Blablador API",
+        max_context_tokens=32768,
+    ),
+    BlabladorModel(
+        id="",
+        name="alias-bioemu2",
+        description="Model from Blablador API",
+        max_context_tokens=32768,
+    ),
+    BlabladorModel(
+        id="",
+        name="alias-cellgemma",
+        description="Model from Blablador API",
+        max_context_tokens=16384,
+    ),
+    BlabladorModel(
+        id="",
+        name="alias-ergo",
+        description="Model from Blablador API",
+        max_context_tokens=524288,
+    ),
+    BlabladorModel(
+        id="",
+        name="alias-esmfold2",
+        description="Model from Blablador API",
+        max_context_tokens=32768,
+    ),
+    BlabladorModel(
+        id="",
+        name="alias-hyper-arete",
+        description="Model from Blablador API",
+        max_context_tokens=150000,
+    ),
+    BlabladorModel(
+        id="",
+        name="alias-kimi-k31-pro",
+        description="Model from Blablador API",
+        max_context_tokens=1048576,
+    ),
+    BlabladorModel(
+        id="",
+        name="alias-proteina-complexa",
+        description="Model from Blablador API",
+        max_context_tokens=32768,
+    ),
+    BlabladorModel(
+        id="",
+        name="alias-rfdiffusion3",
+        description="Model from Blablador API",
+        max_context_tokens=32768,
+    ),
+    BlabladorModel(
+        id="",
+        name="alias-science",
+        description="Model from Blablador API",
+        max_context_tokens=262144,
+    ),
+    BlabladorModel(
+        id="",
+        name="alias-visual-geometry",
+        description="Model from Blablador API",
+        max_context_tokens=32768,
+    ),
+    BlabladorModel(
+        id="",
+        name="vggt-omega-1b",
+        description="Model from Blablador API",
+        max_context_tokens=32768,
     ),
 ]

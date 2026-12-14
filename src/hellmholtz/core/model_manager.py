@@ -10,6 +10,8 @@ from typing import Any
 
 import requests
 
+from hellmholtz.providers.blablador_api import DEFAULT_API_BASE as _DEFAULT_API_BASE
+
 
 @dataclass
 class Model:
@@ -72,7 +74,7 @@ class ModelConfig:
 class BlabladorManager:
     """Manages Blablador API models and configurations."""
 
-    DEFAULT_API_BASE = "https://api.helmholtz-blablador.fz-juelich.de/v1"
+    DEFAULT_API_BASE = _DEFAULT_API_BASE
 
     def __init__(
         self,
