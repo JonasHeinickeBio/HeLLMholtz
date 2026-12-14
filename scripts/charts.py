@@ -111,9 +111,19 @@ def render_scatter(data: dict[str, Any], label_top: int = 6) -> str:
         x, y = px(r), py(r)
         anchor_left = x + 12 + width > w - 8
         x0 = x - 10 - width if anchor_left else x + 10
+        def clash(bx: tuple[float, float, float, float]) -> bool:
+            return any(bx[0] < b[2] and b[0] < bx[2] and bx[1] < b[3] and b[1] < bx[3] for b in taken)
+
         box = (x0, y - 11, x0 + width, y + 3)
-        if any(box[0] < b[2] and b[0] < box[2] and box[1] < b[3] and b[1] < box[3] for b in taken):
+        dy = 0.0
+        if r["score"] < lo:
+            # Hollow markers must always carry their true score: slide the label down.
+            while clash(box) and dy < 120:
+                dy += 13
+                box = (x0, y - 11 + dy, x0 + width, y + 3 + dy)
+        elif clash(box):
             continue
+        y += dy
         taken.append(box)
         anchor = "end" if anchor_left else "start"
         out.append(

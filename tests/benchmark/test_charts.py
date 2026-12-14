@@ -60,3 +60,12 @@ def test_heatmap_scale_stays_below_the_top():
         r["score"] = 100.0
         r["categories"] = {c: 100.0 for c in data["categories"]}
     assert "scale 90-100" in charts.render_heatmap(data)
+
+
+def test_every_below_axis_point_keeps_its_score_label():
+    data = _data(25)
+    for r in data["rows"][-3:]:
+        r["score"] = 10.0
+        r["speed_score"] = 50.0
+    svg = charts.render_scatter(data)
+    assert svg.count("(10)") == 3

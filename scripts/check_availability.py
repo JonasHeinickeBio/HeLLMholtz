@@ -54,7 +54,9 @@ API = _load("_bl_api", "src/hellmholtz/providers/blablador_api.py")
 KINDS = _load("_bl_models", "src/hellmholtz/providers/models/blablador_models.py")
 
 
-def _request(url: str, key: str, body: dict[str, Any] | None = None) -> tuple[int, Any, float]:
+def _request(
+    url: str, key: str, body: dict[str, Any] | None = None, timeout: float = TIMEOUT
+) -> tuple[int, Any, float]:
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(  # noqa: S310  # nosec B310 - fixed https API host
         url,
@@ -63,7 +65,7 @@ def _request(url: str, key: str, body: dict[str, Any] | None = None) -> tuple[in
     )
     start = time.perf_counter()
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:  # noqa: S310  # nosec B310
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310  # nosec B310
             payload = json.loads(resp.read() or b"{}")
             return resp.status, payload, time.perf_counter() - start
     except urllib.error.HTTPError as exc:
@@ -81,7 +83,8 @@ def probe(base: str, key: str, model: str, deadline: float | None = None) -> dic
         "max_tokens": 8,
         "temperature": 0,
     }
-    code, payload, latency = _request(f"{base}/chat/completions", key, body)
+    timeout = TIMEOUT if deadline is None else max(1.0, min(TIMEOUT, deadline - time.monotonic()))
+    code, payload, latency = _request(f"{base}/chat/completions", key, body, timeout=timeout)
     ok = code == 200 and bool(payload and payload.get("choices"))
     status = "up" if ok else "limited" if code == 429 else "down"
     return {"status": status, "http": code, "latency_s": round(latency, 2)}
@@ -97,6 +100,7 @@ def chat_aliases(listed: list[str]) -> list[str]:
 
 
 def build(base: str, key: str, previous: dict[str, Any], workers: int) -> dict[str, Any]:
+    deadline = time.monotonic() + DEADLINE  # covers the inventory request too
     code, payload, _ = _request(f"{base}/models", key)
     now = datetime.now(UTC)
     api_ok = code == 200 and bool(payload)
@@ -107,7 +111,6 @@ def build(base: str, key: str, previous: dict[str, Any], workers: int) -> dict[s
         # declaring everything removed.
         listed = list((previous.get("models") or {}).keys())
     targets = chat_aliases(listed)
-    deadline = time.monotonic() + DEADLINE
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
         results = dict(
             zip(targets, pool.map(lambda m: probe(base, key, m, deadline), targets), strict=True)
@@ -118,7 +121,7 @@ def build(base: str, key: str, previous: dict[str, Any], workers: int) -> dict[s
     delisted = sorted(
         m
         for m, info in (previous.get("models") or {}).items()
-        if api_ok and m not in listed and info.get("status") in {"up", "limited"}
+        if api_ok and m not in listed and info.get("status") in {"up", "limited", "down"}
     )
     for m in delisted:
         models[m] = {"status": "gone", "http": 0, "latency_s": None, "kind": "chat"}

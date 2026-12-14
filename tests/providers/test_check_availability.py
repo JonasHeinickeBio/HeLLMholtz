@@ -43,7 +43,7 @@ def test_probe_classifies_responses(monkeypatch):
 
 
 def test_build_marks_delisted_models_and_keeps_history(monkeypatch):
-    def fake(url, key, body=None):
+    def fake(url, key, body=None, timeout=90):
         if url.endswith("/models"):
             return 200, {"data": [{"id": "alias-fast"}, {"id": "alias-code"}]}, 0.1
         return (200, {"choices": [{}]}, 0.3) if body["model"] == "alias-fast" else (502, None, 1.0)
@@ -72,7 +72,7 @@ def test_badge_when_api_unreachable(monkeypatch):
 
 
 def test_failed_inventory_does_not_delist_known_models(monkeypatch):
-    def fake(url, key, body=None):
+    def fake(url, key, body=None, timeout=90):
         if url.endswith("/models"):
             return 503, None, 0.1
         return 200, {"choices": [{}]}, 0.2
@@ -88,3 +88,27 @@ def test_probes_after_the_deadline_are_reported_down(monkeypatch):
     monkeypatch.setattr(mod, "_request", lambda *a, **k: pytest.fail("no request expected"))
     result = mod.probe("b", "k", "m", deadline=0.0)
     assert result["status"] == "down" and result["http"] == 0
+
+
+def test_down_model_missing_from_the_next_listing_is_marked_gone(monkeypatch):
+    def fake(url, key, body=None, timeout=90):
+        if url.endswith("/models"):
+            return 200, {"data": [{"id": "alias-fast"}]}, 0.1
+        return 200, {"choices": [{}]}, 0.2
+
+    monkeypatch.setattr(mod, "_request", fake)
+    previous = {"models": {"alias-code": {"status": "down"}}, "history": []}
+    data = mod.build("https://api", "k", previous, workers=1)
+    assert data["models"]["alias-code"]["status"] == "gone"
+
+
+def test_probe_timeout_is_capped_by_the_remaining_deadline(monkeypatch):
+    seen = {}
+
+    def fake(url, key, body=None, timeout=90):
+        seen["timeout"] = timeout
+        return 200, {"choices": [{}]}, 0.1
+
+    monkeypatch.setattr(mod, "_request", fake)
+    mod.probe("b", "k", "m", deadline=mod.time.monotonic() + 5)
+    assert seen["timeout"] <= 5
