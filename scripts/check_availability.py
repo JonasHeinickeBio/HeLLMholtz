@@ -18,7 +18,7 @@ Standard library only, so the workflow needs no dependency install.
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import UTC, datetime
 import html
 import importlib.util
@@ -26,6 +26,7 @@ import json
 import os
 from pathlib import Path
 import statistics
+import threading
 import time
 from typing import Any
 import urllib.error
@@ -111,10 +112,16 @@ def build(base: str, key: str, previous: dict[str, Any], workers: int) -> dict[s
         # declaring everything removed.
         listed = list((previous.get("models") or {}).keys())
     targets = chat_aliases(listed)
-    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        results = dict(
-            zip(targets, pool.map(lambda m: probe(base, key, m, deadline), targets), strict=True)
-        )
+    # urlopen's timeout does not bound a slowly streaming response, so the deadline is
+    # enforced here: probes that have not finished in time are reported down and abandoned.
+    pool = ThreadPoolExecutor(max_workers=max(1, workers))
+    futures = {m: pool.submit(probe, base, key, m, deadline) for m in targets}
+    wait(futures.values(), timeout=max(deadline - time.monotonic(), 0) + 1)
+    pool.shutdown(wait=False, cancel_futures=True)
+    results = {
+        m: f.result() if f.done() and not f.cancelled() else {"status": "down", "http": 0, "latency_s": None}
+        for m, f in futures.items()
+    }
     models: dict[str, dict[str, Any]] = {
         m: {**r, "kind": KINDS.infer_model_kind(m)} for m, r in results.items()
     }
@@ -222,7 +229,10 @@ def main() -> int:
     (args.out / "badge.json").write_text(json.dumps(badge(data)) + "\n", encoding="utf-8")
     (args.out / "availability.svg").write_text(svg(data), encoding="utf-8")
     s = data["summary"]
-    print(f"{s['up']} up, {s['limited']} limited, {s['down']} down of {s['up'] + s['down']} probed")
+    print(f"{s['up']} up, {s['limited']} limited, {s['down']} down of {s['up'] + s['down']} probed", flush=True)
+    if threading.active_count() > 1:
+        # Abandoned probes are still blocked on the network; do not wait for them at exit.
+        os._exit(0)
     return 0
 
 

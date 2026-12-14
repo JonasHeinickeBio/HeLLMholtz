@@ -112,3 +112,28 @@ def test_probe_timeout_is_capped_by_the_remaining_deadline(monkeypatch):
     monkeypatch.setattr(mod, "_request", fake)
     mod.probe("b", "k", "m", deadline=mod.time.monotonic() + 5)
     assert seen["timeout"] <= 5
+
+
+def test_a_hanging_probe_does_not_block_the_result(monkeypatch):
+    import threading
+    import time as _time
+
+    release = threading.Event()
+
+    def fake(url, key, body=None, timeout=90):
+        if url.endswith("/models"):
+            return 200, {"data": [{"id": "alias-fast"}, {"id": "alias-code"}]}, 0.1
+        if body["model"] == "alias-code":
+            release.wait(30)  # a response that never finishes in time
+        return 200, {"choices": [{}]}, 0.2
+
+    monkeypatch.setattr(mod, "_request", fake)
+    monkeypatch.setattr(mod, "DEADLINE", 1)
+    started = _time.monotonic()
+    try:
+        data = mod.build("https://api", "k", {}, workers=2)
+    finally:
+        release.set()
+    assert _time.monotonic() - started < 10
+    assert data["models"]["alias-fast"]["status"] == "up"
+    assert data["models"]["alias-code"]["status"] == "down"
