@@ -23,6 +23,27 @@ Every run gets a score from 0 to 100 built from two independent signals.
 * The overall score is the mean of the **category** means, so a category with many prompts does
   not dominate. The dashboard shows a 95% confidence interval.
 
+### Why the scoring is strict
+
+A first version saturated: 70 % of judge verdicts were perfect, 78 % of runs scored 99 or more and
+39 of 58 prompts were solved by at least 90 % of the models. Three measures keep the leaderboard
+critical (all in `benchmark/scoring.py`):
+
+* **Judge credit is non-linear.** The judge score counts as `judge ** 1.8`: a "minor flaw" (4/5)
+  is worth 0.60, "partly right" (3/5) 0.29, and only a flawless answer keeps full credit. The judge
+  is also told to assume a flaw until it has checked the answer, and to reserve 5 for answers where
+  it found nothing to fix.
+* **Prompts are weighted by difficulty** (easy 0.4, medium 1.0, hard 2.5) inside each category, so the
+  many easy prompts every model solves cannot push the field against the ceiling.
+* **Prompts are weighted by how much they tell models apart.** On top of the difficulty weight, each
+  prompt counts `4 * p * (1 - p)` (at least 0.15), where `p` is the share of models scoring 90 or more
+  on it: a prompt every model solves carries almost no weight, one that splits the field carries full
+  weight. The unweighted macro mean stays available as `raw_score` in `data.json`.
+* **A separate `Hard` score** (mean over the difficulty-3 prompts) is shown next to the overall score.
+
+Stored records keep their raw auto and judge scores; the leaderboard recomputes every final score
+under the current policy, so old and new runs are comparable.
+
 ### Judge design
 
 The judge never sees which model wrote the answer, receives a reference and rubric when the
@@ -55,7 +76,7 @@ Quality and speed are reported separately; the speed probe never touches the sco
   the final answer, the judge also rates the working through a process rubric, so a lucky
   guess does not score like a sound derivation.
 * **Thinking behaviour.** `Think %` is the share of output tokens spent on reasoning,
-  from the provider's `reasoning_tokens` or estimated from `reasoning_content` /
+  from the provider's `reasoning_tokens` or estimated from `reasoning` (Blablador) or `reasoning_content` /
   `<think>` blocks. `Cut-off %` is the share of runs that hit the token limit
   (`finish_reason=length`), typically reasoning models running out of budget.
 
@@ -92,6 +113,34 @@ otherwise shadow the real client. Reasoning models need a generous `--max-tokens
 they spend the budget thinking and return an empty answer. `HELLM_REQUEST_TIMEOUT` (default
 120 s) bounds each request.
 
+## Hard tier
+
+The first suite saturated: in December 2026 most strong models scored 95-100 and the leaderboard
+differences were within noise. `hellm bench --hard` runs the difficulty-3 prompts only (inclusion-
+exclusion counting, conditional probability, code that must survive edge cases, five simultaneous
+formatting constraints, a log aggregation). All are machine-checkable. The weekly workflow's full
+run includes them; their results merge into the leaderboard per model and prompt.
+
+## Rate limits and model selection
+
+Blablador limits requests per key and per exact model string (see
+[Blablador API](blablador-api.md#rate-limits)). The benchmark therefore
+
+* spaces requests per model at 80 % of the documented limit (`benchmark/pacing.py`, tier from
+  `BLABLADOR_RATE_TIER`, default `external`; `HELLM_NO_PACING=1` switches it off), for the
+  benchmark prompts and for every judge call;
+* waits for `Retry-After` on a 429 instead of hammering a model that is locked for 60-120 s;
+* selects aliases and bare ids only (`scripts/select_models.py`; `--include-descriptive` adds the
+  long display names), because descriptive names share the slow default bucket and duplicate the
+  alias of the same deployment.
+
+## Charts in the README
+
+`scripts/build_dashboard.py` also writes `reports/scatter.svg` (quality against speed with the
+Pareto frontier) and `reports/heatmap.svg` (score by category for the top models) through
+`scripts/charts.py`; the README block between the `LEADERBOARD` markers embeds them next to the
+leaderboard bars. All three follow the light and dark theme.
+
 ## Docs and wiki pages
 
 `scripts/build_docs.py` turns the dashboard data into `docs/performance.md`, the model table in
@@ -105,6 +154,7 @@ GitHub UI (Wiki tab -> Create the first page); until then the step is skipped.
 | Workflow | When | What |
 |---|---|---|
 | `daily-model-check.yml` | daily 02:00 UTC | Syncs the model registry and sends one 5-token request per listed model; commits `models_status.yaml`. No benchmarks |
+| `hourly-availability.yml` | hourly (minute 7) | One 8-token request per listed chat alias; force-pushes `availability.json`, `badge.json` and `availability.svg` to the `status-data` branch (README badge and status image, no commits to `main`). Needs no dependency install, about 20 s of runner time per run |
 | `weekly-benchmark.yml` | Sundays (quick), 1st of month (full), or manually | Benchmarks all (or only new / selected) models, judges, merges into the rolling `reports/results_latest.json`, rebuilds the dashboard + README leaderboard, commits, deploys to Pages |
 
 New models are merged per (model, prompt), so an "only new models" run adds them to the

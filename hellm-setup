@@ -104,7 +104,7 @@ write_config_key() {
 
 # Write keys in order, preserving existing values
 write_config_key "BLABLADOR_API_KEY" "$API_KEY" "your-api-key-here"
-write_config_key "BLABLADOR_API_BASE" "$BASE_URL" "https://api.blablador.example.com/v1"
+write_config_key "BLABLADOR_API_BASE" "$BASE_URL" "https://api.blablador.fz-juelich.de/v1"
 write_config_key "AISUITE_DEFAULT_MODELS" "$DEFAULT_MODELS" "meta-llama/Meta-Llama-3.1-8B-Instruct"
 write_config_key "HELMHOLTZ_TIMEOUT_SECONDS" "" "30.0"
 

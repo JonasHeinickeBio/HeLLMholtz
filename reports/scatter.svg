@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 480" width="860" height="480" role="img" aria-label="Quality versus speed">
+<style>.bg{fill:#fff}.t{fill:#1f2328;font:600 15px system-ui,sans-serif}.s{fill:#59636e;font:12px system-ui,sans-serif}.l{fill:#1f2328;font:12px system-ui,sans-serif}.g{stroke:#d1d9e0;stroke-width:1}.f{stroke:#2f6fdb;stroke-width:1.5;fill:none;stroke-dasharray:4 3}.p{fill:#2f6fdb;fill-opacity:.8;stroke:#fff;stroke-width:1}.q{fill:#d97706;fill-opacity:.9;stroke:#fff}.c{font:600 11px system-ui,sans-serif;fill:#1f2328}.o{fill:none;stroke:#2f6fdb;stroke-width:2}@media (prefers-color-scheme:dark){.bg{fill:#0d1117}.t,.l,.c{fill:#e6edf3}.s{fill:#9198a1}.g{stroke:#30363d}.f{stroke:#5b9cf6}.p{fill:#5b9cf6;stroke:#0d1117}.q{fill:#f0a43a;stroke:#0d1117}.o{stroke:#5b9cf6}}</style>
+<rect class="bg" width="860" height="480" rx="8"/>
+<text class="t" x="16" y="26">Quality vs. speed</text>
+<text class="s" x="16" y="44">2026-12-14 · up and to the right is better · dashed line: models nothing beats on both axes</text>
+<text class="s" x="844" y="26" text-anchor="end">hollow circles sit below the axis (5); true score in the label</text>
+<line class="g" x1="56" y1="64" x2="56" y2="432"/>
+<text class="s" x="56" y="452" text-anchor="middle">0</text>
+<line class="g" x1="251" y1="64" x2="251" y2="432"/>
+<text class="s" x="251" y="452" text-anchor="middle">25</text>
+<line class="g" x1="446" y1="64" x2="446" y2="432"/>
+<text class="s" x="446" y="452" text-anchor="middle">50</text>
+<line class="g" x1="641" y1="64" x2="641" y2="432"/>
+<text class="s" x="641" y="452" text-anchor="middle">75</text>
+<line class="g" x1="836" y1="64" x2="836" y2="432"/>
+<text class="s" x="836" y="452" text-anchor="middle">100</text>
+<line class="g" x1="56" y1="432" x2="836" y2="432"/>
+<text class="s" x="48" y="436" text-anchor="end">73</text>
+<line class="g" x1="56" y1="340" x2="836" y2="340"/>
+<text class="s" x="48" y="344" text-anchor="end">80</text>
+<line class="g" x1="56" y1="248" x2="836" y2="248"/>
+<text class="s" x="48" y="252" text-anchor="end">87</text>
+<line class="g" x1="56" y1="156" x2="836" y2="156"/>
+<text class="s" x="48" y="160" text-anchor="end">93</text>
+<line class="g" x1="56" y1="64" x2="836" y2="64"/>
+<text class="s" x="48" y="68" text-anchor="end">100</text>
+<text class="s" x="446" y="470" text-anchor="middle">speed score (time to first token and tokens/s, 0-100)</text>
+<text class="s" transform="translate(14 248) rotate(-90)" text-anchor="middle">quality score</text>
+<circle class="p" cx="836" cy="92" r="6"><title>alias-mimo-v2.6-flash: score 97.9, speed 100</title></circle>
+<circle class="p" cx="545" cy="94" r="6"><title>alias-huge: score 97.7, speed 63</title></circle>
+<circle class="q" cx="597" cy="100" r="6"><title>alias-qwen4-35b: score 97.3, speed 69</title></circle>
+<circle class="q" cx="765" cy="101" r="6"><title>alias-ergo: score 97.2, speed 91</title></circle>
+<circle class="p" cx="572" cy="104" r="6"><title>alias-mimo-v2.6-pro: score 97.0, speed 66</title></circle>
+<circle class="p" cx="836" cy="106" r="6"><title>alias-code: score 96.8, speed 100</title></circle>
+<circle class="q" cx="721" cy="128" r="6"><title>alias-bienenelfe-1.1: score 95.3, speed 85</title></circle>
+<circle class="q" cx="656" cy="136" r="6"><title>alias-arete: score 94.7, speed 77</title></circle>
+<circle class="p" cx="477" cy="138" r="6"><title>alias-aleph-kolibri-1: score 94.6, speed 54</title></circle>
+<circle class="p" cx="780" cy="144" r="6"><title>alias-qwen3.8-flash-next: score 94.1, speed 93</title></circle>
+<circle class="p" cx="469" cy="147" r="6"><title>deepseek-v4.1-flash-at-hzdr: score 93.9, speed 53</title></circle>
+<circle class="p" cx="656" cy="148" r="6"><title>alias-hyperqwen: score 93.9, speed 77</title></circle>
+<circle class="p" cx="802" cy="153" r="6"><title>alias-fast: score 93.5, speed 96</title></circle>
+<circle class="p" cx="799" cy="159" r="6"><title>alias-qwen38-quick: score 93.1, speed 95</title></circle>
+<circle class="p" cx="339" cy="163" r="6"><title>alias-glm-5.3-flash: score 92.8, speed 36</title></circle>
+<circle class="p" cx="520" cy="167" r="6"><title>alias-qwen38-27b: score 92.5, speed 60</title></circle>
+<circle class="p" cx="788" cy="176" r="6"><title>alias-medgemma: score 91.9, speed 94</title></circle>
+<circle class="p" cx="419" cy="176" r="6"><title>alias-deepseek-v41-flash-booster: score 91.8, speed 46</title></circle>
+<circle class="p" cx="485" cy="182" r="6"><title>alias-large: score 91.4, speed 55</title></circle>
+<circle class="p" cx="616" cy="188" r="6"><title>Qwen3.8-27B-FP8: score 91.0, speed 72</title></circle>
+<circle class="p" cx="656" cy="206" r="6"><title>alias-hyperqwen-27b: score 89.7, speed 77</title></circle>
+<circle class="p" cx="597" cy="266" r="6"><title>alias-eve: score 85.4, speed 69</title></circle>
+<circle class="p" cx="661" cy="376" r="6"><title>alias-apertus: score 77.5, speed 78</title></circle>
+<circle class="o" cx="531" cy="432" r="6"><title>alias-kimi-k3-1m: score 71.9, speed 61</title></circle>
+<circle class="o" cx="674" cy="432" r="6"><title>alias-muse-spark: score 71.9, speed 79</title></circle>
+<circle class="o" cx="582" cy="432" r="6"><title>alias-apertus-70b: score 71.1, speed 67</title></circle>
+<circle class="o" cx="576" cy="432" r="6"><title>alias-mistral-large: score 68.9, speed 67</title></circle>
+<circle class="o" cx="56" cy="432" r="6"><title>alias-science: score 16.1, speed 0</title></circle>
+<text class="l" x="826" y="93" text-anchor="end">mimo-v2.6-flash</text>
+<text class="l" x="555" y="95" text-anchor="start">huge</text>
+<text class="l" x="607" y="101" text-anchor="start">qwen4-35b</text>
+<text class="l" x="826" y="107" text-anchor="end">code</text>
+<text class="l" x="541" y="420" text-anchor="start">kimi-k3-1m (72)</text>
+<text class="l" x="684" y="420" text-anchor="start">muse-spark (72)</text>
+<text class="l" x="592" y="394" text-anchor="start">apertus-70b (71)</text>
+<text class="l" x="586" y="368" text-anchor="start">mistral-large (69)</text>
+<text class="l" x="66" y="420" text-anchor="start">science (16)</text>
+</svg>

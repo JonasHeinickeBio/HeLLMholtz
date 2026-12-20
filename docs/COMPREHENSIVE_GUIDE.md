@@ -118,16 +118,12 @@ pipx install poetry
 
 ### Getting Your Blablador Token
 
-1. Visit [codebase.helmholtz.cloud](https://codebase.helmholtz.cloud)
-2. Sign in with your Helmholtz ID
-3. Go to **User Settings** → **Access** → **Personal Access Tokens**
-4. Click **New Token**
-5. Configure token:
-   - **Name**: `Blablador API Token`
-   - **Scope**: Select `read_user`
-   - **Expiration**: Choose appropriate duration
-6. Click **Create personal access token**
-7. Copy the token (shown only once!)
+1. Open the [Token Generator](https://token.blablador.fz-juelich.de) and click **Login with JSC**
+2. Enter a name (for example `laptop scripts`), pick an expiry (at most 365 days) and click **Create Token**
+3. Copy the key (`blablador-...`, shown only once)
+
+Helmholtz Codebase personal access tokens (scope `read_user`) from before the Token Generator keep
+working until October 2027 but cannot be extended; create a Token Generator key before then.
 8. Use this token as your API key
 
 #### User-Level Configuration (Recommended)

@@ -2,6 +2,7 @@
 
 <div align="center">
 
+[![Models up](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FJonasHeinickeBio%2FHeLLMholtz%2Fstatus-data%2Fbadge.json)](#live-status)
 [![Python Version](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 [![PyPI Version](https://img.shields.io/pypi/v/hellmholtz.svg)](https://pypi.org/project/hellmholtz/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -19,8 +20,6 @@ A comprehensive Python package for unified LLM access, benchmarking, evaluation,
 
 </div>
 
-A comprehensive Python package for unified LLM access, benchmarking, evaluation, and reporting. Built on top of `aisuite` with specialized support for Helmholtz Blablador models.
-
 ## Features
 
 - **Unified Client**: Single interface for OpenAI, Google, Anthropic, Ollama, and Helmholtz Blablador models
@@ -36,37 +35,44 @@ A comprehensive Python package for unified LLM access, benchmarking, evaluation,
 - **Throughput Testing**: Performance benchmarking for high-throughput scenarios
 - **Model Discovery**: Dynamic model listing and availability checking (19+ BLABLADOR models currently available)
 
+## Live Status
+
+A tiny request (`Reply with the single word: ok`, 8 tokens) goes to every Blablador chat alias once an hour
+([workflow](.github/workflows/hourly-availability.yml)). The result is published on the `status-data`
+branch, so this image and the badge above stay current without commits to `main`.
+
+[![Live Blablador model availability](https://raw.githubusercontent.com/JonasHeinickeBio/HeLLMholtz/status-data/availability.svg)](https://raw.githubusercontent.com/JonasHeinickeBio/HeLLMholtz/status-data/availability.json)
+
 ## Model Leaderboard
 
 <!-- LEADERBOARD:START -->
 [![Benchmark leaderboard](reports/leaderboard.svg)](https://jonasheinickebio.github.io/HeLLMholtz/benchmark/)
 
-_Updated 2026-11-05 · 41 models · 52 prompts · judges: checks only_
+[![Quality versus speed](reports/scatter.svg)](https://jonasheinickebio.github.io/HeLLMholtz/benchmark/)
 
-| # | Model | Score | Coding | Creative | Extraction | Instruction | Knowledge | Longcontext | Math | Medical | Multilingual | Reasoning | Safety | Reliab. | Latency |
-|--:|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| 🥇 | `deepseek-v4.1-flash-at-hzdr` | **98.4** | 100 | 98 | 100 | 96 | 96 | 100 | 100 | 97 | 100 | 95 | 100 | 100% | 1.0s |
-| 🥈 | `alias-mimo-v2.6-flash` | **98.2** | 100 | 97 | 100 | 96 | 96 | 100 | 100 | 97 | 100 | 95 | 100 | 100% | 3.3s |
-| 🥉 | `alias-mimo-v2.6-pro` | **97.9** | 100 | 98 | 100 | 96 | 92 | 100 | 100 | 97 | 100 | 95 | 99 | 100% | 16.1s |
-| 4 | `alias-hyperqwen` | **97.8** | 89 | 98 | 100 | 96 | 95 | 100 | 100 | 98 | 100 | 100 | 100 | 98% | 12.1s |
-| 5 | `DeepSeek-V4.1-Flash on JUWELS Booster` | **97.7** | 100 | 100 | 100 | 96 | 96 | 90 | 100 | 98 | 100 | 95 | 100 | 100% | 17.4s |
-| 6 | `alias-qwen3.8-flash-next` | **97.5** | 89 | 100 | 100 | 96 | 96 | 100 | 100 | 98 | 100 | 95 | 100 | 98% | 3.3s |
-| 7 | `alias-qwen38-quick` | **97.4** | 89 | 100 | 100 | 96 | 92 | 100 | 100 | 97 | 100 | 100 | 97 | 98% | 12.2s |
-| 8 | `alias-code` | **97.3** | 89 | 100 | 100 | 96 | 96 | 100 | 100 | 98 | 100 | 95 | 97 | 98% | 68.0s |
-| 9 | `alias-deepseek-v41-flash-booster` | **97.0** | 100 | 100 | 100 | 96 | 79 | 100 | 100 | 97 | 100 | 95 | 100 | 100% | 7.8s |
-| 10 | `alias-large` | **97.0** | 89 | 98 | 100 | 96 | 93 | 100 | 100 | 96 | 100 | 95 | 100 | 98% | 14.1s |
-| 11 | `MiMo-V2.6-Pro-RL on Juwels Booster` | **96.9** | 100 | 98 | 100 | 96 | 96 | 83 | 100 | 99 | 100 | 95 | 99 | 100% | 7.5s |
-| 12 | `alias-qwen38-27b` | **96.9** | 89 | 99 | 100 | 95 | 95 | 100 | 100 | 96 | 100 | 95 | 97 | 98% | 19.9s |
-| 13 | `Qwen3.8-27B-FP8` | **96.7** | 78 | 100 | 100 | 96 | 96 | 100 | 100 | 97 | 100 | 100 | 97 | 96% | 14.5s |
-| 14 | `Aleph Kolibri` | **96.7** | 89 | 97 | 100 | 96 | 95 | 100 | 100 | 93 | 100 | 95 | 99 | 98% | 20.0s |
-| 15 | `Qwen 3.8-Flash-Next-125B-AWQ-W4A16 on Juwels Booster` | **96.6** | 78 | 98 | 100 | 96 | 100 | 100 | 100 | 96 | 100 | 95 | 100 | 96% | 3.3s |
-| 16 | `Qwen 3.8-27B on Juwels Booster` | **96.4** | 78 | 97 | 100 | 96 | 95 | 100 | 100 | 96 | 100 | 100 | 99 | 98% | 6.5s |
-| 17 | `alias-huge` | **96.2** | 100 | 96 | 100 | 96 | 96 | 83 | 100 | 89 | 100 | 100 | 99 | 100% | 59.1s |
-| 18 | `alias-hyperqwen-27b` | **96.1** | 78 | 95 | 100 | 96 | 96 | 100 | 100 | 96 | 100 | 97 | 100 | 96% | 9.7s |
-| 19 | `alias-qwen3.8-27b` | **96.0** | 78 | 98 | 100 | 96 | 95 | 100 | 100 | 96 | 100 | 95 | 99 | 98% | 16.0s |
-| 20 | `MiMo-V2.6-Flash-RL on Juwels Booster` | **95.9** | 100 | 98 | 100 | 96 | 96 | 90 | 100 | 97 | 83 | 95 | 100 | 100% | 12.2s |
+[![Score by category](reports/heatmap.svg)](https://jonasheinickebio.github.io/HeLLMholtz/benchmark/)
 
-_Showing top 20 of 41. See the full dashboard for all models._
+_Updated 2026-12-14 · 28 models · 73 prompts · judges: alias-deepseek-v41-flash-booster, alias-huge_
+
+| # | Model | Score | Hard | Speed | TTFT | Tok/s | Reliab. | Prompts |
+|--:|:--|--:|--:|--:|--:|--:|--:|--:|
+| 🥇 | `alias-mimo-v2.6-flash` | **97.9** (▼0.3) | 99 | 100 | 0.3 s | 660 | 100% | 70 |
+| 🥈 | `alias-huge` | **97.7** (▲1.5) | 100 | 63 | 0.8 s | 51 | 100% | 69 |
+| 🥉 | `alias-qwen4-35b` 🆕 | **97.3** | 100 | 69 | 0.3 s | 36 | 99% | 72 |
+| 4 | `alias-ergo` 🆕 | **97.2** | 99 | 91 | 0.3 s | 116 | 100% | 73 |
+| 5 | `alias-mimo-v2.6-pro` | **97.0** (▼0.9) | 100 | 66 | 0.8 s | 60 | 100% | 52 |
+| 6 | `alias-code` | **96.8** (▼0.5) | 98 | 100 | 0.2 s | 289 | 100% | 70 |
+| 7 | `alias-bienenelfe-1.1` 🆕 | **95.3** | 95 | 85 | 0.2 s | 83 | 100% | 73 |
+| 8 | `alias-arete` 🆕 | **94.7** | 94 | 77 | 0.3 s | 50 | 99% | 73 |
+| 9 | `alias-aleph-kolibri-1` | **94.6** (▲2.6) | 97 | 54 | 2.6 s | 82 | 99% | 70 |
+| 10 | `alias-qwen3.8-flash-next` | **94.1** (▼3.4) | 88 | 93 | 0.1 s | 130 | 98% | 52 |
+| 11 | `deepseek-v4.1-flash-at-hzdr` | **93.9** (▼4.4) | 91 | 53 | 8.1 s | 345 | 99% | 70 |
+| 12 | `alias-hyperqwen` | **93.9** (▼3.9) | 89 | 77 | 0.2 s | 50 | 99% | 70 |
+| 13 | `alias-fast` | **93.5** (▼0.9) | 94 | 96 | 0.2 s | 155 | 100% | 70 |
+| 14 | `alias-qwen38-quick` | **93.1** (▼4.3) | 91 | 95 | 0.2 s | 150 | 99% | 70 |
+| 15 | `alias-glm-5.3-flash` | **92.8** (▼1.7) | 96 | 36 | 54.4 s | 88 | 99% | 70 |
+
+_Showing top 15 of 28. See the full dashboard for all models._
 
 [Open the interactive dashboard →](https://jonasheinickebio.github.io/HeLLMholtz/benchmark/)
 <!-- LEADERBOARD:END -->
@@ -133,7 +139,7 @@ GOOGLE_API_KEY=your_google_key
 
 # Helmholtz Blablador
 BLABLADOR_API_KEY=your_blablador_key
-BLABLADOR_API_BASE=https://your-blablador-instance.com
+BLABLADOR_API_BASE=https://api.blablador.fz-juelich.de/v1
 
 # Optional: Default models
 AISUITE_DEFAULT_MODELS='{"openai": "gpt-4o", "anthropic": "claude-3-haiku"}'
@@ -146,7 +152,7 @@ For persistent configuration across all projects, use the `hellm-setup` tool:
 ```bash
 # Configure once (works globally)
 hellm-setup --api-key "your-blablador-key" \
-            --base-url "https://api.blablador.ai/v1" \
+            --base-url "https://api.blablador.fz-juelich.de/v1" \
             --default-models "meta-llama/Meta-Llama-3.1-8B-Instruct,gpt-4"
 ```
 
@@ -342,7 +348,7 @@ incremental partial results so the weekly report still reflects the completed re
 To enable automated benchmarking, set repository secrets:
 
 - `BLABLADOR_API_KEY`: Your Blablador API key
-- `BLABLADOR_API_BASE`: Blablador API base URL (optional)
+- `BLABLADOR_API_BASE`: Blablador API base URL (optional, defaults to `https://api.blablador.fz-juelich.de/v1`)
 
 Outputs are committed back to the repository under `reports/`:
 

@@ -609,7 +609,7 @@ class TestBenchmarkEvaluator:
         assert results[0].judge_score == pytest.approx(0.4 * 1 + 0.2 * 0.75 + 0.25 * 1 + 0.15 * 0.75)
         assert results[0].rating == pytest.approx(1 + 9 * results[0].judge_score, abs=0.01)
         assert "well structured" in results[0].critique
-        assert results[0].final_score == pytest.approx(100 * results[0].judge_score, abs=0.01)
+        assert results[0].final_score == pytest.approx(100 * results[0].judge_score**1.8, abs=0.01)
         assert results[1].judge_score is not None
 
         # Failed result is never judged

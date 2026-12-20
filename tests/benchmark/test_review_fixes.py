@@ -56,7 +56,9 @@ def test_negative_check_weight_is_rejected():
 
 def test_prompts_with_rubric_stay_unscored_until_judged():
     assert final_score(0.8, None, needs_judge=True) is None
-    assert final_score(0.8, 0.5, needs_judge=True) == pytest.approx(68.0)
+    assert final_score(0.8, 0.5, needs_judge=True) == pytest.approx(
+        100 * (0.6 * 0.8 + 0.4 * 0.5**1.8), abs=0.01
+    )
     prompt = get_prompt_by_id("coding_007")
     res = BenchmarkResult(
         model="m",
@@ -70,7 +72,7 @@ def test_prompts_with_rubric_stay_unscored_until_judged():
     assert res.auto_score == 1.0 and res.final_score is None
     res.judge_score = 0.5
     _score_with_checks(res, prompt)  # rescoring keeps the verdict
-    assert res.final_score == pytest.approx(80.0)
+    assert res.final_score == pytest.approx(100 * (0.6 + 0.4 * 0.5**1.8), abs=0.01)
 
 
 def test_json_types_are_enforced():
@@ -170,3 +172,26 @@ def test_reused_results_do_not_reset_the_failure_streak(monkeypatch, tmp_path):
     )
     assert len(calls) == 5  # stops at the cutoff despite the stored success in between
     assert any(r.prompt_id == "p1" and r.success for r in out)
+
+
+def test_prompts_everyone_solves_carry_little_weight():
+    from hellmholtz.benchmark.scoring import INFO_FLOOR, leaderboard, prompt_information
+
+    means = {
+        "easy": [100.0] * 8,
+        "split": [100.0, 100.0, 100.0, 100.0, 0.0, 0.0, 0.0, 0.0],
+        "few": [100.0, 0.0],
+    }
+    info = prompt_information(means)
+    assert info["easy"] == INFO_FLOOR
+    assert info["split"] == 1.0
+    assert info["few"] == 1.0  # too few models to judge
+    records = [
+        {"model": f"m{i}", "prompt_id": pid, "category": "c", "success": True, "final_score": sc}
+        for i in range(8)
+        for pid, sc in (("easy", 100.0), ("hard", 100.0 if i < 4 else 0.0))
+    ]
+    rows = leaderboard(records, difficulties={"easy": 1, "hard": 3})
+    top, bottom = rows[0], rows[-1]
+    assert top["raw_score"] == 100.0 and bottom["raw_score"] == 50.0
+    assert bottom["score"] < 20  # the easy prompt barely counts, the split one dominates

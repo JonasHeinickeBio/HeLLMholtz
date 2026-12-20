@@ -258,7 +258,7 @@ cat ~/.config/hellmholtz/gpt4all-reference.json
 {
   "providers": {
     "blablador": {
-      "baseUrl": "https://api.helmholtz-blablador.fz-juelich.de/v1",
+      "baseUrl": "https://api.blablador.fz-juelich.de/v1",
       "api": "openai-completions",
       "apiKey": "YOUR_BLABLADOR_API_TOKEN",
       "models": [
@@ -386,19 +386,30 @@ from the same environment/`.env` files as the rest of the CLI.
 
 | Alias | Description | Context | Max Output |
 |-------|-------------|---------|------------|
-| `alias-code` | Optimized for code generation | 98,304 | 32,768 |
-| `alias-fast` | Fast responses for quick tasks | 98,304 | 32,768 |
-| `alias-large` | Large context window | 98,304 | 32,768 |
-| `alias-huge` | Maximum capability (Minimax) | 98,304 | 32,768 |
+| `alias-fast` | GPT-OSS-120B, high throughput, tool calling | 131,072 | - |
+| `alias-code` | Qwen3.8-27B-FP8, coding and agents, multimodal | 262,144 | - |
+| `alias-large` | Qwen3.8-Flash-Next (NVFP4), accuracy/speed balance | 262,144 | - |
+| `alias-huge` | MiMo-V2.6-Pro-RL, highest quality, slowest | 1,048,576 | - |
+| `alias-embeddings` | Qwen3-Embedding-8B (`/v1/embeddings`) | 8,192 | - |
 
-Models are subject to change without notice, but aliases are preserved.
+Models change every few months, the stable aliases above do not. Use an alias rather than a
+descriptive name: rate limits are looked up on the exact model string (see
+[Blablador API](blablador-api.md#rate-limits)). The live list is `GET /v1/models`; this
+repository mirrors it in [Available Models](models.md) and refreshes it with `hellm models sync`.
 
 ## Getting Your Blablador Token
 
-1. Visit [blablador.fz-juelich.de](https://blablador.fz-juelich.de)
-2. Log in with your Helmholtz credentials
-3. Generate an API token
-4. Use this token as your API key in any tool above
+1. Open the [Token Generator](https://token.blablador.fz-juelich.de) and click **Login with JSC**
+   (the first sign-in creates your account).
+2. Enter a name that says where the key is used (for example `laptop scripts` or `CI pipeline`),
+   pick an expiry (at most 365 days) and click **Create Token**.
+3. Copy the key (`blablador-` plus 64 hex characters) immediately: only a keyed hash is stored.
+   Lost keys can be rotated, expired ones renewed.
+4. Use it as `BLABLADOR_API_KEY` in any tool above.
+
+The native Blablador apps and `bla` fetch a key for you through an "Approve" page, so nothing needs
+copying. Old Helmholtz Codebase personal access tokens (scope `read_user`) keep working until
+October 2027; see [Blablador API](blablador-api.md) for the limits and error codes.
 
 ## Need Help?
 

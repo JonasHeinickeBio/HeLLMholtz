@@ -19,6 +19,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from hellmholtz.providers.blablador_api import resolve_api_base
+
 from .models.blablador_models import (
     DEFAULT_TOKEN_LIMIT,
     KNOWN_MODELS,
@@ -138,9 +140,7 @@ def sync_models(
     }
 
     # Get API models
-    api_base_url = api_base or os.getenv(
-        "BLABLADOR_API_BASE", "https://api.helmholtz-blablador.fz-juelich.de/v1"
-    )
+    api_base_url = resolve_api_base(api_base)
     api_key = api_key or os.getenv("BLABLADOR_API_KEY", "")
 
     try:
@@ -199,9 +199,25 @@ def sync_models(
         if name in config_names_set or short_id in config_ids_set:
             unchanged_models.append(full_api_id)
 
+    known_context = {model.name: model.max_context_tokens for model in KNOWN_MODELS}
+    context_changes: list[str] = []
+    for model_data in api_models_data:
+        if not isinstance(model_data, dict) or not model_data.get("id"):
+            continue
+        reported = model_data.get("max_model_len") or model_data.get("context_length")
+        model_name = _extract_model_name_from_api_id(model_data["id"])
+        if (
+            isinstance(reported, int)
+            and reported > 0
+            and model_name in known_context
+            and known_context[model_name] != reported
+        ):
+            context_changes.append(f"{model_name}: {known_context[model_name]} -> {reported}")
+
     result["new_models"] = sorted(new_api_models)
     result["removed_models"] = sorted(removed_models)
     result["unchanged_models"] = sorted(unchanged_models)
+    result["context_changes"] = sorted(context_changes)
 
     # Generate actions
     actions = []
@@ -216,6 +232,11 @@ def sync_models(
         for model_name in sorted(removed_models):
             actions.append(f"    - {model_name}")
 
+    if context_changes:
+        actions.append(f"  - Update the context size of {len(context_changes)} models")
+        for change in sorted(context_changes):
+            actions.append(f"    - {change}")
+
     if unchanged_models:
         actions.append(f"  - Keep {len(unchanged_models)} unchanged models")
 
@@ -228,8 +249,9 @@ def sync_models(
         "new_count": len(new_api_models),
         "removed_count": len(removed_models),
         "unchanged_count": len(unchanged_models),
+        "context_changes_count": len(context_changes),
         "sync_status": "up-to-date"
-        if not new_api_models and not removed_models
+        if not new_api_models and not removed_models and not context_changes
         else "needs-update",
     }
 
@@ -243,7 +265,9 @@ def sync_models(
     # Store dry-run result
     if dry_run:
         result["dry_run"] = True
-        result["would_update"] = len(new_api_models) > 0 or len(removed_models) > 0
+        result["would_update"] = (
+            len(new_api_models) > 0 or len(removed_models) > 0 or len(context_changes) > 0
+        )
 
     return result
 
@@ -440,6 +464,7 @@ def _update_models_file(
         # Build new model configurations from API
         new_models_lines: list[str] = []
         updated_models: list[str] = []
+        context_updates: set[str] = set()
 
         for model_data in api_models_data:
             model_id = model_data.get("id", "")
@@ -453,6 +478,16 @@ def _update_models_file(
             if model_name in existing_models_by_name:
                 # Model exists - mark as available if it was previously unavailable
                 updated_models.append(model_name)
+                reported = model_data.get("max_model_len") or model_data.get("context_length")
+                if isinstance(reported, int) and reported > 0:
+                    start, end, _ = existing_models_by_name[model_name]
+                    for i in range(start, end + 1):
+                        m = re.match(r"(\s*max_context_tokens=)\d+(.*)$", existing_lines[i])
+                        if m and f"={reported}," not in existing_lines[i].replace(" ", ""):
+                            # Keep the registry in step with the ceiling the API reports.
+                            existing_lines[i] = f"{m.group(1)}{reported}{m.group(2)}"
+                            context_updates.add(model_name)
+                            break
                 continue
 
             # Extract model info from API response
@@ -528,7 +563,12 @@ def _update_models_file(
                 seen.add(model_key)
             unique_new_models.append(line)
 
-        if not new_models_lines and not removed_models_marked and not reenabled_marked:
+        if (
+            not new_models_lines
+            and not removed_models_marked
+            and not reenabled_marked
+            and not context_updates
+        ):
             logger.info("No new models to add, no models to mark as unavailable")
             return {
                 "success": True,
@@ -583,6 +623,7 @@ def _update_models_file(
             else 0,  # Each model is 6 lines
             "models_unavailable": len(removed_models_marked),
             "models_reenabled": len(reenabled_marked),
+            "contexts_updated": len(context_updates),
         }
     except Exception as e:
         logger.error(f"Failed to update models file: {e}")
@@ -607,9 +648,7 @@ def get_available_models(
     """
     import requests
 
-    api_base_url = api_base or os.getenv(
-        "BLABLADOR_API_BASE", "https://api.helmholtz-blablador.fz-juelich.de/v1"
-    )
+    api_base_url = resolve_api_base(api_base)
     api_key = api_key or os.getenv("BLABLADOR_API_KEY", "")
 
     try:

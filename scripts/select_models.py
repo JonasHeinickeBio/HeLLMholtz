@@ -2,7 +2,7 @@
 """Print the comma-separated ``blablador:<name>`` list of chat models to benchmark.
 
 Reads models_status.yaml (written by the model monitor). Skips unavailable models,
-non-chat endpoints (embeddings, rerankers, speech, image/video/OCR) and names that
+non-chat endpoints (embeddings, rerankers, speech, image/video/OCR, molecular jobs) and names that
 contain a comma, which the ``--models`` list syntax cannot carry (use their alias).
 
     select_models.py                    # every available chat model
@@ -14,20 +14,36 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
-import re
 import subprocess  # nosec B404 - only runs `git show` on a repo path
 import sys
 from typing import Any
 
 import yaml
 
-NON_CHAT = re.compile(
-    r"embed|rerank|whisper|audio|flux|image|ocr|video|voice|anonymizer|clef|laya|ada-002|davinci|gpt-3\.5",
-    re.IGNORECASE,
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from hellmholtz.providers.models.blablador_models import KNOWN_MODELS, infer_model_kind
+
+_REGISTRY_KIND = {m.name: m.model_kind for m in KNOWN_MODELS}
 
 
-def chat_models(status: dict[str, Any]) -> set[str]:
+def model_kind(name: str) -> str:
+    """Registry kind when the name is a known model, else inferred from the name."""
+    return _REGISTRY_KIND.get(name) or infer_model_kind(name)
+
+
+def is_descriptive(name: str) -> bool:
+    """Long display names ("90 - Kimi-K3 1M on Juwels Booster"); aliases and bare ids are not."""
+    return " " in name
+
+
+def chat_models(status: dict[str, Any], include_descriptive: bool = False) -> set[str]:
+    """Available models that answer chat and are worth a quality benchmark.
+
+    Blablador rate-limits per exact model string and gives every descriptive name the slow
+    default bucket (20 requests/min), while the same deployment is also reachable through an
+    alias. Descriptive names are therefore skipped unless asked for.
+    """
     models = (status or {}).get("models", {})
     return {
         name
@@ -35,7 +51,8 @@ def chat_models(status: dict[str, Any]) -> set[str]:
         if isinstance(info, dict)
         and info.get("available")
         and "," not in name
-        and not NON_CHAT.search(name)
+        and model_kind(name) == "chat"
+        and (include_descriptive or not is_descriptive(name))
     }
 
 
@@ -59,11 +76,17 @@ def main() -> int:
         "--new-since", default=None, help="git ref; keep only newly available models"
     )
     parser.add_argument("--models", default=None, help="comma-separated subset of model names")
+    parser.add_argument(
+        "--include-descriptive",
+        action="store_true",
+        help="also select long display names (they share the slow default rate limit)",
+    )
     args = parser.parse_args()
+    descriptive = args.include_descriptive
 
-    names = chat_models(yaml.safe_load(args.status.read_text()) or {})
+    names = chat_models(yaml.safe_load(args.status.read_text()) or {}, descriptive)
     if args.new_since:
-        names -= chat_models(load_at_ref(args.status, args.new_since))
+        names -= chat_models(load_at_ref(args.status, args.new_since), descriptive)
     if args.models:
         wanted = {
             m.strip().removeprefix("blablador:") for m in args.models.split(",") if m.strip()
