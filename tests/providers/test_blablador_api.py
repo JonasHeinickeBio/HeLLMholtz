@@ -223,3 +223,41 @@ def test_retry_reports_the_429_that_exhausts_the_budget(monkeypatch):
     with pytest.raises(Exception, match="429"):
         runner._retry_with_backoff(fn, max_retries=0, model="blablador:alias-fast")
     assert len(seen) == 3  # budget of two retries plus the final failure
+
+
+def test_a_503_waits_for_the_model_restart(monkeypatch):
+    from hellmholtz.benchmark import runner
+
+    slept: list[float] = []
+    monkeypatch.setattr(runner.time, "sleep", slept.append)
+    monkeypatch.setattr(runner.random, "uniform", lambda a, b: 0.0)
+    errors = [Exception("503 Model 'x' is temporarily unavailable")] * 3
+
+    def fn():
+        if errors:
+            raise errors.pop()
+        return "ok"
+
+    assert runner._retry_with_backoff(fn, max_retries=1) == "ok"
+    assert slept == [10.0, 30.0, 90.0]
+
+
+def test_judges_are_asked_in_parallel_and_never_judge_themselves(monkeypatch):
+    import threading
+
+    from hellmholtz.benchmark import evaluator
+
+    barrier = threading.Barrier(2, timeout=5)
+    asked: list[str] = []
+
+    def fake_judge_one(prompt, response, judge):
+        asked.append(judge)
+        barrier.wait()  # both judges must be inside the call at the same time
+        return {"score": 4, "critique": "ok", "judge": judge}
+
+    monkeypatch.setattr(evaluator, "judge_one", fake_judge_one)
+    monkeypatch.setattr(evaluator, "judge_score", lambda v: 80.0 if v["judge"] == "a" else 60.0)
+    out = evaluator.judge_panel(None, "text", "blablador:self", ["a", "b", "blablador:self"])
+    assert sorted(asked) == ["a", "b"]
+    assert out["score"] == 70.0 and out["spread"] == 20.0
+    assert [v["judge"] for v in out["verdicts"]] == ["a", "b"]

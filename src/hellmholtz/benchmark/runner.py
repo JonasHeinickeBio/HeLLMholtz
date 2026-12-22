@@ -50,6 +50,11 @@ def _is_rate_limited(error: Exception) -> bool:
     return "429" in text or "too many requests" in text or "rate limit" in text
 
 
+def _is_model_unavailable(error: Exception) -> bool:
+    text = str(error).lower()
+    return "503" in text or "temporarily unavailable" in text or "service unavailable" in text
+
+
 def _retry_after_seconds(error: BaseException) -> float | None:
     """Seconds the API asked us to wait (``Retry-After``), searching the exception chain."""
     seen: set[int] = set()
@@ -81,7 +86,8 @@ def _retry_with_backoff(
     Rate limiting (HTTP 429) gets two extra attempts and waits as long as the API asks
     (``Retry-After``). Blablador throttles the model for 60 s after a first violation and
     120 s after each further one, so without the header the wait is 61 s, then 121 s:
-    retrying sooner only extends the lockout. With ``model`` the lockout is also reported
+    retrying sooner only extends the lockout. A 503 means the model is being restarted: it gets
+    two extra attempts with waits of 10, 30 and 90 s. With ``model`` the lockout is also reported
     to the pacing gate, so the other workers of that model wait it out as well.
     """
     last_exception = None
@@ -92,11 +98,15 @@ def _retry_with_backoff(
         except Exception as e:
             last_exception = e
             limited = _is_rate_limited(e)
-            budget = max_retries + (2 if limited else 0)
+            unavailable = not limited and _is_model_unavailable(e)
+            budget = max_retries + (2 if limited or unavailable else 0)
 
             if limited:
                 asked = _retry_after_seconds(e)
                 delay = min(asked + 1.0, 180.0) if asked else (61.0 if attempt == 0 else 121.0)
+            elif unavailable:
+                # The model is restarting; a few seconds of backoff would only burn the budget.
+                delay = min(10.0 * 3**attempt, 90.0)
             else:
                 delay = min(base_delay * (backoff_factor**attempt), max_delay)
             jitter = random.uniform(0.1, 1.0) * delay * 0.1  # nosec: non-cryptographic jitter
