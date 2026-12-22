@@ -119,3 +119,47 @@ def test_selector_prefers_aliases_over_descriptive_names():
     }
     assert mod.chat_models(status) == {"alias-fast"}
     assert "01 - GPT-OSS-120b - open" in mod.chat_models(status, include_descriptive=True)
+
+
+def test_cool_down_blocks_all_workers_and_halves_the_rate_once(monkeypatch):
+    from hellmholtz.benchmark import pacing
+
+    monkeypatch.delenv("HELLM_NO_PACING", raising=False)
+    monkeypatch.setenv("BLABLADOR_RATE_TIER", "external")
+    slept: list[float] = []
+    monkeypatch.setattr(pacing.time, "sleep", slept.append)
+    for name in ("_next_slot", "_scale", "_scale_frozen_until"):
+        monkeypatch.setattr(pacing, name, {})
+    model = "blablador:alias-fast"
+    base = pacing.min_interval(model)
+
+    pacing.cool_down(model, 61.0)
+    pacing.cool_down(model, 61.0)  # a second worker reports the same lockout
+    assert pacing.min_interval(model) == pytest.approx(base * 2)
+    pacing.wait_turn(model)
+    assert slept and slept[0] == pytest.approx(61.0, abs=1.0)
+
+    for _ in range(10):
+        pacing._scale_frozen_until[model] = 0.0
+        pacing.cool_down(model, 1.0)
+    assert pacing.min_interval(model) == pytest.approx(base / pacing.MIN_SCALE)
+    pacing.cool_down("openai:gpt-4o", 61.0)
+    assert "openai:gpt-4o" not in pacing._next_slot
+
+
+def test_retry_reports_a_429_to_the_pacing_gate(monkeypatch):
+    from hellmholtz.benchmark import runner
+
+    seen: list[tuple[str, float]] = []
+    monkeypatch.setattr(runner, "cool_down", lambda m, s: seen.append((m, s)))
+    monkeypatch.setattr(runner.time, "sleep", lambda s: None)
+    calls = iter([Exception("429 Too Many Requests, retry-after: 60"), "ok"])
+
+    def fn():
+        r = next(calls)
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+    assert runner._retry_with_backoff(fn, model="blablador:alias-fast") == "ok"
+    assert seen and seen[0][0] == "blablador:alias-fast" and seen[0][1] >= 61.0

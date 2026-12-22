@@ -129,7 +129,11 @@ Blablador limits requests per key and per exact model string (see
 * spaces requests per model at 80 % of the documented limit (`benchmark/pacing.py`, tier from
   `BLABLADOR_RATE_TIER`, default `external`; `HELLM_NO_PACING=1` switches it off), for the
   benchmark prompts and for every judge call;
-* waits for `Retry-After` on a 429 instead of hammering a model that is locked for 60-120 s;
+* waits for `Retry-After` on a 429 instead of hammering a model that is locked for 60-120 s, and
+  blocks every worker of that model for the lockout; each lockout also halves that model's request
+  rate for the rest of the run (down to 1/8), because a 429 despite pacing means the real limit is
+  lower than assumed (shared or punished key);
+* paces the speed probe the same way as the quality prompts;
 * selects aliases and bare ids only (`scripts/select_models.py`; `--include-descriptive` adds the
   long display names), because descriptive names share the slow default bucket and duplicate the
   alias of the same deployment.
