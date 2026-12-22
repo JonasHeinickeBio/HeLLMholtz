@@ -16,7 +16,8 @@ import logging
 import time
 from typing import Any
 
-from hellmholtz.benchmark.runner import BenchmarkResult
+from hellmholtz.benchmark.pacing import wait_turn
+from hellmholtz.benchmark.runner import BenchmarkResult, _retry_with_backoff
 from hellmholtz.benchmark.scoring import speed_score  # noqa: F401  (re-exported)
 from hellmholtz.client import DEFAULT_REQUEST_TIMEOUT, ClientManager
 
@@ -87,7 +88,15 @@ def probe_once(model: str, max_tokens: int = PROBE_MAX_TOKENS) -> BenchmarkResul
     in_tokens: int | None = None
     error: str | None = None
     try:
-        stream = _open_stream(model, max_tokens)
+
+        def open_stream() -> Any:
+            nonlocal start
+            wait_turn(model)
+            # Pacing and retry waits are not part of the measured latency.
+            start = time.perf_counter()
+            return _open_stream(model, max_tokens)
+
+        stream = _retry_with_backoff(open_stream, model=model)
         for chunk in stream:
             usage = getattr(chunk, "usage", None)
             if usage is not None:

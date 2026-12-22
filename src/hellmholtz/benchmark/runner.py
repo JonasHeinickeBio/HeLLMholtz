@@ -14,7 +14,7 @@ from typing import Any
 from tqdm import tqdm
 
 from hellmholtz.benchmark.checks import auto_score, run_checks
-from hellmholtz.benchmark.pacing import wait_turn
+from hellmholtz.benchmark.pacing import cool_down, wait_turn
 from hellmholtz.benchmark.scoring import final_score
 from hellmholtz.client import chat_raw
 from hellmholtz.core.prompts import Prompt
@@ -74,13 +74,15 @@ def _retry_with_backoff(
     base_delay: float = 1.0,
     max_delay: float = 30.0,
     backoff_factor: float = 2.0,
+    model: str | None = None,
 ) -> Any:
     """Retry a function with exponential backoff for retryable errors.
 
     Rate limiting (HTTP 429) gets two extra attempts and waits as long as the API asks
     (``Retry-After``). Blablador throttles the model for 60 s after a first violation and
     120 s after each further one, so without the header the wait is 61 s, then 121 s:
-    retrying sooner only extends the lockout.
+    retrying sooner only extends the lockout. With ``model`` the lockout is also reported
+    to the pacing gate, so the other workers of that model wait it out as well.
     """
     last_exception = None
     attempt = 0
@@ -91,8 +93,6 @@ def _retry_with_backoff(
             last_exception = e
             limited = _is_rate_limited(e)
             budget = max_retries + (2 if limited else 0)
-            if attempt >= budget or not _is_retryable_error(e):
-                raise e
 
             if limited:
                 asked = _retry_after_seconds(e)
@@ -101,6 +101,12 @@ def _retry_with_backoff(
                 delay = min(base_delay * (backoff_factor**attempt), max_delay)
             jitter = random.uniform(0.1, 1.0) * delay * 0.1  # nosec: non-cryptographic jitter
             total_delay = delay + jitter
+            # Report every 429, also the one that exhausts the budget: the lockout is real
+            # and the next prompt or worker must not send into it.
+            if limited and model:
+                cool_down(model, total_delay)
+            if attempt >= budget or not _is_retryable_error(e):
+                raise e
 
             logger.warning(
                 f"Attempt {attempt + 1}/{budget + 1} failed with retryable error: "
@@ -331,7 +337,9 @@ def run_benchmarks(  # noqa: C901
                                 waited[0] += wait_turn(m)
                                 return chat_raw(model=m, messages=msg, **kw)
 
-                            response = _retry_with_backoff(_make_api_call, max_retries=3)
+                            response = _retry_with_backoff(
+                                _make_api_call, max_retries=3, model=model
+                            )
                             success = True
 
                             if response.choices and len(response.choices) > 0:

@@ -172,7 +172,8 @@ def judge_one(
                         temperature=0.0,
                         max_tokens=max_tokens,
                     ),
-                )[1]
+                )[1],
+                model=judge_model,
             )
         except Exception as exc:
             logger.warning("Judge %s failed on %s: %s", judge_model, prompt.id, exc)
