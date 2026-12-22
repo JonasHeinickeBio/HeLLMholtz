@@ -21,6 +21,7 @@ MIN_SCALE = 0.125
 
 _lock = threading.Lock()
 _next_slot: dict[str, float] = {}
+_cooldown_until: dict[str, float] = {}
 _scale: dict[str, float] = {}
 _scale_frozen_until: dict[str, float] = {}
 
@@ -41,15 +42,21 @@ def wait_turn(model: str) -> float:
     """Block until ``model`` may receive its next request; returns the seconds waited."""
     if not _active(model):
         return 0.0
-    interval = min_interval(model)
-    with _lock:
-        now = time.monotonic()
-        slot = max(now, _next_slot.get(model, now))
-        _next_slot[model] = slot + interval
-    delay = slot - now
-    if delay > 0:
-        time.sleep(delay)
-    return max(delay, 0.0)
+    waited = 0.0
+    while True:
+        with _lock:
+            now = time.monotonic()
+            slot = max(now, _next_slot.get(model, now), _cooldown_until.get(model, 0.0))
+            # Read under the lock: cool_down may have halved the rate since the last worker.
+            _next_slot[model] = slot + min_interval(model)
+        if slot > now:
+            time.sleep(slot - now)
+            waited += slot - now
+        # A cooldown reported while this worker slept moves it behind the lockout; the
+        # next reservation keeps the spacing because it queues after the slots already taken.
+        with _lock:
+            if time.monotonic() >= _cooldown_until.get(model, 0.0):
+                return waited
 
 
 def cool_down(model: str, seconds: float) -> None:
@@ -63,6 +70,7 @@ def cool_down(model: str, seconds: float) -> None:
         return
     with _lock:
         now = time.monotonic()
+        _cooldown_until[model] = max(_cooldown_until.get(model, 0.0), now + seconds)
         _next_slot[model] = max(_next_slot.get(model, now), now + seconds)
         if now >= _scale_frozen_until.get(model, 0.0):
             _scale[model] = max(_scale.get(model, 1.0) / 2, MIN_SCALE)

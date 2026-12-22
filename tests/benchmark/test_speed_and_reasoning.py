@@ -3,6 +3,8 @@
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import pytest
+
 from hellmholtz.benchmark.runner import count_reasoning_tokens
 from hellmholtz.benchmark.scoring import leaderboard, speed_score
 from hellmholtz.benchmark.speed import is_speed_record, probe_models, probe_once
@@ -119,3 +121,26 @@ def test_leaderboard_keeps_probe_out_of_quality_and_reports_speed():
     assert row["ttft_s"] == 0.6 and row["decode_tps"] == 110.0
     assert row["speed_score"] == speed_score(0.6, 110.0)
     assert row["reasoning_share"] == 60.0 and row["truncated_pct"] == 50.0
+
+
+def test_probe_latency_excludes_pacing_and_retry_waits():
+    clock = [100.0]
+    calls = []
+
+    def fake_wait(model):
+        clock[0] += 50.0  # waiting for a slot
+        return 50.0
+
+    def fake_open(model, max_tokens):
+        calls.append(clock[0])
+        clock[0] += 0.5  # time to first token
+        return iter([_chunk("one, ")])
+
+    with (
+        patch("hellmholtz.benchmark.speed.wait_turn", fake_wait),
+        patch("hellmholtz.benchmark.speed._open_stream", fake_open),
+        patch("hellmholtz.benchmark.speed.time.perf_counter", lambda: clock[0]),
+    ):
+        r = probe_once("blablador:x")
+    assert r.success
+    assert r.ttft_seconds == pytest.approx(0.5) and r.latency_seconds == pytest.approx(0.5)

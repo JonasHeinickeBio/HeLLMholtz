@@ -121,23 +121,44 @@ def test_selector_prefers_aliases_over_descriptive_names():
     assert "01 - GPT-OSS-120b - open" in mod.chat_models(status, include_descriptive=True)
 
 
-def test_cool_down_blocks_all_workers_and_halves_the_rate_once(monkeypatch):
+class _Clock:
+    """Fake monotonic clock: sleeping advances it, so waits are instant and measurable."""
+
+    def __init__(self):
+        self.now = 1000.0
+        self.on_sleep = None
+
+    def sleep(self, seconds):
+        if self.on_sleep:
+            hook, self.on_sleep = self.on_sleep, None
+            hook()
+        self.now += seconds
+
+
+def _fresh_pacing(monkeypatch):
     from hellmholtz.benchmark import pacing
 
     monkeypatch.delenv("HELLM_NO_PACING", raising=False)
     monkeypatch.setenv("BLABLADOR_RATE_TIER", "external")
-    slept: list[float] = []
-    monkeypatch.setattr(pacing.time, "sleep", slept.append)
-    for name in ("_next_slot", "_scale", "_scale_frozen_until"):
+    clock = _Clock()
+    monkeypatch.setattr(pacing.time, "sleep", clock.sleep)
+    monkeypatch.setattr(pacing.time, "monotonic", lambda: clock.now)
+    for name in ("_next_slot", "_cooldown_until", "_scale", "_scale_frozen_until"):
         monkeypatch.setattr(pacing, name, {})
+    return pacing, clock
+
+
+def test_cool_down_blocks_all_workers_and_halves_the_rate_once(monkeypatch):
+    pacing, clock = _fresh_pacing(monkeypatch)
     model = "blablador:alias-fast"
     base = pacing.min_interval(model)
 
     pacing.cool_down(model, 61.0)
     pacing.cool_down(model, 61.0)  # a second worker reports the same lockout
     assert pacing.min_interval(model) == pytest.approx(base * 2)
+    start = clock.now
     pacing.wait_turn(model)
-    assert slept and slept[0] == pytest.approx(61.0, abs=1.0)
+    assert clock.now - start == pytest.approx(61.0)
 
     for _ in range(10):
         pacing._scale_frozen_until[model] = 0.0
@@ -145,6 +166,30 @@ def test_cool_down_blocks_all_workers_and_halves_the_rate_once(monkeypatch):
     assert pacing.min_interval(model) == pytest.approx(base / pacing.MIN_SCALE)
     pacing.cool_down("openai:gpt-4o", 61.0)
     assert "openai:gpt-4o" not in pacing._next_slot
+
+
+def test_a_worker_that_already_reserved_a_slot_waits_out_a_new_cooldown(monkeypatch):
+    pacing, clock = _fresh_pacing(monkeypatch)
+    model = "blablador:alias-fast"
+    pacing.wait_turn(model)  # first slot is free; the next one is 1.25 s away
+    start = clock.now
+    # A 429 reaches the gate while this worker sleeps towards its reserved slot.
+    clock.on_sleep = lambda: pacing.cool_down(model, 61.0)
+    pacing.wait_turn(model)
+    assert clock.now - start >= 61.0 - 1e-6
+
+
+def test_spacing_uses_the_rate_in_force_when_the_slot_is_reserved(monkeypatch):
+    pacing, clock = _fresh_pacing(monkeypatch)
+    model = "blablador:alias-fast"
+    base = pacing.min_interval(model)
+    pacing.wait_turn(model)
+    pacing.cool_down(model, 1.0)
+    clock.now += 2.0
+    pacing.wait_turn(model)
+    start = clock.now
+    pacing.wait_turn(model)
+    assert clock.now - start == pytest.approx(base * 2)
 
 
 def test_retry_reports_a_429_to_the_pacing_gate(monkeypatch):
@@ -163,3 +208,18 @@ def test_retry_reports_a_429_to_the_pacing_gate(monkeypatch):
 
     assert runner._retry_with_backoff(fn, model="blablador:alias-fast") == "ok"
     assert seen and seen[0][0] == "blablador:alias-fast" and seen[0][1] >= 61.0
+
+
+def test_retry_reports_the_429_that_exhausts_the_budget(monkeypatch):
+    from hellmholtz.benchmark import runner
+
+    seen: list[str] = []
+    monkeypatch.setattr(runner, "cool_down", lambda m, s: seen.append(m))
+    monkeypatch.setattr(runner.time, "sleep", lambda s: None)
+
+    def fn():
+        raise Exception("429 Too Many Requests")
+
+    with pytest.raises(Exception, match="429"):
+        runner._retry_with_backoff(fn, max_retries=0, model="blablador:alias-fast")
+    assert len(seen) == 3  # budget of two retries plus the final failure

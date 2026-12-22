@@ -93,8 +93,6 @@ def _retry_with_backoff(
             last_exception = e
             limited = _is_rate_limited(e)
             budget = max_retries + (2 if limited else 0)
-            if attempt >= budget or not _is_retryable_error(e):
-                raise e
 
             if limited:
                 asked = _retry_after_seconds(e)
@@ -103,8 +101,12 @@ def _retry_with_backoff(
                 delay = min(base_delay * (backoff_factor**attempt), max_delay)
             jitter = random.uniform(0.1, 1.0) * delay * 0.1  # nosec: non-cryptographic jitter
             total_delay = delay + jitter
+            # Report every 429, also the one that exhausts the budget: the lockout is real
+            # and the next prompt or worker must not send into it.
             if limited and model:
                 cool_down(model, total_delay)
+            if attempt >= budget or not _is_retryable_error(e):
+                raise e
 
             logger.warning(
                 f"Attempt {attempt + 1}/{budget + 1} failed with retryable error: "
