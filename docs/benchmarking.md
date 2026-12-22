@@ -134,6 +134,8 @@ Blablador limits requests per key and per exact model string (see
   rate for the rest of the run (down to 1/8), because a 429 despite pacing means the real limit is
   lower than assumed (shared or punished key);
 * paces the speed probe the same way as the quality prompts;
+* waits 10, 30 and 90 s on a 503 (the model is being restarted) instead of retrying within seconds;
+* asks the judges of a panel at the same time, since each judge model has its own limit;
 * selects aliases and bare ids only (`scripts/select_models.py`; `--include-descriptive` adds the
   long display names), because descriptive names share the slow default bucket and duplicate the
   alias of the same deployment.

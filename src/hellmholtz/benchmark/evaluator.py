@@ -218,14 +218,16 @@ def _same_model(judge: str, evaluated: str) -> bool:
 def judge_panel(
     prompt: Prompt, response: str, evaluated_model: str, judges: list[str]
 ) -> dict[str, Any] | None:
-    """Average the verdicts of every judge that is not the evaluated model."""
-    verdicts = [
-        v
-        for j in judges
-        if not _same_model(j, evaluated_model)
-        for v in [judge_one(prompt, response, j)]
-        if v is not None
-    ]
+    """Average the verdicts of every judge that is not the evaluated model.
+
+    Judges have separate rate-limit buckets, so they are asked at the same time.
+    """
+    active = [j for j in judges if not _same_model(j, evaluated_model)]
+    if not active:
+        return None
+    with ThreadPoolExecutor(max_workers=len(active)) as pool:
+        results = list(pool.map(lambda j: judge_one(prompt, response, j), active))
+    verdicts = [v for v in results if v is not None]
     if not verdicts:
         return None
     scores = [s for v in verdicts for s in [judge_score(v)] if s is not None]
