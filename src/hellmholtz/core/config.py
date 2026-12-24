@@ -52,10 +52,35 @@ class Settings:
     ollama_model: str | None = None
     fallback_models: list[str] = field(default_factory=list)
 
+    # Response cache for chat() (off unless HELLM_CACHE is set)
+    cache_enabled: bool = False
+    cache_ttl: int = 86400
+    cache_max_entries: int = 10000
+    cache_dir: Path = field(default_factory=lambda: _default_cache_dir())
+
     # Provider keys (read directly from env, but can be accessed here if needed)
     openai_api_key: str | None = field(default_factory=lambda: os.getenv("OPENAI_API_KEY"))
     anthropic_api_key: str | None = field(default_factory=lambda: os.getenv("ANTHROPIC_API_KEY"))
     google_api_key: str | None = field(default_factory=lambda: os.getenv("GOOGLE_API_KEY"))
+
+
+def _default_cache_dir() -> Path:
+    xdg = os.getenv("XDG_CACHE_HOME")
+    return (Path(xdg) if xdg else Path.home() / ".cache") / "hellmholtz"
+
+
+def _int_env(name: str, default: int, minimum: int) -> int:
+    """Read an integer variable; unset or empty gives *default*."""
+    raw = os.getenv(name)
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        raise ValueError(f"{name} must be an integer, got {raw!r}") from None
+    if value < minimum:
+        raise ValueError(f"{name} must be at least {minimum}, got {value}")
+    return value
 
 
 def get_settings() -> Settings:
@@ -87,7 +112,15 @@ def get_settings() -> Settings:
     except ValueError:
         timeout = 30.0
 
+    # Response cache
+    cache_enabled = os.getenv("HELLM_CACHE", "").strip().lower() in ("1", "true", "yes", "on")
+    cache_dir = os.getenv("HELLM_CACHE_DIR")
+
     return Settings(
+        cache_enabled=cache_enabled,
+        cache_ttl=_int_env("HELLM_CACHE_TTL", 86400, minimum=0),
+        cache_max_entries=_int_env("HELLM_CACHE_MAX_ENTRIES", 10000, minimum=1),
+        cache_dir=Path(cache_dir).expanduser() if cache_dir else _default_cache_dir(),
         default_models=default_models,
         blablador_api_key=blablador_key,
         blablador_base_url=blablador_url,
