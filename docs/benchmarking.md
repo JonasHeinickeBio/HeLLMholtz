@@ -151,20 +151,26 @@ leaderboard bars. All three follow the light and dark theme.
 
 `scripts/build_docs.py` turns the dashboard data into `docs/performance.md`, the model table in
 `docs/models.md` (between the `MODELS` markers) and the GitHub wiki pages in `wiki/`. The
-weekly workflow runs it after every benchmark, commits the result and pushes `wiki/` to the
-repository wiki. The wiki repo only exists after its first page was created once in the
+weekly workflow runs it after every benchmark, adds the result to the
+`automation/generated-updates` pull request and pushes `wiki/` to the repository wiki. The wiki repo only exists after its first page was created once in the
 GitHub UI (Wiki tab -> Create the first page); until then the step is skipped.
 
 ## How GitHub keeps it current
 
 | Workflow | When | What |
 |---|---|---|
-| `daily-model-check.yml` | daily 02:00 UTC | Syncs the model registry and sends one 5-token request per listed model; commits `models_status.yaml`. No benchmarks |
+| `daily-model-check.yml` | daily 02:00 UTC | Syncs the model registry and sends one 5-token request per listed model; proposes `models_status.yaml` in the automation pull request. No benchmarks |
 | `hourly-availability.yml` | hourly (minute 7) | One 8-token request per listed chat alias; force-pushes `availability.json`, `badge.json` and `availability.svg` to the `status-data` branch (README badge and status image, no commits to `main`). Needs no dependency install, about 20 s of runner time per run |
-| `weekly-benchmark.yml` | Sundays (quick), 1st of month (full), or manually | Benchmarks all (or only new / selected) models, judges, merges into the rolling `reports/results_latest.json`, rebuilds the dashboard + README leaderboard, commits, deploys to Pages |
+| `weekly-benchmark.yml` | Sundays (quick), 1st of month (full), or manually | Benchmarks all (or only new / selected) models, judges, merges into the rolling `reports/results_latest.json`, rebuilds the dashboard + README leaderboard, opens or updates the automation pull request, deploys to Pages |
 
 New models are merged per (model, prompt), so an "only new models" run adds them to the
 leaderboard without discarding everyone else. Models that disappear from the API are dropped.
 
+The daily and weekly workflows do not push to `main`. They commit to the
+`automation/generated-updates` branch and keep one pull request open for it; the results reach
+`main` when it is merged.
+
 **One-time setup:** set the `BLABLADOR_API_KEY` repository secret and enable
-*Settings → Pages → Source: GitHub Actions*.
+*Settings → Pages → Source: GitHub Actions*. To let the workflows open their pull request, also
+enable *Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and
+approve pull requests*.
