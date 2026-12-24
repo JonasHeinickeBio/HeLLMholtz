@@ -19,7 +19,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import yaml
 
@@ -71,8 +71,7 @@ class ConfigExporter(ABC):
                 result: dict[str, Any] = json.loads(path.read_text())
                 return result
             elif path.suffix in (".yaml", ".yml"):
-                result = yaml.safe_load(path.read_text())
-                return result
+                return cast("dict[str, Any] | None", yaml.safe_load(path.read_text()))
         except (json.JSONDecodeError, yaml.YAMLError):
             pass
 

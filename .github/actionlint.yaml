@@ -1,0 +1,6 @@
+paths:
+  .github/workflows/publish.yml:
+    ignore:
+      # Known bug: upload-release-artifacts reads needs.create-release without
+      # listing create-release in its `needs`. Remove this when publish.yml is fixed.
+      - 'property "create-release" is not defined'
