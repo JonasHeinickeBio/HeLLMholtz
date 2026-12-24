@@ -1,0 +1,7 @@
+name: explain-term
+description: Explain a technical term to a given audience
+versions:
+  1:
+    messages:
+      - role: user
+        content: Explain "{{ term }}" to {{ audience }} in at most 100 words.

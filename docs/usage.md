@@ -122,6 +122,83 @@ hellm bench --models openai:gpt-4o --prompts-file custom_prompts.json
 ]
 ```
 
+#### Using Registry Prompts
+
+`--prompt-ref` adds a prompt from the [prompt registry](#prompt-registry) to a run:
+
+```bash
+# Only the registry prompts
+hellm bench --models openai:gpt-4o --prompts-dir examples/prompts \
+  --prompt-ref explain-term@1 --prompt-var term=entropy --prompt-var audience="a nurse"
+
+# Registry prompts in addition to a category
+hellm bench --models openai:gpt-4o --prompts-category reasoning --prompts-dir examples/prompts \
+  --prompt-ref explain-term --prompt-var term=entropy --prompt-var audience="a nurse"
+```
+
+The option can be repeated. Without `--prompts-file`, `--prompts-category`, `--all-prompts`,
+`--quick` or `--hard`, only the referenced prompts run. `--prompt-var` values go to every
+referenced prompt that uses the variable; a variable that none of them uses is an error.
+The prompt id in the results is `name@version`, also when the reference had no version.
+The content hash is printed at the start of the run and is part of the prompt description.
+The results file stores neither the hash nor the variable values, so keep the command with
+the results if you need to repeat a run.
+
+### Prompt Registry
+
+A registry is a directory with one YAML file per prompt, committed to git with the project
+that uses it. The directory is `--dir` (`--prompts-dir` for `hellm bench`), else
+`HELLM_PROMPTS_DIR`, else `./prompts`. Two examples are in `examples/prompts/`.
+
+`summarize-abstract.yaml`:
+
+```yaml
+name: summarize-abstract # must equal the file name; lowercase letters, digits, - and _
+description: Summarise a paper abstract
+category: summarization # optional, default "registry"
+versions:
+  1:
+    messages:
+      - role: system
+        content: You are a careful scientific editor.
+      - role: user
+        content: "Summarise in {{ sentences }} sentences:\n\n{{ abstract }}"
+  2:
+    notes: Shorter instruction # optional
+    messages:
+      - role: user
+        content: "Summarise briefly:\n\n{{ abstract }}"
+```
+
+**References.** `summarize-abstract` is the highest version, `summarize-abstract@1` is
+version 1.
+
+**Templates.** Messages are [Jinja2](https://jinja.palletsprojects.com/) templates,
+rendered in a sandbox without HTML escaping. Every variable in the template must be given,
+including ones that are only used in an `if` or have a `default` filter, and no others.
+Values from the command line are strings. Leading and trailing whitespace of each message
+is removed.
+
+**Versions and hashes.** Do not edit a version that has been used; add a new one. The code
+cannot enforce this across git history, so every version has a content hash: the first 12
+hex digits of the SHA-256 of its unrendered messages as canonical JSON. If the hash of
+`name@version` differs from the one you noted, the version was edited.
+`hellm bench --resume` matches earlier results by `name@version` and variable values are not
+compared, so resume only with unchanged files and variables.
+
+**Commands.**
+
+```bash
+hellm prompts list --dir examples/prompts
+hellm prompts show summarize-abstract@1 --dir examples/prompts
+hellm prompts render explain-term --var term=entropy --var audience="a nurse" \
+  --dir examples/prompts          # add --json for machine-readable output
+hellm prompts run explain-term --model openai:gpt-4o --var term=entropy \
+  --var audience="a nurse" --temperature 0.2 --max-tokens 300 --dir examples/prompts
+```
+
+`show` prints the unrendered messages, the variables, the hash and all versions.
+
 ### Throughput Benchmarking
 
 Measure the throughput (tokens/sec) of a model. Results include both token counts and timing information:

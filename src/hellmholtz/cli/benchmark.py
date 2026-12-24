@@ -19,8 +19,11 @@ from hellmholtz.cli.common import (
     handle_error,
     parse_models,
     parse_temperatures,
+    parse_variables,
     save_report_to_file,
 )
+from hellmholtz.core.prompt_registry import PromptRegistry, to_benchmark_prompt
+from hellmholtz.core.prompts import Prompt
 from hellmholtz.providers.blablador_api import in_default_rate_bucket, rate_limit_per_minute
 from hellmholtz.reporting import load_results
 
@@ -33,6 +36,20 @@ OUTPUT_CHART_OPTION = typer.Option(
 RESUME_OPTION = typer.Option(
     None,
     help="Resume an interrupted run from its .partial.jsonl (successful runs are reused)",
+)
+PROMPT_REF_OPTION = typer.Option(
+    None,
+    "--prompt-ref",
+    help=(
+        "Registry prompt to benchmark, name or name@version (repeatable). Added to the "
+        "selected prompts; without a selection only the registry prompts run"
+    ),
+)
+PROMPT_VAR_OPTION = typer.Option(
+    None, "--prompt-var", help="Template variable as key=value for the --prompt-ref prompts"
+)
+PROMPTS_DIR_OPTION = typer.Option(
+    None, help="Prompt registry directory (default: HELLM_PROMPTS_DIR, else ./prompts)"
 )
 
 
@@ -52,6 +69,9 @@ def register_benchmark_commands(app: typer.Typer) -> None:
         ),
         prompts_file: Path | None = PROMPTS_FILE_OPTION,
         prompts_category: str | None = PROMPTS_CATEGORY_OPTION,
+        prompt_ref: list[str] | None = PROMPT_REF_OPTION,
+        prompt_var: list[str] | None = PROMPT_VAR_OPTION,
+        prompts_dir: Path | None = PROMPTS_DIR_OPTION,
         all_prompts: bool = ALL_PROMPTS_OPTION,
         temperatures: str | None = TEMPERATURES_OPTION,
         max_tokens: int | None = MAX_TOKENS_OPTION,
@@ -109,6 +129,9 @@ def register_benchmark_commands(app: typer.Typer) -> None:
             quick=quick,
             hard=hard,
             speed_probe=speed_probe,
+            prompt_refs=prompt_ref,
+            prompt_vars=prompt_var,
+            prompts_dir=prompts_dir,
         )
 
     @app.command()
@@ -167,6 +190,9 @@ def _bench_impl(  # noqa: C901
     quick: bool = False,
     speed_probe: bool = True,
     hard: bool = False,
+    prompt_refs: list[str] | None = None,
+    prompt_vars: list[str] | None = None,
+    prompts_dir: Path | None = None,
 ) -> None:
     """Implementation for bench command."""
     from hellmholtz.benchmark import run_benchmarks
@@ -190,6 +216,10 @@ def _bench_impl(  # noqa: C901
             )
 
         # Load prompts
+        if prompt_vars and not prompt_refs:
+            raise ValueError("--prompt-var needs at least one --prompt-ref")
+        registry_prompts = _load_registry_prompts(prompt_refs or [], prompt_vars, prompts_dir)
+
         if prompts_file:
             prompts = load_prompts_from_file(prompts_file)
         elif prompts_category:
@@ -213,10 +243,14 @@ def _bench_impl(  # noqa: C901
         elif all_prompts:
             prompts = get_all_prompts()
             typer.echo(f"Using all {len(prompts)} available prompts")
+        elif registry_prompts:
+            prompts = []
         else:
             # Default to reasoning prompts
             prompts = get_prompts_by_category("reasoning")
             typer.echo(f"Using {len(prompts)} reasoning prompts (default)")
+
+        prompts = [*prompts, *registry_prompts]
 
         # Filter prompts by tasks if provided
         if tasks:
@@ -293,6 +327,32 @@ def _bench_impl(  # noqa: C901
 
     except Exception as e:
         handle_error(e, "Benchmark error")
+
+
+def _load_registry_prompts(
+    refs: list[str], assignments: list[str] | None, directory: Path | None
+) -> list[Prompt]:
+    """Render the referenced registry prompts for a benchmark run.
+
+    Each prompt receives the variables its template uses; a variable that none of them
+    uses is an error.
+    """
+    variables = parse_variables(assignments)
+    registry = PromptRegistry(directory)
+    versions = [registry.get(ref) for ref in refs]
+    if len({v.ref for v in versions}) != len(versions):
+        raise ValueError(f"--prompt-ref names the same version twice: {', '.join(refs)}")
+    used = {name for version in versions for name in version.variables}
+    unused = sorted(set(variables) - used)
+    if unused:
+        raise ValueError(f"No referenced prompt uses the variables: {', '.join(unused)}")
+
+    prompts = []
+    for version in versions:
+        own = {k: v for k, v in variables.items() if k in version.variables}
+        prompts.append(to_benchmark_prompt(version, own))
+        typer.echo(f"Using registry prompt {version.ref} (hash {version.hash})")
+    return prompts
 
 
 def _report_impl(results_file: Path, format: str, output: Path | None) -> None:

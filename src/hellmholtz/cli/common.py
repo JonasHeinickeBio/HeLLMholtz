@@ -204,6 +204,24 @@ def parse_temperatures(temperatures_str: str | None) -> list[float]:
     return [0.1, 0.7, 1.0]
 
 
+def parse_variables(assignments: list[str] | None) -> dict[str, str]:
+    """Parse repeated ``key=value`` options into template variables.
+
+    Raises:
+        typer.Exit: If an entry has no key or ``=``, or a key is repeated
+    """
+    variables: dict[str, str] = {}
+    for assignment in assignments or []:
+        key, separator, value = assignment.partition("=")
+        if not separator or not key or key in variables:
+            handle_error(
+                ValueError(f"Expected unique key=value, got '{assignment}'"),
+                "Invalid template variable",
+            )
+        variables[key] = value
+    return variables
+
+
 def parse_models(models_str: str | None) -> list[str]:
     """Parse comma-separated model names with optional Blablador fallback.
 
