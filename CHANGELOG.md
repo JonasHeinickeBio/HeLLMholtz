@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Prompt registry.** Versioned Jinja2 prompt templates as YAML files, with a content hash per
+  version, `hellm prompts list|show|render|run`, and `hellm bench --prompt-ref` to benchmark
+  them under the id `name@version` (#2).
+
 - **Informativeness weighting.** Prompts solved by (almost) every model count less (`4*p*(1-p)`, floor
   0.15); the unweighted mean is kept as `raw_score`.
 

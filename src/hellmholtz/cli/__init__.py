@@ -9,6 +9,7 @@ This package organizes CLI commands into logical groups:
 - mcp: MCP server for Claude Desktop / MCP clients
 - doctor: Configuration and connectivity diagnostics
 - manager: Blablador Model Manager and Config Exporters
+- prompts: Versioned prompt templates (prompts list, show, render, run)
 - setup: Setup and configuration commands
 - systemone: System-One typed decision support (route, benchmark)
 """
@@ -25,6 +26,7 @@ from hellmholtz.cli.mcp import register_mcp_commands
 from hellmholtz.cli.model_manager import register_model_manager_commands
 from hellmholtz.cli.models import register_models_commands
 from hellmholtz.cli.ollama import register_ollama_commands
+from hellmholtz.cli.prompts import register_prompts_commands
 from hellmholtz.cli.setup import register_setup_commands
 from hellmholtz.cli.systemone import register_systemone_commands
 
@@ -47,6 +49,7 @@ def create_app() -> typer.Typer:
     register_ollama_commands(app)
     register_setup_commands(app)
     register_systemone_commands(app)
+    register_prompts_commands(app)
 
     return app
 
