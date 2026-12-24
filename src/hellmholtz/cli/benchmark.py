@@ -21,6 +21,7 @@ from hellmholtz.cli.common import (
     parse_temperatures,
     save_report_to_file,
 )
+from hellmholtz.providers import ollama
 from hellmholtz.providers.blablador_api import in_default_rate_bucket, rate_limit_per_minute
 from hellmholtz.reporting import load_results
 
@@ -48,6 +49,14 @@ def register_benchmark_commands(app: typer.Typer) -> None:
                 "Comma-separated model names "
                 "(e.g., 'openai:gpt-4o,anthropic:claude-3-haiku'). "
                 "If not specified, uses all available models"
+            ),
+        ),
+        local: bool = typer.Option(
+            False,
+            "--local",
+            help=(
+                "Benchmark every model installed on the local Ollama server, "
+                "in addition to any given with --models"
             ),
         ),
         prompts_file: Path | None = PROMPTS_FILE_OPTION,
@@ -109,6 +118,7 @@ def register_benchmark_commands(app: typer.Typer) -> None:
             quick=quick,
             hard=hard,
             speed_probe=speed_probe,
+            local=local,
         )
 
     @app.command()
@@ -167,6 +177,7 @@ def _bench_impl(  # noqa: C901
     quick: bool = False,
     speed_probe: bool = True,
     hard: bool = False,
+    local: bool = False,
 ) -> None:
     """Implementation for bench command."""
     from hellmholtz.benchmark import run_benchmarks
@@ -176,7 +187,18 @@ def _bench_impl(  # noqa: C901
 
     try:
         # Parse input
-        model_list = parse_models(models)
+        if local:
+            installed = [ollama.qualify(name) for name in ollama.list_models()]
+            if not installed:
+                raise ollama.OllamaUnavailableError(
+                    f"No models installed on {ollama.get_base_url()} "
+                    "(try `hellm ollama pull llama3.2`)"
+                )
+            # --local alone must not pull in the default (hosted) models.
+            model_list = parse_models(models) if models else []
+            model_list += [m for m in installed if m not in model_list]
+        else:
+            model_list = parse_models(models)
         temp_list = parse_temperatures(temperatures)
 
         typer.echo(f"Testing {len(model_list)} models: {', '.join(model_list)}")

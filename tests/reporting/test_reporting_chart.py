@@ -217,6 +217,19 @@ class TestGeneratePerformanceChart:
         generate_performance_chart(str(f), output)
         assert Path(output).exists()
 
+    def test_ollama_tags_stay_in_labels(self, tmp_path: Path) -> None:
+        from matplotlib.axes import Axes
+
+        results = [
+            {"model": model, "latency_seconds": 1.0, "success": True}
+            for model in ("ollama:llama3.2:3b", "ollama:qwen2.5:3b")
+        ]
+        f = tmp_path / "results.json"
+        f.write_text(json.dumps(results))
+        with patch.object(Axes, "bar", autospec=True, side_effect=Axes.bar) as bar:
+            generate_performance_chart(str(f), str(tmp_path / "chart.png"))
+        assert bar.call_args_list[0].args[1] == ["llama3.2:3b", "qwen2.5:3b"]
+
 
 class TestMain:
     """Tests for the main entry point."""
