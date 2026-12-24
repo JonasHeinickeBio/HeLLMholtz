@@ -52,6 +52,9 @@ class Settings:
     ollama_model: str | None = None
     fallback_models: list[str] = field(default_factory=list)
 
+    # JSONL file receiving one record per model call; None turns the log off
+    usage_log: str | None = None
+
     # Provider keys (read directly from env, but can be accessed here if needed)
     openai_api_key: str | None = field(default_factory=lambda: os.getenv("OPENAI_API_KEY"))
     anthropic_api_key: str | None = field(default_factory=lambda: os.getenv("ANTHROPIC_API_KEY"))
@@ -81,6 +84,8 @@ def get_settings() -> Settings:
     fallback_str = os.getenv("HELLM_FALLBACK_MODELS", "")
     fallback_models = [m.strip() for m in fallback_str.split(",") if m.strip()]
 
+    usage_log = os.getenv("HELLM_USAGE_LOG") or None
+
     # Timeout
     try:
         timeout = float(os.getenv("HELMHOLTZ_TIMEOUT_SECONDS", "30.0"))
@@ -96,4 +101,5 @@ def get_settings() -> Settings:
         ollama_base_url=ollama_base_url,
         ollama_model=ollama_model,
         fallback_models=fallback_models,
+        usage_log=usage_log,
     )

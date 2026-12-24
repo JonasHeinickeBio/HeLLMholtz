@@ -11,6 +11,7 @@ This package organizes CLI commands into logical groups:
 - manager: Blablador Model Manager and Config Exporters
 - setup: Setup and configuration commands
 - systemone: System-One typed decision support (route, benchmark)
+- usage: Token usage and latency summary (usage summary)
 """
 
 import typer
@@ -27,6 +28,7 @@ from hellmholtz.cli.models import register_models_commands
 from hellmholtz.cli.ollama import register_ollama_commands
 from hellmholtz.cli.setup import register_setup_commands
 from hellmholtz.cli.systemone import register_systemone_commands
+from hellmholtz.cli.usage import register_usage_commands
 
 __all__ = ["app", "main"]
 
@@ -47,6 +49,7 @@ def create_app() -> typer.Typer:
     register_ollama_commands(app)
     register_setup_commands(app)
     register_systemone_commands(app)
+    register_usage_commands(app)
 
     return app
 

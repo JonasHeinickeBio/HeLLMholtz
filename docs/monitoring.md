@@ -105,6 +105,51 @@ Health Summary:
   • Total Tests: 15
 ```
 
+## Usage log
+
+Set `HELLM_USAGE_LOG` to a file path to append one JSON line per model request. It is off by
+default.
+
+```bash
+export HELLM_USAGE_LOG=~/.local/state/hellmholtz/usage.jsonl
+hellm chat --model blablador:GPT-OSS-120b "Hello"
+hellm usage summary                      # or: hellm usage summary --file usage.jsonl
+```
+
+The summary shows calls, failures, prompt and completion tokens, and mean and p95 latency per
+model. Latencies include failed calls.
+
+| Field | Content |
+|-------|---------|
+| `timestamp` | Start of the call, ISO 8601 UTC |
+| `model` | Model identifier as passed by the caller |
+| `operation` | `chat` or `chat_raw` |
+| `latency_seconds` | Wall-clock time of the call, including retries made inside the provider SDK |
+| `prompt_tokens`, `completion_tokens`, `total_tokens` | As reported by the provider, otherwise `null` |
+| `ok` | `false` if the call raised |
+| `error_type` | Exception class name, otherwise `null` |
+
+Messages, response text, error messages and API keys are not recorded. Cost is not computed:
+the repository has no price table, and Blablador is free of charge to users.
+
+The log covers everything that goes through `hellmholtz.client.chat` or `chat_raw`: the chat
+commands, fallback chains (each failed attempt is its own record), monitoring, the MCP chat tools,
+and benchmark and judge runs, where each retry is its own record. An empty or truncated answer
+counts as `ok` here even if the benchmark scores it as a failure. Not covered: the benchmark speed
+probe, System-One requests, the Blablador provider's own availability check, the hourly availability
+script, and external tools such as the LiteLLM proxy or lm-eval.
+
+A tracing backend can be attached in Python with `hellmholtz.core.usage.add_sink`, which calls your
+function with every `UsageRecord`, with or without `HELLM_USAGE_LOG`. The function runs in the
+calling thread, so it should return quickly and be thread-safe. If it raises, a warning is logged
+once and the model call continues.
+
+```python
+from hellmholtz.core.usage import add_sink
+
+add_sink(lambda record: print(record.model, record.total_tokens))
+```
+
 ## Configuration
 
 The monitoring system uses the same environment variables as the main client:

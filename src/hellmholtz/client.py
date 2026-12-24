@@ -7,6 +7,7 @@ from typing import Any
 import aisuite as ai
 from hellmholtz.core.config import get_settings
 from hellmholtz.core.logging_utils import failures_handled_downstream, log_failure, short
+from hellmholtz.core.usage import note_usage, recorded
 from hellmholtz.providers import ollama
 from hellmholtz.providers.blablador_config import get_model_by_name
 
@@ -72,6 +73,7 @@ class ClientManager:
         return cls._default_instance
 
 
+@recorded("chat")
 def chat(
     model: str,
     messages: Sequence[Mapping[str, Any]],
@@ -98,6 +100,7 @@ def chat(
 
         # Log token usage if available
         if hasattr(response, "usage") and response.usage:
+            note_usage(response.usage)
             logger.debug(
                 f"Token usage for {model}: "
                 f"prompt={response.usage.prompt_tokens}, "
@@ -116,6 +119,7 @@ def chat(
 DEFAULT_REQUEST_TIMEOUT = float(os.environ.get("HELLM_REQUEST_TIMEOUT", "120"))
 
 
+@recorded("chat_raw")
 def chat_raw(
     model: str,
     messages: Sequence[Mapping[str, Any]],
