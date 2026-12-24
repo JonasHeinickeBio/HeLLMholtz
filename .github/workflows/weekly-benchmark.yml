@@ -252,7 +252,7 @@ jobs:
     - name: Build docs site (includes the dashboard at /benchmark/)
       if: steps.check-changes.outputs.changes == 'true' && hashFiles('docs/benchmark/index.html') != ''
       run: |
-        pip install --quiet mkdocs-material
+        pip install --quiet mkdocs-material 'mkdocstrings[python]'
         mkdocs build --quiet --site-dir _site
 
     - name: Upload Pages artifact

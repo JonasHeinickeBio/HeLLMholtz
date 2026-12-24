@@ -99,6 +99,8 @@ poetry run bandit -r src/
 - Update docstrings for new functions/classes
 - Add examples for new functionality
 - Update type hints
+- Build the docs site locally with `pip install mkdocs-material 'mkdocstrings[python]'`,
+  then `mkdocs serve` (the API reference is generated from the docstrings)
 
 ### 7. Commit Changes
 

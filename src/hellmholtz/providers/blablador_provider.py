@@ -31,6 +31,8 @@ def _require_chat(model: Any, requested: str) -> None:
 
 
 class BlabladorProvider(Provider):
+    """aisuite-compatible provider for the Blablador OpenAI-style API."""
+
     def __init__(self, **config: Any) -> None:
         """
         Initialize the Blablador provider with the given configuration.
