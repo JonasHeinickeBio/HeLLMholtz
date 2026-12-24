@@ -14,6 +14,27 @@ Chat with an LLM directly from the terminal:
 hellm chat --model openai:gpt-4o "Explain quantum computing in one sentence."
 ```
 
+### JSON Output from a Schema
+
+`--json-schema` reads a JSON Schema file and prints an answer that matches it:
+
+```json
+{
+  "title": "city",
+  "type": "object",
+  "properties": {"name": {"type": "string"}, "population": {"type": "integer"}},
+  "required": ["name", "population"],
+  "additionalProperties": false
+}
+```
+
+```bash
+hellm chat --model openai:gpt-4o --json-schema city.json "Largest city in Germany?"
+```
+
+The option cannot be combined with `--fallback`. See
+[Structured Output](#structured-output) for the modes and what gets validated.
+
 ### Ollama and Fallback
 
 Use a local [Ollama](https://ollama.com) server directly, or as a safety net when a hosted
@@ -189,6 +210,57 @@ from hellmholtz.client import chat
 response = chat("openai:gpt-4o", [{"role": "user", "content": "Hello!"}])
 print(response)
 ```
+
+### Structured Output
+
+`chat_structured` returns a validated Pydantic instance, or the parsed JSON if the
+schema is a dict.
+
+```python
+from pydantic import BaseModel, ConfigDict
+
+from hellmholtz.core.structured import StructuredOutputError, chat_structured
+
+
+class City(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    population: int
+
+
+try:
+    city = chat_structured(
+        "openai:gpt-4o",
+        [{"role": "user", "content": "Largest city in Germany?"}],
+        City,
+        max_tokens=500,
+    )
+    print(city.name, city.population)
+except StructuredOutputError as e:
+    print(e, e.raw_text)
+```
+
+| `mode` | Request |
+| ------ | ------- |
+| `auto` (default) | `json_schema`; repeated once in `prompt` mode if the server rejects `response_format` with HTTP 400 or 422 |
+| `json_schema` | `response_format` with the schema and `strict: true` |
+| `json_object` | `response_format` `json_object`, schema added to the system message |
+| `prompt` | schema added to the system message, no `response_format` |
+
+Whether `json_schema` is supported depends on the provider and on the model behind it.
+OpenAI's strict mode requires `additionalProperties: false` and every property listed as
+required (`extra="forbid"` and no defaults in Pydantic); other schemas are rejected, and
+`auto` then uses `prompt` mode. A server that ignores `response_format` never sees the
+schema, and Anthropic models do not accept the argument; pass `mode="prompt"` for those.
+
+The answer must be a JSON document, optionally inside a Markdown code fence. An invalid
+answer is sent back with the error up to `max_retries` times (default 1), after which
+`StructuredOutputError` is raised. An answer cut off by the token limit raises it at once.
+
+Pydantic schemas are validated with `model_validate`. Dict schemas are validated in full
+only if the `jsonschema` package is installed (it is not a dependency of HeLLMholtz);
+without it, only that the answer is a JSON object with the top-level `required` keys.
 
 ### Ollama and Fallback
 
