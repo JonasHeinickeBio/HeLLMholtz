@@ -10,8 +10,11 @@ on:
     - cron: '0 2 * * *'
   workflow_dispatch: # Allow manual trigger
 
+# Changes go to a pull request from automation/generated-updates and reach the default
+# branch when it is merged.
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: daily-model-check
@@ -38,6 +41,13 @@ jobs:
     - name: Checkout repository
       if: steps.check-keys.outputs.keys_available == 'true'
       uses: actions/checkout@v4
+      with:
+        # Full history: merging the automation branch needs the common ancestor
+        fetch-depth: 0
+
+    - name: Merge results waiting in the automation branch
+      if: steps.check-keys.outputs.keys_available == 'true'
+      run: bash scripts/ci_publish_pr.sh prepare
 
     - name: Set up Python
       if: steps.check-keys.outputs.keys_available == 'true'
@@ -94,19 +104,13 @@ jobs:
         print(f'{len(up)}/{len(models)} models listed by the API')
         "
 
-    - name: Commit and push changes
+    - name: Publish changes through a pull request
       if: steps.check-keys.outputs.keys_available == 'true'
+      env:
+        GH_TOKEN: ${{ github.token }}
       run: |
-        git add models_status.yaml src/hellmholtz/providers/models/
-        if git diff --cached --quiet; then
-          echo "No changes"
-          exit 0
-        fi
-        git config --local user.email "action@github.com"
-        git config --local user.name "GitHub Action"
-        git commit -m "chore(models): daily registry sync and availability check
+        bash scripts/ci_publish_pr.sh publish "chore(models): daily registry sync and availability check
 
         - Checked at: $(date -u +"%Y-%m-%d %H:%M:%S UTC")
-        - Workflow run: ${{ github.run_id }}"
-        git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
-        git push
+        - Workflow run: ${{ github.run_id }}" \
+          models_status.yaml src/hellmholtz/providers/models/

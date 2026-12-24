@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Scheduled workflows.** The daily and weekly workflows publish generated files through one
+  pull request (`automation/generated-updates`) instead of pushing to `main`, which the
+  repository ruleset rejects. The weekly run checks the API key first, fails when no judged
+  results were produced, and comments on the open failure issue instead of opening a new one.
+
 ### Added
 
 - **Informativeness weighting.** Prompts solved by (almost) every model count less (`4*p*(1-p)`, floor
