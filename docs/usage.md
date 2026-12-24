@@ -14,6 +14,44 @@ Chat with an LLM directly from the terminal:
 hellm chat --model openai:gpt-4o "Explain quantum computing in one sentence."
 ```
 
+### Interactive chat
+
+`hellm chat-interactive` keeps a conversation going and stores it:
+
+```bash
+hellm chat-interactive --model openai:gpt-4o
+hellm chat-interactive --model openai:gpt-4o --session thesis --system "Answer briefly."
+```
+
+Options: `--session NAME`, `--system TEXT`, `--temperature` (default `0.7`), `--max-tokens`
+and `--plain`. Answers are rendered as Markdown with highlighted code blocks; with `--plain`,
+or when output is not a terminal, they are printed as raw text.
+
+**Multi-line input.** End a line with a backslash to continue on the next one, or type a
+line containing only `"""`, then your text, then `"""` again. Ctrl-C cancels the current
+input or request and keeps the conversation. Ctrl-D on an empty prompt leaves.
+
+**Sessions.** Each session is a JSON file in `$XDG_DATA_HOME/hellmholtz/chats/`
+(default `~/.local/share/hellmholtz/chats/`); set `HELLM_CHAT_DIR` to use another
+directory. Files are readable by you only and are saved after every answer. Without
+`--session` a new one is named after the current time; `--session NAME` resumes it if it
+exists. Names may contain letters, digits, `-`, `_` and `.`.
+
+| Command | Effect |
+| ------- | ------ |
+| `/help` | List the commands |
+| `/clear` | Drop the conversation, keep the system message |
+| `/save [PATH] [--force]` | Export as Markdown (default `<session>.md` in the current directory); `--force` overwrites |
+| `/config` | Show model, temperature, max tokens, session file and message count |
+| `/model NAME` | Use another model for the next turns |
+| `/system TEXT` | Set or replace the system message |
+| `/history` | List the turns, shortened |
+| `/sessions` | List stored sessions with date and size |
+| `/exit` | Leave |
+
+A message starting with `/` is read as a command. Start it with `//` to send text that
+begins with a single `/`.
+
 ### Ollama and Fallback
 
 Use a local [Ollama](https://ollama.com) server directly, or as a safety net when a hosted
