@@ -1,0 +1,210 @@
+name: Quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Poetry
+        run: |
+          curl -sSL https://install.python-poetry.org | python3 -
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: .venv
+          key: ${{ runner.os }}-quality-lint-poetry-${{ hashFiles('**/poetry.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-quality-lint-poetry-
+
+      - name: Install ruff
+        run: poetry install --no-interaction --only lint --no-root
+
+      - name: ruff check
+        run: poetry run ruff check --output-format=github .
+
+      - name: ruff format
+        if: ${{ !cancelled() }}
+        run: poetry run ruff format --check --output-format=github .
+
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Poetry
+        run: |
+          curl -sSL https://install.python-poetry.org | python3 -
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: .venv
+          key: ${{ runner.os }}-quality-poetry-${{ hashFiles('**/poetry.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-quality-poetry-
+
+      - name: Install dependencies
+        run: poetry install --no-interaction --extras mcp
+
+      - name: mypy
+        shell: bash # sets pipefail, so mypy's exit code survives the sed
+        run: |
+          poetry run mypy --no-pretty |
+            sed -E 's/^([^:]+):([0-9]+): error: (.*)$/::error file=\1,line=\2::\3/'
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Poetry
+        run: |
+          curl -sSL https://install.python-poetry.org | python3 -
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: .venv
+          key: ${{ runner.os }}-quality-poetry-${{ hashFiles('**/poetry.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-quality-poetry-
+
+      - name: Install dependencies
+        run: |
+          poetry install --no-interaction --extras mcp
+          poetry run pip install pytest-github-actions-annotate-failures==0.4.3
+
+      - name: pytest
+        run: poetry run pytest --cov=src/hellmholtz --cov-report=term-missing
+
+      - name: Coverage total
+        if: ${{ !cancelled() }}
+        run: |
+          total=$(poetry run coverage report --format=total --fail-under=0)
+          echo "Test coverage: ${total}%" >> "$GITHUB_STEP_SUMMARY"
+
+  dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install audit tools
+        run: pip install poetry==2.5.1 poetry-plugin-export==1.9.0 pip-audit==2.10.1 pyyaml==6.0.3
+
+      # poetry.lock is what CI and the release build install from.
+      - name: Export the locked dependencies
+        run: poetry export --all-groups --all-extras -o "$RUNNER_TEMP/requirements.txt"
+
+      # Ignored advisories have no fixed release (checked 2026-12-24):
+      #   PYSEC-2026-4403..4406  orjson heap bugs, 3.12.0 up to the latest 3.13.0;
+      #                          only pulled in by the `proxy` extra (litellm)
+      #   CVE-2026-137940        pillow ImageMath crash, up to the latest 13.0.0;
+      #                          `reporting` extra (matplotlib), ImageMath is unused here
+      #   PYSEC-2026-1939        sqlitedict unpickles its database, up to the latest
+      #                          2.1.0; only pulled in by the `eval` extra (lm-eval)
+      - name: pip-audit
+        run: |
+          status=0
+          pip-audit -r "$RUNNER_TEMP/requirements.txt" --require-hashes --disable-pip \
+            -f json -o "$RUNNER_TEMP/audit.json" \
+            --ignore-vuln PYSEC-2026-4403 \
+            --ignore-vuln PYSEC-2026-4404 \
+            --ignore-vuln PYSEC-2026-4405 \
+            --ignore-vuln PYSEC-2026-4406 \
+            --ignore-vuln CVE-2026-137940 \
+            --ignore-vuln PYSEC-2026-1939 || status=$?
+          python scripts/ci_annotations.py audit "$RUNNER_TEMP/audit.json"
+          exit "$status"
+
+  dead-code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install vulture
+        run: pip install vulture==2.16
+
+      - name: vulture
+        shell: bash # sets pipefail, so vulture's exit code survives the sed
+        run: |
+          vulture src/hellmholtz --min-confidence 80 |
+            sed -E 's/^([^:]+):([0-9]+): (.*)$/::warning file=\1,line=\2::\3/'
+
+  config-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install tools
+        run: pip install poetry==2.5.1 pyyaml==6.0.3
+
+      - name: poetry.lock matches pyproject.toml
+        run: |
+          poetry check --lock || {
+            echo "::error file=pyproject.toml::poetry check --lock failed; see the step log"
+            exit 1
+          }
+
+      - name: YAML, JSON and TOML files parse
+        if: ${{ !cancelled() }}
+        run: |
+          git ls-files -z '*.yaml' '*.yml' '*.json' '*.toml' |
+            xargs -0 python scripts/ci_annotations.py parse
+
+      - name: actionlint
+        if: ${{ !cancelled() }}
+        env:
+          # The older workflows have info-level shellcheck notes (unquoted variables).
+          SHELLCHECK_OPTS: --severity=warning
+        run: |
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) \
+            1.7.12 "$RUNNER_TEMP"
+          "$RUNNER_TEMP/actionlint" -format \
+            '{{range $e := .}}::error file={{$e.Filepath}},line={{$e.Line}},col={{$e.Column}}::{{$e.Message}}\n{{end}}'
