@@ -17,6 +17,8 @@ nav:
   - Model Monitoring: monitoring.md
   - Benchmarking: benchmarking.md
   - Publishing: publishing.md
+  - Project notes:
+      - Open change set (25 Dec 2026): progress/change-set-2026-12-25.md
 
 theme:
   name: material
@@ -53,7 +55,11 @@ markdown_extensions:
       generic: true
   - admonition
   - pymdownx.details
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.mark
   - attr_list
   - tables

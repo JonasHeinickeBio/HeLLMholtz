@@ -164,6 +164,9 @@ This is automatically loaded for all `hellm` commands, regardless of your curren
 
 See [Configuration Guide](docs/CONFIGURATION.md) for more details.
 
+What changed recently: the [open change set](docs/progress/change-set-2026-12-25.md) explains the draft pull requests #58 to #70 with diagrams.
+Nothing described there is available until its pull request is merged.
+
 ## Usage
 
 ### Python API
