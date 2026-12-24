@@ -93,6 +93,7 @@ This allows you to set global defaults and override per-project.
 | `BLABLADOR_API_BASE` | Base URL for the API (default `https://api.blablador.fz-juelich.de/v1`) | No |
 | `AISUITE_DEFAULT_MODELS` | Comma-separated list of default models | No |
 | `HELMHOLTZ_TIMEOUT_SECONDS` | API request timeout in seconds | No (default: 30.0) |
+| `HELLM_USAGE_LOG` | JSONL file for the [usage log](monitoring.md#usage-log) | No (default: off) |
 | `OPENAI_API_KEY` | OpenAI API key | No |
 | `ANTHROPIC_API_KEY` | Anthropic API key | No |
 | `GOOGLE_API_KEY` | Google API key | No |
