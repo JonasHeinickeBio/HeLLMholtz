@@ -218,7 +218,7 @@ Paths under `cli/`, `core/` and `client.py` are in `src/hellmholtz/`. Each confl
 
 The combined tree passed `ruff check`, `ruff format --check`, `mypy`, `pytest` (1826 passed, 2 skipped, 1 xfailed), `vulture`, `actionlint` and `pip-audit` (with ignored advisories). This was run locally, not on GitHub.
 
-The pull request that adds this page also edits `mkdocs.yml`, as #64 does; keep both changes there. The new Mermaid fence uses a `!!python/name` tag, which the `check-yaml` pre-commit hook rejects, so a commit that touches `mkdocs.yml` needs `SKIP=check-yaml`. The YAML check in #59 reads syntax only and accepts the tag.
+The pull request that adds this page also edits `mkdocs.yml`, as #64 does; keep both changes there. The new Mermaid fence uses a `!!python/name` tag, so this pull request excludes `mkdocs.yml` from the `check-yaml` pre-commit hook; other YAML files are checked as before. The YAML check in #59 reads syntax only and accepts the tag. #62 adds its own `exclude` to the same hook; when both are in, use one pattern: `^(mkdocs\.yml$|src/hellmholtz/integrations/lm_eval_tasks/)`.
 
 Follow-ups after merging:
 
