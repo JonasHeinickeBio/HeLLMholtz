@@ -162,7 +162,7 @@ This is automatically loaded for all `hellm` commands, regardless of your curren
 
 **Configuration Precedence:** Project `.env` overrides user config (useful for per-project overrides).
 
-See [Configuration Guide](docs/CONFIGURATION.md) for more details.
+See [Configuration Guide](docs/configuration.md) for more details.
 
 ## Usage
 
