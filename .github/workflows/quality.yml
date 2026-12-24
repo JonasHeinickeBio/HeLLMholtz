@@ -169,7 +169,7 @@ jobs:
       - name: vulture
         shell: bash # sets pipefail, so vulture's exit code survives the sed
         run: |
-          vulture src/hellmholtz --min-confidence 80 |
+          vulture |
             sed -E 's/^([^:]+):([0-9]+): (.*)$/::warning file=\1,line=\2::\3/'
 
   config-validation:

@@ -102,7 +102,7 @@ poetry run bandit -r src/
 | typecheck | `poetry run mypy` |
 | tests | `poetry run pytest --cov=src/hellmholtz --cov-report=term-missing` |
 | dependency-audit | `uvx --with poetry-plugin-export==1.9.0 --from poetry==2.5.1 poetry export --all-groups --all-extras -o /tmp/requirements.txt`, then `uvx pip-audit==2.10.1 -r /tmp/requirements.txt --require-hashes --disable-pip` (CI passes `--ignore-vuln` for advisories without a fix, listed in the workflow) |
-| dead-code | `uvx vulture==2.16 src/hellmholtz --min-confidence 80` |
+| dead-code | `uvx vulture==2.16` (settings in `[tool.vulture]`) |
 | config-validation | `poetry check --lock`, `git ls-files -z '*.yaml' '*.yml' '*.json' '*.toml' \| xargs -0 poetry run python scripts/ci_annotations.py parse` and `SHELLCHECK_OPTS=--severity=warning uvx --from actionlint-py actionlint` |
 
 ### 6. Update Documentation
