@@ -148,8 +148,32 @@ hellm report --input-file results/benchmark_20241214_120000.json --output-file r
 Run academic benchmarks (requires `[eval]` extra):
 
 ```bash
-hellm lm-eval --model openai:gpt-4o --tasks mmlu --limit 10
+hellm lm-eval openai:gpt-4o mmlu --limit 10
 ```
+
+Models served over an API also need `pip install "lm-eval[api]"`.
+
+#### Science tasks
+
+The package ships two tasks and a group that runs both:
+
+| Name | Data | Answer |
+| ---- | ---- | ------ |
+| `hellm_pubmedqa` | PubMedQA, 1000 expert-labelled biomedical questions | yes, no or maybe |
+| `hellm_sciq` | SciQ test split, 1000 science questions | letter A to D |
+| `helmholtz_science` | both | unweighted mean of the two scores |
+
+lm-eval's own `pubmedqa` and `sciq` tasks compare log-likelihoods of the answer options,
+which chat-completion APIs such as Blablador do not return. These variants ask the model to
+write a short answer, extract it with a regular expression and score exact match. Their
+scores are therefore not comparable with published log-likelihood results.
+
+```bash
+hellm lm-eval blablador:alias-code helmholtz_science --limit 50 --output results/science
+```
+
+`--output` writes `results/science.json` and `results/science.md` with one row per task and
+the group score. `blablador:` models use `BLABLADOR_API_KEY` and `BLABLADOR_API_BASE`.
 
 ### LiteLLM Proxy
 
