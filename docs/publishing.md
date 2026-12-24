@@ -6,7 +6,7 @@ This document describes the professional publishing workflow for the HeLLMholtz 
 
 The publishing workflow is automated using GitHub Actions with the following features:
 
-- ✅ **Automated Testing**: Runs tests on Python 3.10, 3.11, and 3.12 before publishing
+- ✅ **Automated Testing**: Runs tests on Python 3.12, 3.13, and 3.14 before publishing
 - ✅ **Code Quality Checks**: Linting, formatting, and type checking validation
 - ✅ **Zero Credentials**: Uses OIDC Trusted Publishers (no API tokens in repository)
 - ✅ **Multi-Environment Support**: Can publish to PyPI or TestPyPI
@@ -89,7 +89,7 @@ Or use the GitHub UI:
 ### Jobs
 
 #### `test`
-- Runs on Python 3.10, 3.11, 3.12
+- Runs on Python 3.12, 3.13, 3.14
 - Executes: Ruff linting, MyPy type checking, Pytest coverage
 - Fails immediately on any test failure
 - **Required before publishing**

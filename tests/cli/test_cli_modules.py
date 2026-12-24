@@ -411,3 +411,18 @@ class TestCLIIntegration:
         runner2 = CliRunner()
         result2 = runner2.invoke(app, ["chat", "--model", "openai:gpt-4o", "test2"])
         assert result2.exit_code == 0
+
+
+class TestSetupCommand:
+    """Tests for the setup command."""
+
+    def test_setup_hints_name_existing_commands(self, tmp_path: Path) -> None:
+        with (
+            patch("hellmholtz.cli.setup.CONFIG_DIR", tmp_path),
+            patch("hellmholtz.cli.setup.CONFIG_FILE", tmp_path / ".env"),
+        ):
+            result = CliRunner().invoke(app, ["setup", "setup"])
+
+        assert result.exit_code == 0
+        assert "hellm setup setup --show" in result.output
+        assert "hellm models available" in result.output

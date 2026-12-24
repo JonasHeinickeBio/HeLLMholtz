@@ -43,7 +43,7 @@ A leading provider prefix always wins (any provider aisuite supports, such as `g
 List available models from the Blablador API:
 
 ```bash
-hellm models
+hellm models available
 ```
 
 ### Monitor Models
@@ -52,13 +52,10 @@ Monitor model availability and test accessibility:
 
 ```bash
 # Basic monitoring
-hellm monitor
+hellm models monitor
 
 # Test actual model accessibility
-hellm monitor --test-accessibility
-
-# Check configuration consistency
-hellm monitor --check-config
+hellm models monitor --test-accessibility
 ```
 
 ### Benchmarking
@@ -127,7 +124,7 @@ hellm bench --models openai:gpt-4o --prompts-file custom_prompts.json
 Measure the throughput (tokens/sec) of a model. Results include both token counts and timing information:
 
 ```bash
-hellm bench-throughput --model ollama:llama3.2
+hellm bench-throughput ollama:llama3.2
 ```
 
 The throughput benchmark now tracks:
@@ -140,7 +137,7 @@ The throughput benchmark now tracks:
 Generate a Markdown report from benchmark results:
 
 ```bash
-hellm report --input-file results/benchmark_20241214_120000.json --output-file report.md
+hellm report results/benchmark_20241214_120000.json --output report.md
 ```
 
 ### LM Evaluation Harness
@@ -148,7 +145,7 @@ hellm report --input-file results/benchmark_20241214_120000.json --output-file r
 Run academic benchmarks (requires `[eval]` extra):
 
 ```bash
-hellm lm-eval --model openai:gpt-4o --tasks mmlu --limit 10
+hellm lm-eval openai:gpt-4o mmlu --limit 10
 ```
 
 ### LiteLLM Proxy

@@ -39,15 +39,15 @@ HELLM_FALLBACK_MODELS=ollama
 
 ## User-Level Configuration (Recommended)
 
-For persistent configuration across all projects (especially useful for `pipx` installations), use the `hellm-setup` tool:
+For persistent configuration across all projects (especially useful for `pipx` installations), use the `hellm setup setup` command:
 
 ### Quick Setup
 
 ```bash
 # Configure once (works globally for all projects)
-hellm-setup --api-key "your-blablador-key" \
-            --base-url "https://api.blablador.fz-juelich.de/v1" \
-            --default-models "meta-llama/Meta-Llama-3.1-8B-Instruct,gpt-4"
+hellm setup setup --api-key "your-blablador-key" \
+                  --base-url "https://api.blablador.fz-juelich.de/v1" \
+                  --default-models "meta-llama/Meta-Llama-3.1-8B-Instruct,gpt-4"
 ```
 
 ### Manual Setup
@@ -103,10 +103,10 @@ After setup, verify your configuration:
 
 ```bash
 # Show current configuration
-hellm-setup --show
+hellm setup setup --show
 
 # Test the CLI
-hellm models
+hellm models available
 ```
 
 ## Troubleshooting
@@ -135,13 +135,13 @@ fi
 cd ~/projects/my-project
 
 # 2. Run setup (one-time)
-hellm-setup --api-key "sk-blablador-xyz" \
-            --base-url "https://api.blablador.fz-juelich.de/v1" \
-            --default-models "meta-llama/Meta-Llama-3.1-8B-Instruct,gpt-4"
+hellm setup setup --api-key "sk-blablador-xyz" \
+                  --base-url "https://api.blablador.fz-juelich.de/v1" \
+                  --default-models "meta-llama/Meta-Llama-3.1-8B-Instruct,gpt-4"
 
 # 3. Verify configuration
-hellm-setup --show
+hellm setup setup --show
 
 # 4. Test models list (should work without needing .env in project)
-hellm models
+hellm models available
 ```
