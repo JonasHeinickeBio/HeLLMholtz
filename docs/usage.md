@@ -24,6 +24,15 @@ hellm ollama status                       # is a local server reachable?
 hellm ollama models                       # installed models, as ollama:<name>
 hellm ollama chat "Hello" --model llama3.2:3b
 
+# Manage models (names work with or without the ollama: prefix)
+hellm ollama pull llama3.2:3b             # download, with progress
+hellm ollama show llama3.2:3b             # family, size, quantisation, context length
+hellm ollama rm llama3.2:3b               # asks first; --yes skips the question
+
+# Benchmark every installed model; --models adds others to compare against
+hellm bench --local --quick
+hellm bench --local --models blablador:alias-fast --evaluate-with default
+
 # Try Blablador first; if it fails, answer with a local model
 hellm chat --model blablador:alias-fast --fallback ollama "Hello"
 # Chain several fallbacks (bare names are Ollama models)
@@ -37,6 +46,11 @@ one. When a fallback answers, the CLI notes which model on stderr.
 A leading provider prefix always wins (any provider aisuite supports, such as `groq:` or
 `mistral:`). A bare name like `mistral:7b` therefore means the Mistral API; write
 `ollama:mistral:7b` to use the local model of that name.
+
+A pull has no overall time limit; it fails if the server sends nothing for 5 minutes.
+`bench --local` includes every installed model, embedding models too (they fail the chat
+prompts). Each request times out after `HELLM_REQUEST_TIMEOUT` seconds (default 120), so
+raise it if a large model is slow to load.
 
 ### List Models
 

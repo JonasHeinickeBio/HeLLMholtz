@@ -100,7 +100,7 @@ def generate_performance_chart(results_file: str, output_path: str) -> None:
     total_requests: list[int] = []
 
     for model, model_data in model_stats.items():
-        models.append(model.split(":")[-1])  # Remove provider prefix
+        models.append(model.split(":", 1)[-1])  # Remove provider prefix, keep Ollama tags
 
         # Success rate stats
         success_rate = (
