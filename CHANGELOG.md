@@ -79,6 +79,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on 2.x and `rich` on 13.x because `litellm[proxy]` caps both.
 - The MCP server now targets `mcp>=2` (`FastMCP` became `MCPServer`); `hellmholtz[mcp]`
   installs 2.x.
+- Locked versions of packages with known advisories updated (`aiohttp`, `pillow` 13, `nltk` and
+  others).
 
 ### Removed
 
