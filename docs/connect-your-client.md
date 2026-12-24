@@ -14,7 +14,7 @@ hellm doctor --skip-chat  # offline-ish checks only
 | Your client | Route | Command / config |
 |---|---|---|
 | Anything with a custom OpenAI endpoint (LangChain, curl, SDKs, web UIs) | **Direct** | Point at the Blablador API, bare model ids |
-| Claude Code | **LiteLLM proxy (Anthropic format)** | `hellm proxy --print-claude-settings` |
+| Claude Code | **LiteLLM proxy (Anthropic format)** | `hellm proxy <model> --print-claude-settings` |
 | Claude Desktop, Cherry Studio, other MCP clients | **MCP server** | `hellm mcp --print-config` |
 | Cursor / Continue / Jan / Aider / OpenCode | **Proxy or direct** | Recipes in [Blablador Integrations](blablador-integrations.md) |
 | Team / shared deployment with your own keys | **Proxy in Docker** | [LiteLLM Proxy](#team-gateway-shared-keys) below |

@@ -1,6 +1,6 @@
 # Installation
 
-HeLLMholtz requires Python 3.10 or higher.
+HeLLMholtz requires Python 3.12, 3.13 or 3.14.
 
 ## Basic Installation
 
