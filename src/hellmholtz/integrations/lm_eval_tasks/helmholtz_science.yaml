@@ -1,0 +1,12 @@
+group: helmholtz_science
+task:
+  - hellm_pubmedqa
+  - hellm_sciq
+# Unweighted mean, so each domain counts the same whatever its number of questions.
+aggregate_metric_list:
+  - metric: exact_match
+    aggregation: mean
+    weight_by_size: false
+    filter_list: extract
+metadata:
+  version: 1.0

@@ -20,7 +20,7 @@ class TestLmEvalImpl:
     def test_calls_with_single_task(self, mock_run: MagicMock, mock_err: MagicMock) -> None:
         _lm_eval_impl("openai:gpt-4o", "mmlu", num_fewshot=5, limit=10.0)
         mock_run.assert_called_once_with(
-            "openai:gpt-4o", ["mmlu"], num_fewshot=5, limit=10.0
+            "openai:gpt-4o", ["mmlu"], num_fewshot=5, limit=10.0, output=None
         )
 
     @patch("hellmholtz.cli.integrations.handle_error")
@@ -28,7 +28,7 @@ class TestLmEvalImpl:
     def test_calls_with_multiple_tasks(self, mock_run: MagicMock, mock_err: MagicMock) -> None:
         _lm_eval_impl("model", "mmlu,hellaswag,arc", num_fewshot=None, limit=None)
         mock_run.assert_called_once_with(
-            "model", ["mmlu", "hellaswag", "arc"], num_fewshot=None, limit=None
+            "model", ["mmlu", "hellaswag", "arc"], num_fewshot=None, limit=None, output=None
         )
 
     @patch("hellmholtz.cli.integrations.handle_error")
@@ -36,7 +36,7 @@ class TestLmEvalImpl:
     def test_strips_whitespace_from_tasks(self, mock_run: MagicMock, mock_err: MagicMock) -> None:
         _lm_eval_impl("model", " task1 , task2 ", num_fewshot=None, limit=None)
         mock_run.assert_called_once_with(
-            "model", ["task1", "task2"], num_fewshot=None, limit=None
+            "model", ["task1", "task2"], num_fewshot=None, limit=None, output=None
         )
 
     @patch("hellmholtz.cli.integrations.handle_error")
