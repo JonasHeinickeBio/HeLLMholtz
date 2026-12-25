@@ -43,6 +43,8 @@ repos:
         args: ["--maxkb=2000"]  # adjust 2000 to your preferred max size in kilobytes
       - id: check-merge-conflict
       - id: check-yaml
+        # Its mermaid fence needs a !!python/name tag.
+        exclude: ^mkdocs\.yml$
       - id: check-json
       - id: check-case-conflict
       - id: check-toml
