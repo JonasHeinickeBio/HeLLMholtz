@@ -17,6 +17,7 @@ nav:
   - Model Monitoring: monitoring.md
   - Benchmarking: benchmarking.md
   - Publishing: publishing.md
+  - Architecture: ARCHITECTURE.md
 
 theme:
   name: material

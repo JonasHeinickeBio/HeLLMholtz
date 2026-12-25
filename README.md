@@ -164,6 +164,8 @@ This is automatically loaded for all `hellm` commands, regardless of your curren
 
 See [Configuration Guide](docs/CONFIGURATION.md) for more details.
 
+How the parts fit together and what is planned next: [Architecture](docs/ARCHITECTURE.md).
+
 ## Usage
 
 ### Python API
