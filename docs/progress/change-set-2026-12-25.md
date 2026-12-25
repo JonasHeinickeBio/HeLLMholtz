@@ -4,7 +4,7 @@ This page describes 13 draft pull requests (#58 to #70) that are open against `m
 
 ## 1. Weekly benchmark failure and the new publishing flow
 
-The weekly benchmark failed for two reasons, recorded from the run logs in #58. From 8 November to 13 December 2026 the `BLABLADOR_API_KEY` secret was rejected (HTTP 401), nothing was judged and the job stopped with `cp: cannot stat ''`. On 20 December the key worked, but a repository ruleset that requires pull requests rejected the push to `main` (GH013), which is also why the daily model check fails.
+The weekly benchmark failed for two reasons, recorded from the run logs in #58. From 18 October to 13 December 2026 the `BLABLADOR_API_KEY` secret was rejected (HTTP 401), nothing was judged and the job stopped with `cp: cannot stat ''`. On 20 December the key worked, but a repository ruleset that requires pull requests rejected the push to `main` (GH013), which is also why the daily model check fails.
 
 With #58, `weekly-benchmark.yml` and `scripts/ci_publish_pr.sh` work like this:
 
