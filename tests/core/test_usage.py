@@ -75,6 +75,9 @@ def test_successful_call(call, create: MagicMock, log: Path) -> None:
         "total_tokens": 18,
         "ok": True,
         "error_type": None,
+        "run_id": None,
+        "prompt_id": None,
+        "role": None,
     }
 
 
@@ -201,3 +204,25 @@ def test_summarise_names_the_bad_line(tmp_path: Path, bad: str) -> None:
 
     with pytest.raises(ValueError, match=r"usage\.jsonl:2: not a usage record"):
         usage.summarise(path)
+
+
+def test_context_is_recorded(create: MagicMock, log: Path) -> None:
+    with usage.usage_context(run_id="r", prompt_id="p", role="judge"):
+        chat("openai:m", MESSAGES)
+    chat("openai:m", MESSAGES)
+
+    assert [(e["run_id"], e["prompt_id"], e["role"]) for e in _lines(log)] == [
+        ("r", "p", "judge"),
+        (None, None, None),
+    ]
+
+
+def test_old_lines_still_load(tmp_path: Path) -> None:
+    path = tmp_path / "usage.jsonl"
+    path.write_text(
+        '{"timestamp": "2026-01-01T00:00:00+00:00", "model": "a", "operation": "chat",'
+        ' "latency_seconds": 1.0, "prompt_tokens": 2, "completion_tokens": 3,'
+        ' "total_tokens": 5, "ok": true, "error_type": null}\n'
+    )
+
+    assert usage.summarise(path)["a"] == usage.ModelUsage(1, 0, 2, 3, 1.0, 1.0)

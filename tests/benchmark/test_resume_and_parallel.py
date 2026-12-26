@@ -1,11 +1,16 @@
 """Resume and parallel execution of run_benchmarks."""
 
 import json
+import threading
+import time
 from unittest.mock import MagicMock, patch
 
 import pytest
 
+from hellmholtz.benchmark.evaluator import evaluate_responses
 from hellmholtz.benchmark.runner import BenchmarkResult, run_benchmarks
+from hellmholtz.client import ClientManager
+from hellmholtz.core import usage
 from hellmholtz.core.prompts import Message, Prompt
 
 
@@ -96,3 +101,54 @@ def test_parallel_run_spreads_models_and_saves_one_file(tmp_path):
     partial = next(tmp_path.glob("*.partial.jsonl"))
     assert len(partial.read_text().splitlines()) == 15
     assert isinstance(results[0], BenchmarkResult)
+
+
+def test_benchmark_records_carry_run_and_prompt(tmp_path, monkeypatch):
+    sent = threading.local()
+    seen = []
+    verdict = json.dumps(
+        {"correctness": 4, "completeness": 4, "instruction_following": 4, "clarity": 4}
+    )
+
+    def create(*, model, messages, **kwargs):
+        sent.text = messages[-1]["content"]
+        time.sleep(0.02)  # keeps both workers busy at the same time
+        return _response(verdict if "judge" in model else "answer")
+
+    client = MagicMock()
+    client.chat.completions.create.side_effect = create
+    monkeypatch.setattr(ClientManager, "_default_instance", client)
+
+    def sink(entry):
+        seen.append((entry, sent.text, threading.get_ident()))
+
+    prompts = [
+        Prompt(
+            id=pid,
+            category="math",
+            messages=[Message(role="user", content=f"question {pid}")],
+            rubric=["answers the question"],
+        )
+        for pid in ("p1", "p2", "p3")
+    ]
+    usage.add_sink(sink)
+    try:
+        results = run_benchmarks(
+            ["openai:a", "openai:b"], prompts, results_dir=str(tmp_path), temperatures=[0.2],
+            max_concurrent=2, run_id="run-1",
+        )
+        evaluate_responses(results, "openai:judge", prompts, workers=2, run_id="run-1")
+    finally:
+        usage.remove_sink(sink)
+
+    assert (tmp_path / "benchmark_run-1.json").exists()
+    assert sorted(entry.role for entry, _, _ in seen) == ["benchmark"] * 6 + ["judge"] * 6
+    assert {entry.run_id for entry, _, _ in seen} == {"run-1"}
+    # Each record names the prompt that its own thread sent.
+    assert all(f"question {entry.prompt_id}" in text for entry, text, _ in seen)
+    assert len({thread for entry, _, thread in seen if entry.role == "benchmark"}) == 2
+
+
+def test_run_id_cannot_leave_the_results_directory(tmp_path):
+    with pytest.raises(ValueError, match="path separator"):
+        run_benchmarks(["openai:a"], [], results_dir=str(tmp_path), run_id="../outside")

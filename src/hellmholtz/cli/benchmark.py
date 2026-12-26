@@ -243,6 +243,7 @@ def _bench_impl(  # noqa: C901
         typer.echo(f"Estimated time: ~{total_tests * 3 // 60} minutes (assuming 3s per test)")
 
         # Run benchmarks
+        run_id = datetime.now().isoformat().replace(":", "-")
         results = run_benchmarks(
             model_list,
             prompts,
@@ -252,13 +253,15 @@ def _bench_impl(  # noqa: C901
             system_prompt=system_prompt,
             max_concurrent=concurrency,
             resume_from=resume,
+            run_id=run_id,
         )
 
         if speed_probe:
             from hellmholtz.benchmark.speed import probe_models
 
             typer.echo(f"Speed probe: {len(model_list)} models, 2 streamed requests each")
-            results = [*results, *probe_models(model_list, runs=2, workers=max(1, concurrency))]
+            probes = probe_models(model_list, runs=2, workers=max(1, concurrency), run_id=run_id)
+            results = [*results, *probes]
 
         # Evaluate if requested
         timestamp = datetime.now().isoformat()
@@ -281,7 +284,9 @@ def _bench_impl(  # noqa: C901
                 save_results(results, results_path, timestamp)
             else:
                 typer.echo(f"\nJudging results with panel: {', '.join(usable)}")
-                results = evaluate_responses(results, usable, prompts, workers=judge_workers)
+                results = evaluate_responses(
+                    results, usable, prompts, workers=judge_workers, run_id=run_id
+                )
                 judged = sum(r.judge_score is not None for r in results)
                 typer.echo(f"✅ Evaluation completed: {judged} responses judged")
                 save_results(results, results_path, f"{timestamp}_evaluated")
