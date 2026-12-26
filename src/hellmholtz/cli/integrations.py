@@ -81,12 +81,17 @@ def _print_claude_settings_impl(
     master_key: str | None,
 ) -> None:
     """Implementation for `proxy --print-claude-settings` (print and exit)."""
-    from hellmholtz.integrations.litellm import _resolve_master_key, claude_code_settings
+    from hellmholtz.integrations.litellm import (
+        _resolve_master_key,
+        claude_code_settings,
+        proxy_model_names,
+    )
 
     try:
         key, key_from_env = _resolve_master_key(master_key, claude_code=True)
         assert key is not None  # nosec B101 - claude_code mode always yields a key
-        print(claude_code_settings(host, port, name or model, key, key_from_env))
+        alias = proxy_model_names(model, name)[0][1]
+        print(claude_code_settings(host, port, alias, key, key_from_env))
     except Exception as e:
         handle_error(e, "Claude Code settings error")
 

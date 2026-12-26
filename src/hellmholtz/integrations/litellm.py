@@ -16,9 +16,13 @@ import subprocess  # nosec B404
 import sys
 import tempfile
 
+from hellmholtz.core.config import get_settings
+
 logger = logging.getLogger(__name__)
 
 MASTER_KEY_ENV_VAR = "LITELLM_MASTER_KEY"
+_BLABLADOR_PREFIX = "blablador:"
+_BLABLADOR_KEY_ENV_VAR = "BLABLADOR_API_KEY"
 _GENERATED_KEY_PREFIX = "sk-hellm-"
 # Unique slot in the command list, replaced with the temp config path.
 _CONFIG_PATH_PLACEHOLDER = "__hellmholtz-proxy-config__"
@@ -60,12 +64,36 @@ def _to_config_model(model: str) -> str:
     return model
 
 
-def build_proxy_config(model: str, model_name: str, master_key: str | None = None) -> str:
-    """Build a LiteLLM proxy YAML config exposing ``model`` as ``model_name``.
+def proxy_model_names(model: str, model_name: str | None = None) -> list[tuple[str, str]]:
+    """Split a comma-separated ``model`` into ``(model, exposed name)`` pairs.
+
+    Without ``model_name`` a Blablador model is exposed under its bare name and
+    any other model under its full identifier.
+
+    Raises:
+        ValueError: If an entry is empty, or ``model_name`` is given for more
+            than one model.
+    """
+    models = [entry.strip() for entry in model.split(",")]
+    for entry in models:
+        _validate_proxy_value(entry.removeprefix(_BLABLADOR_PREFIX), "model")
+    if model_name is None:
+        return [(entry, entry.removeprefix(_BLABLADOR_PREFIX)) for entry in models]
+    if len(models) > 1:
+        raise ValueError("--name can only be used with a single model")
+    return [(models[0], model_name)]
+
+
+def build_proxy_config(
+    model: str, model_name: str | None = None, master_key: str | None = None
+) -> str:
+    """Build a LiteLLM proxy YAML config exposing ``model``.
 
     Args:
-        model: Full LiteLLM model identifier (e.g. ``openai:gpt-4o``).
-        model_name: Alias clients should use (e.g. ``claude``).
+        model: Full LiteLLM model identifier (e.g. ``openai:gpt-4o``), a
+            ``blablador:`` name, or a comma-separated list of them.
+        model_name: Alias clients should use (e.g. ``claude``); only valid for
+            a single model. See :func:`proxy_model_names` for the default.
         master_key: Optional proxy authentication key.
 
     Returns:
@@ -75,14 +103,25 @@ def build_proxy_config(model: str, model_name: str, master_key: str | None = Non
         ValueError: If any value is empty or contains control characters.
     """
     _validate_proxy_value(model, "model")
-    _validate_proxy_value(model_name, "model_name")
+    if model_name is not None:
+        _validate_proxy_value(model_name, "model_name")
     if master_key is not None:
         _validate_proxy_value(master_key, "master_key")
 
-    config = (
-        f"model_list:\n  - model_name: {model_name}\n    litellm_params:\n"
-        f"      model: {_to_config_model(model)}\n"
-    )
+    config = "model_list:\n"
+    for entry, name in proxy_model_names(model, model_name):
+        config += f"  - model_name: {name}\n    litellm_params:\n"
+        if entry.startswith(_BLABLADOR_PREFIX):
+            api_base = get_settings().blablador_base_url or ""
+            _validate_proxy_value(api_base, "BLABLADOR_API_BASE")
+            # LiteLLM reads the key from the environment it inherits from us.
+            config += (
+                f"      model: openai/{entry.removeprefix(_BLABLADOR_PREFIX)}\n"
+                f"      api_base: {api_base}\n"
+                f"      api_key: os.environ/{_BLABLADOR_KEY_ENV_VAR}\n"
+            )
+        else:
+            config += f"      model: {_to_config_model(entry)}\n"
     if master_key is not None:
         config += f"general_settings:\n  master_key: {master_key}\n"
     return config
@@ -180,13 +219,14 @@ def _print_proxy_banner(
     host: str,
     port: int,
     alias: str,
+    aliases: str,
     master_key: str | None,
     key_from_env: bool,
     claude_code: bool,
 ) -> None:
     """Print the proxy startup banner, including the Claude Code snippet."""
     base_url = f"http://{host}:{port}"
-    print(f"Starting LiteLLM proxy for {model} (alias: {alias}) on {base_url}")
+    print(f"Starting LiteLLM proxy for {model} (alias: {aliases}) on {base_url}")
     print(f"  OpenAI-compatible:   {base_url}/v1/chat/completions")
     print(f"  Anthropic-compatible: {base_url}/v1/messages")
     if master_key is not None:
@@ -247,7 +287,8 @@ def start_proxy(
     endpoints, so it can serve Claude Code via ``ANTHROPIC_BASE_URL``.
 
     Args:
-        model: Full LiteLLM model identifier (e.g. ``openai:gpt-4o``).
+        model: Full LiteLLM model identifier (e.g. ``openai:gpt-4o``), a
+            ``blablador:`` name, or a comma-separated list of them.
         port: Port to listen on.
         config_path: Path to an existing LiteLLM config file. When given,
             ``model_name`` and ``master_key`` are ignored.
@@ -263,13 +304,22 @@ def start_proxy(
 
     Raises:
         SystemExit: If litellm is not installed.
+        ValueError: If a Blablador model is requested without an API key, or
+            ``model_name`` is given for more than one model.
     """
     master_key, key_from_env = _resolve_master_key(master_key, claude_code)
 
-    alias = model_name or model
-    use_generated_config = config_path is None and (
-        model_name is not None or master_key is not None
-    )
+    alias, aliases = model_name or model, model_name or model
+    use_generated_config = False
+    if config_path is None:
+        names = proxy_model_names(model, model_name)
+        # Clients such as Claude Code take one model: the first one listed.
+        alias = names[0][1]
+        aliases = ", ".join(name for _, name in names)
+        uses_blablador = any(entry.startswith(_BLABLADOR_PREFIX) for entry, _ in names)
+        if uses_blablador and not get_settings().blablador_api_key:
+            raise ValueError(f"{_BLABLADOR_KEY_ENV_VAR} is not set")
+        use_generated_config = uses_blablador or model_name is not None or master_key is not None
 
     cmd = ["litellm"]
     if config_path is not None:
@@ -284,7 +334,7 @@ def start_proxy(
     if debug:
         cmd.append("--debug")
 
-    _print_proxy_banner(model, host, port, alias, master_key, key_from_env, claude_code)
+    _print_proxy_banner(model, host, port, alias, aliases, master_key, key_from_env, claude_code)
     # Ensure the banner (including the auth key) is visible before the proxy
     # blocks, even when stdout is redirected (block-buffered).
     sys.stdout.flush()
@@ -292,7 +342,7 @@ def start_proxy(
     if use_generated_config:
         with tempfile.TemporaryDirectory(prefix="hellmholtz-proxy-") as tmpdir:
             config_file = Path(tmpdir) / "hellmholtz-proxy.yaml"
-            config_file.write_text(build_proxy_config(model, alias, master_key))
+            config_file.write_text(build_proxy_config(model, model_name, master_key))
             cmd[cmd.index(_CONFIG_PATH_PLACEHOLDER)] = str(config_file)
             _run_proxy_command(cmd, model, port)
     else:

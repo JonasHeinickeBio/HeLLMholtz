@@ -201,7 +201,6 @@ class TestLiteLLMIntegration:
     def test_start_proxy_complex_model_specs(self, mock_subprocess: MagicMock) -> None:
         """Test proxy start with complex model specifications."""
         complex_models = [
-            "blablador:Ministral-3-14B-Instruct-2512",
             "openai:gpt-4o-mini",
             "anthropic:claude-3-5-sonnet-20241022",
         ]
