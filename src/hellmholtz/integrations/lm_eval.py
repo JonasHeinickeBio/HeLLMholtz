@@ -1,17 +1,22 @@
-from collections.abc import Iterator
-from contextlib import contextmanager
+from concurrent.futures import ThreadPoolExecutor
 import json
 import logging
-import os
 from pathlib import Path
 import sys
 from typing import Any
 
-from hellmholtz.core.config import get_settings
+from tqdm import tqdm
+
+from hellmholtz.benchmark.checks import strip_reasoning
+from hellmholtz.benchmark.pacing import wait_turn
+from hellmholtz.benchmark.runner import _retry_with_backoff
+from hellmholtz.client import chat_raw
 
 try:
     import lm_eval
     from lm_eval import simple_evaluate
+    from lm_eval.api.model import LM
+    from lm_eval.api.registry import register_model
 except ImportError:
     lm_eval = None
 
@@ -21,19 +26,71 @@ logger = logging.getLogger(__name__)
 TASKS_DIR = Path(__file__).parent / "lm_eval_tasks"
 
 
-@contextmanager
-def _openai_key(key: str | None) -> Iterator[None]:
-    """Hand `key` to lm-eval, whose API models read it only from OPENAI_API_KEY."""
-    previous = os.environ.get("OPENAI_API_KEY")
-    if key:
-        os.environ["OPENAI_API_KEY"] = key
-    try:
-        yield
-    finally:
-        if previous is not None:
-            os.environ["OPENAI_API_KEY"] = previous
-        elif key:
-            del os.environ["OPENAI_API_KEY"]
+if lm_eval is not None:
+
+    @register_model("hellmholtz")
+    class HellmLM(LM):
+        """lm-eval model that sends every request through `chat_raw`."""
+
+        def __init__(self, model: str, workers: int = 4) -> None:
+            super().__init__()
+            self.model = model
+            self.workers = workers
+            self._send_stop = True
+
+        @property
+        def tokenizer_name(self) -> str:
+            # lm-eval requires it for chat templates and keys its request cache on it.
+            return self.model
+
+        def apply_chat_template(
+            self, chat_history: list[dict[str, str]], add_generation_prompt: bool = True
+        ) -> str:
+            # lm-eval handles prompts as strings; JSON keeps the message roles.
+            return json.dumps(chat_history)
+
+        def generate_until(self, requests: list[Any], disable_tqdm: bool = False) -> list[str]:
+            with ThreadPoolExecutor(max_workers=self.workers) as pool:
+                answers = pool.map(lambda request: self._answer(*request.args), requests)
+                return list(tqdm(answers, total=len(requests), disable=disable_tqdm))
+
+        def loglikelihood(self, requests: list[Any], disable_tqdm: bool = False) -> Any:
+            raise NotImplementedError(
+                "The task needs token probabilities, chat models do not provide them; "
+                "use a task of type generate_until."
+            )
+
+        loglikelihood_rolling = loglikelihood
+
+        def _answer(self, prompt: str, gen_kwargs: dict[str, Any]) -> str:
+            until = gen_kwargs.get("until") or []
+            stops = [s for s in ([until] if isinstance(until, str) else until) if s]
+            params: dict[str, Any] = {"temperature": gen_kwargs.get("temperature", 0)}
+            if "max_gen_toks" in gen_kwargs:
+                params["max_tokens"] = gen_kwargs["max_gen_toks"]
+            messages = json.loads(prompt)
+            response = _retry_with_backoff(
+                lambda: self._send(messages, stops, params), model=self.model
+            )
+            text = strip_reasoning(response.choices[0].message.content or "")
+            # Providers may reject or ignore stop texts, so cut here as well.
+            for stop in stops:
+                text = text.split(stop)[0]
+            return text
+
+        def _send(
+            self, messages: list[dict[str, str]], stops: list[str], params: dict[str, Any]
+        ) -> Any:
+            stop = {"stop": stops} if stops and self._send_stop else {}
+            wait_turn(self.model)
+            try:
+                return chat_raw(self.model, messages, **params, **stop)
+            except Exception as e:
+                if not stop or "stop" not in str(e).lower():
+                    raise
+                logger.warning(f"{self.model} rejects stop texts, applying them to the answers")
+                self._send_stop = False
+                return self._send(messages, stops, params)
 
 
 def write_results(results: dict[str, Any], model: str, output: Path) -> None:
@@ -73,37 +130,18 @@ def run_lm_eval(
     logger.info(f"Running lm-eval for model: {model} on tasks: {tasks}")
     print(f"Running lm-eval for model: {model} on tasks: {tasks}")
 
-    lm_model = model
-    model_args: str | dict[str, str] = ""
-    api_key = None
-
-    if ":" in model:
-        provider, model_name = model.split(":", 1)
-        if provider == "blablador":
-            settings = get_settings()
-            api_key = settings.blablador_api_key
-            if not api_key or not settings.blablador_base_url:
-                raise ValueError("BLABLADOR_API_KEY is not set")
-            lm_model = "local-chat-completions"
-            url = f"{settings.blablador_base_url.rstrip('/')}/chat/completions"
-            # A dict, because model names may contain the commas that split a string.
-            model_args = {"model": model_name, "base_url": url}
-        elif provider in ["openai", "anthropic", "google", "ollama"]:
-            lm_model = "openai-chat-completions"
-            model_args = f"model={model_name}"
-
-    with _openai_key(api_key):
-        results = simple_evaluate(
-            model=lm_model,
-            model_args=model_args,
-            tasks=tasks,
-            num_fewshot=num_fewshot,
-            batch_size=batch_size,
-            device=device,
-            limit=limit,
-            apply_chat_template=lm_model.endswith("chat-completions"),
-            task_manager=lm_eval.tasks.TaskManager(include_path=str(TASKS_DIR)),
-        )
+    # "provider:model" names go through the package's client, others to lm-eval as they are.
+    use_client = ":" in model
+    results = simple_evaluate(
+        model=HellmLM(model) if use_client else model,
+        tasks=tasks,
+        num_fewshot=num_fewshot,
+        batch_size=batch_size,
+        device=device,
+        limit=limit,
+        apply_chat_template=use_client or model.endswith("chat-completions"),
+        task_manager=lm_eval.tasks.TaskManager(include_path=str(TASKS_DIR)),
+    )
     logger.info("LM Evaluation completed")
 
     # Print results table

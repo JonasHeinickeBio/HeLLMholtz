@@ -11,7 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Science tasks for `hellm lm-eval`.** `hellm_pubmedqa`, `hellm_sciq` and the group
   `helmholtz_science` score short generated answers, so they run on chat APIs. New `--output`
-  option writes JSON and markdown scores. `blablador:` models now call the Blablador endpoint.
+  option writes JSON and markdown scores.
+- **`hellm lm-eval` uses the package's client.** `provider:model` names now reach their own
+  provider instead of the OpenAI endpoint, Blablador requests are rate-limit paced, and tasks
+  that need token probabilities are refused with a message.
 
 - **Informativeness weighting.** Prompts solved by (almost) every model count less (`4*p*(1-p)`, floor
   0.15); the unweighted mean is kept as `raw_score`.
