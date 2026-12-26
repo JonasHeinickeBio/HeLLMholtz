@@ -35,6 +35,8 @@ OLLAMA_API_URL=http://localhost:11434
 HELLM_OLLAMA_MODEL=llama3.2:3b
 # Comma-separated chat fallback chain (default: local Ollama)
 HELLM_FALLBACK_MODELS=ollama
+# Longest total wait of one chat() call on rate limits and restarts (0: no retries)
+HELLM_MAX_RETRY_WAIT=30
 ```
 
 ## User-Level Configuration (Recommended)

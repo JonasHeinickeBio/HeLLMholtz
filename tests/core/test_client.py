@@ -194,8 +194,8 @@ class TestClientFunctions:
         chat("openai:gpt-4o", messages)
         chat("openai:gpt-4o", messages)
 
-        # Client should only be created once
-        mock_client_cls.assert_called_once()
+        # The default client and the one without SDK retries, each created once
+        assert mock_client_cls.call_count == 2
         # But chat.completions.create should be called three times
         assert mock_aisuite_client.chat.completions.create.call_count == 3
 

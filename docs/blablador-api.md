@@ -71,7 +71,8 @@ Descriptive names (`90 - Kimi-K3 1M on Juwels Booster`) and experimental aliases
 Over the limit the API answers **429 with a `Retry-After` header**. The model is then throttled for
 your key for 60 s after the first violation and 120 s after each further one (the count resets after
 two quiet minutes), so a tight retry loop keeps you locked out. The benchmark runner waits for
-`Retry-After` (or 61 s, then 121 s) before it retries.
+`Retry-After` (or 61 s, then 121 s) before it retries. `chat()` waits at most `HELLM_MAX_RETRY_WAIT`
+seconds (default 30) in total and fails at once if the API asks for longer.
 
 ## Errors
 

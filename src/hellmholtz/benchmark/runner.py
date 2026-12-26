@@ -5,7 +5,6 @@ from datetime import datetime
 import json
 import logging
 from pathlib import Path
-import random
 import re
 import threading
 import time
@@ -18,59 +17,9 @@ from hellmholtz.benchmark.pacing import cool_down, wait_turn
 from hellmholtz.benchmark.scoring import final_score
 from hellmholtz.client import chat_raw
 from hellmholtz.core.prompts import Prompt
+from hellmholtz.core.retry import retry_with_backoff
 
 logger = logging.getLogger(__name__)
-
-
-def _is_retryable_error(error: Exception) -> bool:
-    """Check if an error is retryable (transient network/server issues)."""
-    error_str = str(error).lower()
-    # Retry on common transient errors
-    retryable_patterns = [
-        "502",
-        "proxy error",
-        "bad gateway",
-        "503",
-        "service unavailable",
-        "504",
-        "gateway timeout",
-        "500",
-        "internal server error",
-        "connection",
-        "timeout",
-        "network",
-        "rate limit",
-        "429",
-    ]
-    return any(pattern in error_str for pattern in retryable_patterns)
-
-
-def _is_rate_limited(error: Exception) -> bool:
-    text = str(error).lower()
-    return "429" in text or "too many requests" in text or "rate limit" in text
-
-
-def _is_model_unavailable(error: Exception) -> bool:
-    text = str(error).lower()
-    return "503" in text or "temporarily unavailable" in text or "service unavailable" in text
-
-
-def _retry_after_seconds(error: BaseException) -> float | None:
-    """Seconds the API asked us to wait (``Retry-After``), searching the exception chain."""
-    seen: set[int] = set()
-    err: BaseException | None = error
-    while err is not None and id(err) not in seen:
-        seen.add(id(err))
-        headers = getattr(getattr(err, "response", None), "headers", None)
-        value = headers.get("retry-after") if headers is not None else None
-        try:
-            if value is not None:
-                return max(0.0, float(value))
-        except (TypeError, ValueError):
-            pass
-        err = err.__cause__ or err.__context__
-    match = re.search(r"retry[- ]after\D{0,3}(\d+(?:\.\d+)?)", str(error), re.IGNORECASE)
-    return float(match.group(1)) if match else None
 
 
 def _retry_with_backoff(
@@ -81,51 +30,15 @@ def _retry_with_backoff(
     backoff_factor: float = 2.0,
     model: str | None = None,
 ) -> Any:
-    """Retry a function with exponential backoff for retryable errors.
-
-    Rate limiting (HTTP 429) gets two extra attempts and waits as long as the API asks
-    (``Retry-After``). Blablador throttles the model for 60 s after a first violation and
-    120 s after each further one, so without the header the wait is 61 s, then 121 s:
-    retrying sooner only extends the lockout. A 503 means the model is being restarted: it gets
-    two extra attempts with waits of 10, 30 and 90 s. With ``model`` the lockout is also reported
-    to the pacing gate, so the other workers of that model wait it out as well.
-    """
-    last_exception = None
-    attempt = 0
-    while True:
-        try:
-            return func()
-        except Exception as e:
-            last_exception = e
-            limited = _is_rate_limited(e)
-            unavailable = not limited and _is_model_unavailable(e)
-            budget = max_retries + (2 if limited or unavailable else 0)
-
-            if limited:
-                asked = _retry_after_seconds(e)
-                delay = min(asked + 1.0, 180.0) if asked else (61.0 if attempt == 0 else 121.0)
-            elif unavailable:
-                # The model is restarting; a few seconds of backoff would only burn the budget.
-                delay = min(10.0 * 3**attempt, 90.0)
-            else:
-                delay = min(base_delay * (backoff_factor**attempt), max_delay)
-            jitter = random.uniform(0.1, 1.0) * delay * 0.1  # nosec: non-cryptographic jitter
-            total_delay = delay + jitter
-            # Report every 429, also the one that exhausts the budget: the lockout is real
-            # and the next prompt or worker must not send into it.
-            if limited and model:
-                cool_down(model, total_delay)
-            if attempt >= budget or not _is_retryable_error(e):
-                raise e
-
-            logger.warning(
-                f"Attempt {attempt + 1}/{budget + 1} failed with retryable error: "
-                f"{str(e)[:200]}. Retrying in {total_delay:.1f}s..."
-            )
-            time.sleep(total_delay)
-            attempt += 1
-
-    raise last_exception  # pragma: no cover
+    """:func:`retry_with_backoff`, reporting a 429 of ``model`` to the pacing gate."""
+    return retry_with_backoff(
+        func,
+        max_retries,
+        base_delay,
+        max_delay,
+        backoff_factor,
+        on_rate_limit=(lambda seconds: cool_down(model, seconds)) if model else None,
+    )
 
 
 @dataclass
