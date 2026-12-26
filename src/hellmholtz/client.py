@@ -5,6 +5,7 @@ import os
 from typing import Any
 
 import aisuite as ai
+
 from hellmholtz.core.config import get_settings
 from hellmholtz.core.logging_utils import failures_handled_downstream, log_failure, short
 from hellmholtz.providers import ollama
@@ -51,10 +52,10 @@ class ClientManager:
                 if hasattr(original_get_supported_providers, "cache_clear"):
                     original_get_supported_providers.cache_clear()
 
-                providers = original_get_supported_providers()
+                providers: set[str] = original_get_supported_providers()
                 return providers | {"blablador"}
 
-            ProviderFactory.get_supported_providers = patched_get_supported_providers  # type: ignore[assignment]
+            ProviderFactory.get_supported_providers = patched_get_supported_providers
 
             # Standard client using env vars
             # We configure blablador provider here so it's available in the default client
@@ -207,10 +208,18 @@ def _known_providers() -> set[str]:
 def _qualify_fallback(entry: str) -> str:
     """Normalise a fallback entry to a ``provider:model`` identifier.
 
-    A leading provider prefix always wins, so ``mistral:7b`` means the Mistral
-    API; write ``ollama:mistral:7b`` for the local model of the same name.
+    A bare name without a colon is an Ollama model. A leading provider prefix
+    always wins, so ``mistral:7b`` means the Mistral API; write
+    ``ollama:mistral:7b`` for the local model of the same name.
     """
-    if entry == AUTO_OLLAMA or entry.split(":", 1)[0] in _known_providers():
+    if entry == AUTO_OLLAMA:
+        return entry
+    provider, colon, _ = entry.partition(":")
+    if colon and provider in _known_providers():
+        if provider == "mistral":
+            logger.warning(
+                f"Fallback {entry} uses the Mistral API; for a local model write ollama:{entry}"
+            )
         return entry
     return ollama.qualify(entry)
 

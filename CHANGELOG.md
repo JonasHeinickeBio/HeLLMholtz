@@ -64,8 +64,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `chat_raw` had no request timeout, so one stalled connection could block a worker for 10 min;
   default is now 120 s (`HELLM_REQUEST_TIMEOUT`). HTTP 429 now backs off 8-60 s instead of 1 s.
 - Check matching is robust to LaTeX, sub/superscripts and curly quotes.
-- CI ran `python -c` from the repo root, where the test stub of `aisuite` shadowed the real
-  client; workflows now use `python -P`.
+- A test stub of `aisuite` in the repository root shadowed the installed library in tests and
+  in CI. It is removed, so tests run against the real package.
+- A fallback entry without a colon, such as `mistral`, is always an Ollama model. It was passed
+  on unchanged when `aisuite` had a provider of that name, and that fallback then failed.
+  `mistral:<tag>` still means the Mistral API and now logs a warning with the Ollama spelling.
 
 ### Changed
 
