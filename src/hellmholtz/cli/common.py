@@ -223,7 +223,7 @@ def parse_models(models_str: str | None) -> list[str]:
     if models_str:
         return [m.strip() for m in models_str.split(",")]
 
-    # Use all available models
+    # Configured defaults, plus a few Blablador models below
     model_list = settings.default_models.copy()
 
     # Try to add Blablador models if available
