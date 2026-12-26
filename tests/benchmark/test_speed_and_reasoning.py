@@ -8,6 +8,7 @@ import pytest
 from hellmholtz.benchmark.runner import count_reasoning_tokens
 from hellmholtz.benchmark.scoring import leaderboard, speed_score
 from hellmholtz.benchmark.speed import is_speed_record, probe_models, probe_once
+from hellmholtz.core import usage
 
 
 def _chunk(text=None, reasoning=None, usage=None):
@@ -56,6 +57,48 @@ def test_probe_models_runs_each_model_twice():
     with _patched([_chunk("a"), _chunk("b")]):
         results = probe_models(["blablador:a", "blablador:b"], runs=2, workers=2)
     assert len(results) == 4 and {r.run_id for r in results} == {0, 1}
+
+
+@pytest.fixture
+def records():
+    seen: list[usage.UsageRecord] = []
+    usage.add_sink(seen.append)
+    yield seen
+    usage.remove_sink(seen.append)
+
+
+def test_probe_requests_are_recorded(records):
+    tokens = SimpleNamespace(completion_tokens=50, prompt_tokens=20, total_tokens=70)
+    with patch(
+        "hellmholtz.benchmark.speed._open_stream",
+        lambda model, max_tokens: iter([_chunk("one, "), _chunk(usage=tokens)]),
+    ):
+        probe_models(["openai:a", "openai:b"], runs=2, workers=2, run_id="run-1")
+
+    assert sorted(r.model for r in records) == ["openai:a"] * 2 + ["openai:b"] * 2
+    assert {
+        (r.operation, r.role, r.prompt_id, r.run_id, r.total_tokens, r.ok) for r in records
+    } == {("stream", "speed_probe", "speed_probe", "run-1", 70, True)}
+
+
+def test_probe_records_each_failed_attempt_once(records):
+    def broken_stream():
+        yield _chunk("one, ")
+        raise ValueError("cut off")
+
+    with (
+        patch(
+            "hellmholtz.benchmark.speed._open_stream",
+            side_effect=[RuntimeError("503"), broken_stream()],
+        ),
+        patch("hellmholtz.benchmark.runner.time.sleep"),
+    ):
+        probe_once("openai:a")
+
+    assert [(r.ok, r.error_type) for r in records] == [
+        (False, "RuntimeError"),
+        (False, "ValueError"),
+    ]
 
 
 def test_reasoning_tokens_prefers_provider_count():

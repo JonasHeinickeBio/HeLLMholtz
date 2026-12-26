@@ -1,5 +1,7 @@
 """Blablador API facts: endpoints, rate-limit buckets, model kinds, retry hints."""
 
+from types import SimpleNamespace
+
 import pytest
 
 from hellmholtz.benchmark.runner import _retry_after_seconds
@@ -257,7 +259,9 @@ def test_judges_are_asked_in_parallel_and_never_judge_themselves(monkeypatch):
 
     monkeypatch.setattr(evaluator, "judge_one", fake_judge_one)
     monkeypatch.setattr(evaluator, "judge_score", lambda v: 80.0 if v["judge"] == "a" else 60.0)
-    out = evaluator.judge_panel(None, "text", "blablador:self", ["a", "b", "blablador:self"])
+    out = evaluator.judge_panel(
+        SimpleNamespace(id="p"), "text", "blablador:self", ["a", "b", "blablador:self"]
+    )
     assert sorted(asked) == ["a", "b"]
     assert out["score"] == 70.0 and out["spread"] == 20.0
     assert [v["judge"] for v in out["verdicts"]] == ["a", "b"]

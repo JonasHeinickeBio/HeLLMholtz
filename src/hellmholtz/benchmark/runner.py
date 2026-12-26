@@ -18,6 +18,7 @@ from hellmholtz.benchmark.pacing import cool_down, wait_turn
 from hellmholtz.benchmark.scoring import final_score
 from hellmholtz.client import chat_raw
 from hellmholtz.core.prompts import Prompt
+from hellmholtz.core.usage import usage_context
 
 logger = logging.getLogger(__name__)
 
@@ -171,6 +172,7 @@ def run_benchmarks(  # noqa: C901
     max_tokens: int | None = None,
     replications: int = 1,  # Number of times to run each configuration
     resume_from: Path | None = None,
+    run_id: str | None = None,
     _partial_path: Path | None = None,
     _save: bool = True,
     _resume: dict[tuple[str, str, float, int], BenchmarkResult] | None = None,
@@ -192,6 +194,8 @@ def run_benchmarks(  # noqa: C901
         resume_from: Incremental ``.partial.jsonl`` from an interrupted run. Successful runs
             in it are reused instead of re-requested and new results are appended to the
             same file; failed ones are retried.
+        run_id: Names the run in the result file name and in the usage records
+            (default: the start time)
     """
 
     results = []
@@ -207,6 +211,9 @@ def run_benchmarks(  # noqa: C901
     results_path.mkdir(parents=True, exist_ok=True)
 
     timestamp = datetime.now().isoformat()
+    run_id = run_id or timestamp.replace(":", "-")
+    if Path(run_id).name != run_id:
+        raise ValueError(f"run_id must not contain a path separator: {run_id!r}")
 
     if resume_from is not None and _resume is None:
         _resume = _load_resume(resume_from)
@@ -222,6 +229,7 @@ def run_benchmarks(  # noqa: C901
             system_prompt=system_prompt,
             results_path=results_path,
             timestamp=timestamp,
+            run_id=run_id,
             max_concurrent=max_concurrent,
             temperatures=temperatures,
             max_tokens=max_tokens,
@@ -232,9 +240,7 @@ def run_benchmarks(  # noqa: C901
 
     # Incremental recovery file: one JSON object per completed test, appended live so
     # an interrupted run keeps everything completed so far.
-    partial_path = _partial_path or (
-        results_path / f"benchmark_{timestamp.replace(':', '-')}.partial.jsonl"
-    )
+    partial_path = _partial_path or results_path / f"benchmark_{run_id}.partial.jsonl"
     total_tests = len(model_list) * len(prompt_list) * len(temperatures) * replications
 
     logger.info(
@@ -347,9 +353,12 @@ def run_benchmarks(  # noqa: C901
                                 waited[0] += wait_turn(m)
                                 return chat_raw(model=m, messages=msg, **kw)
 
-                            response = _retry_with_backoff(
-                                _make_api_call, max_retries=3, model=model
-                            )
+                            with usage_context(
+                                run_id=run_id, prompt_id=prompt_id, role="benchmark"
+                            ):
+                                response = _retry_with_backoff(
+                                    _make_api_call, max_retries=3, model=model
+                                )
                             success = True
 
                             if response.choices and len(response.choices) > 0:
@@ -471,7 +480,7 @@ def run_benchmarks(  # noqa: C901
             stats["models_tested"].add(model)
 
     if _save:
-        save_results(results, results_path, timestamp)
+        save_results(results, results_path, run_id)
         print_summary_stats(stats, results)
 
     return results
@@ -588,6 +597,7 @@ def _run_parallel(
     system_prompt: str | None,
     results_path: Path,
     timestamp: str,
+    run_id: str,
     max_concurrent: int,
     temperatures: list[float],
     max_tokens: int | None,
@@ -596,9 +606,7 @@ def _run_parallel(
     resume: dict[tuple[str, str, float, int], BenchmarkResult] | None = None,
 ) -> list[BenchmarkResult]:
     """Benchmark several models concurrently, sharing one results/partial file."""
-    partial_path = partial_path or (
-        results_path / f"benchmark_{timestamp.replace(':', '-')}.partial.jsonl"
-    )
+    partial_path = partial_path or results_path / f"benchmark_{run_id}.partial.jsonl"
     logger.info(f"Running {len(model_list)} models with {max_concurrent} parallel workers")
 
     # Work units are (model, every k-th prompt): a slow reasoning model is spread over
@@ -620,6 +628,7 @@ def _run_parallel(
             temperatures=temperatures,
             max_tokens=max_tokens,
             replications=replications,
+            run_id=run_id,
             _partial_path=partial_path,
             _save=False,
             _resume=resume or {},
@@ -635,7 +644,7 @@ def _run_parallel(
     for model, n in done_models.items():
         logger.info(f"Finished {model}: {n} runs")
 
-    save_results(results, results_path, timestamp)
+    save_results(results, results_path, run_id)
     stats: dict[str, Any] = {
         "total": len(results),
         "completed": len(results),

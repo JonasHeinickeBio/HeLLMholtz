@@ -123,20 +123,27 @@ model. Latencies include failed calls.
 |-------|---------|
 | `timestamp` | Start of the call, ISO 8601 UTC |
 | `model` | Model identifier as passed by the caller |
-| `operation` | `chat` or `chat_raw` |
+| `operation` | `chat`, `chat_raw` or `stream` (speed probe) |
 | `latency_seconds` | Wall-clock time of the call, including retries made inside the provider SDK |
 | `prompt_tokens`, `completion_tokens`, `total_tokens` | As reported by the provider, otherwise `null` |
 | `ok` | `false` if the call raised |
 | `error_type` | Exception class name, otherwise `null` |
+| `run_id` | Benchmark run, as in the name of the runner's result file, otherwise `null` |
+| `prompt_id` | Benchmark prompt, otherwise `null` |
+| `role` | `benchmark`, `judge` or `speed_probe`, otherwise `null` |
+
+The last three are set for requests of the benchmark runner, the judge panel and the speed probe.
+`scripts/run_llm_judge.py` sets no `run_id`. Other callers can set them with
+`hellmholtz.core.usage.usage_context`, entered in the thread that makes the request.
 
 Messages, response text, error messages and API keys are not recorded. Cost is not computed:
 the repository has no price table, and Blablador is free of charge to users.
 
 The log covers everything that goes through `hellmholtz.client.chat` or `chat_raw`: the chat
 commands, fallback chains (each failed attempt is its own record), monitoring, the MCP chat tools,
-and benchmark and judge runs, where each retry is its own record. An empty or truncated answer
-counts as `ok` here even if the benchmark scores it as a failure. Not covered: the benchmark speed
-probe, System-One requests, the Blablador provider's own availability check, the hourly availability
+benchmark and judge runs, and the
+benchmark speed probe, where each retry is its own record. An empty or truncated answer
+counts as `ok` here even if the benchmark scores it as a failure. Not covered: System-One requests, the Blablador provider's own availability check, the hourly availability
 script, and external tools such as the LiteLLM proxy or lm-eval.
 
 A tracing backend can be attached in Python with `hellmholtz.core.usage.add_sink`, which calls your

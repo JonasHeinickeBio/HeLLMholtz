@@ -11,7 +11,7 @@ streaming connection so the two speed components can be read apart:
 
 from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import UTC, datetime
 import logging
 import time
 from typing import Any
@@ -20,6 +20,7 @@ from hellmholtz.benchmark.pacing import wait_turn
 from hellmholtz.benchmark.runner import BenchmarkResult, _retry_with_backoff
 from hellmholtz.benchmark.scoring import speed_score  # noqa: F401  (re-exported)
 from hellmholtz.client import DEFAULT_REQUEST_TIMEOUT, ClientManager
+from hellmholtz.core.usage import record_request, usage_context
 
 logger = logging.getLogger(__name__)
 
@@ -87,19 +88,33 @@ def probe_once(model: str, max_tokens: int = PROBE_MAX_TOKENS) -> BenchmarkResul
     out_tokens: int | None = None
     in_tokens: int | None = None
     error: str | None = None
+    stream: Any = None
+    sent = ""
+    used: Any = None
+    error_type: str | None = None
+
+    def record_attempt(failed: str | None) -> None:
+        record_request(model, "stream", sent, time.perf_counter() - start, used, failed)
+
     try:
 
         def open_stream() -> Any:
-            nonlocal start
+            nonlocal start, sent
             wait_turn(model)
             # Pacing and retry waits are not part of the measured latency.
             start = time.perf_counter()
-            return _open_stream(model, max_tokens)
+            sent = datetime.now(UTC).isoformat()
+            try:
+                return _open_stream(model, max_tokens)
+            except Exception as exc:
+                record_attempt(type(exc).__name__)
+                raise
 
         stream = _retry_with_backoff(open_stream, model=model)
         for chunk in stream:
             usage = getattr(chunk, "usage", None)
             if usage is not None:
+                used = usage
                 out_tokens = getattr(usage, "completion_tokens", out_tokens)
                 in_tokens = getattr(usage, "prompt_tokens", in_tokens)
             text = _delta_text(chunk)
@@ -109,7 +124,11 @@ def probe_once(model: str, max_tokens: int = PROBE_MAX_TOKENS) -> BenchmarkResul
                 chars += len(text)
     except Exception as exc:
         error = str(exc)[:300]
+        error_type = type(exc).__name__
         logger.warning(f"Speed probe failed for {model}: {error}")
+    # Attempts that never opened a stream are already recorded.
+    if stream is not None:
+        record_attempt(error_type)
     end = time.perf_counter()
 
     ok = error is None and first is not None
@@ -134,13 +153,16 @@ def probe_once(model: str, max_tokens: int = PROBE_MAX_TOKENS) -> BenchmarkResul
     )
 
 
-def probe_models(models: Iterable[str], runs: int = 2, workers: int = 4) -> list[BenchmarkResult]:
+def probe_models(
+    models: Iterable[str], runs: int = 2, workers: int = 4, run_id: str | None = None
+) -> list[BenchmarkResult]:
     """Probe each model ``runs`` times (models in parallel, runs of one model in series)."""
 
     def work(model: str) -> list[BenchmarkResult]:
         out = []
         for i in range(runs):
-            result = probe_once(model)
+            with usage_context(run_id=run_id, prompt_id=SPEED_PROMPT_ID, role="speed_probe"):
+                result = probe_once(model)
             result.run_id = i
             out.append(result)
         return out

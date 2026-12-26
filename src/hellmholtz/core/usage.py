@@ -7,7 +7,8 @@ Records never contain messages, response text, error messages or keys.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
@@ -28,15 +29,20 @@ __all__ = [
     "add_sink",
     "note_usage",
     "record",
+    "record_request",
     "recorded",
     "remove_sink",
     "summarise",
+    "usage_context",
 ]
 
 logger = logging.getLogger(__name__)
 
 P = ParamSpec("P")
 R = TypeVar("R")
+
+Operation = Literal["chat", "chat_raw", "stream"]
+Role = Literal["benchmark", "judge", "speed_probe"]
 
 
 @dataclass
@@ -45,13 +51,16 @@ class UsageRecord:
 
     timestamp: str
     model: str
-    operation: Literal["chat", "chat_raw"]
+    operation: Operation
     latency_seconds: float
     prompt_tokens: int | None
     completion_tokens: int | None
     total_tokens: int | None
     ok: bool
     error_type: str | None
+    run_id: str | None = None
+    prompt_id: str | None = None
+    role: Role | None = None
 
 
 @dataclass
@@ -72,6 +81,9 @@ _sinks: list[Sink] = []
 _warned: set[Sink] = set()
 _write_lock = threading.Lock()
 _response_usage: ContextVar[Any] = ContextVar("hellm_response_usage", default=None)
+_context: ContextVar[tuple[str | None, str | None, Role | None]] = ContextVar(
+    "hellm_usage_context", default=(None, None, None)
+)
 
 
 def _write_jsonl(entry: UsageRecord) -> None:
@@ -124,8 +136,51 @@ def _tokens(response_usage: Any, name: str) -> int | None:
     return value if isinstance(value, int) else None
 
 
+@contextmanager
+def usage_context(
+    *, run_id: str | None = None, prompt_id: str | None = None, role: Role | None = None
+) -> Iterator[None]:
+    """Name the run, prompt and role in the records of the requests made inside.
+
+    Threads do not inherit the values, so enter it in the thread that makes the request.
+    """
+    token = _context.set((run_id, prompt_id, role))
+    try:
+        yield
+    finally:
+        _context.reset(token)
+
+
+def record_request(
+    model: str,
+    operation: Operation,
+    timestamp: str,
+    latency_seconds: float,
+    response_usage: Any,
+    error_type: str | None,
+) -> None:
+    """Record one request, with the values of the enclosing :func:`usage_context`."""
+    run_id, prompt_id, role = _context.get()
+    record(
+        UsageRecord(
+            timestamp=timestamp,
+            model=model,
+            operation=operation,
+            latency_seconds=latency_seconds,
+            prompt_tokens=_tokens(response_usage, "prompt_tokens"),
+            completion_tokens=_tokens(response_usage, "completion_tokens"),
+            total_tokens=_tokens(response_usage, "total_tokens"),
+            ok=error_type is None,
+            error_type=error_type,
+            run_id=run_id,
+            prompt_id=prompt_id,
+            role=role,
+        )
+    )
+
+
 def recorded(
-    operation: Literal["chat", "chat_raw"],
+    operation: Operation,
 ) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """Record each call of a function whose first argument is the model."""
 
@@ -151,19 +206,7 @@ def recorded(
                 latency = perf_counter() - start
                 used = getattr(result, "usage", None) or _response_usage.get()
                 _response_usage.reset(token)
-                record(
-                    UsageRecord(
-                        timestamp=timestamp,
-                        model=model,
-                        operation=operation,
-                        latency_seconds=latency,
-                        prompt_tokens=_tokens(used, "prompt_tokens"),
-                        completion_tokens=_tokens(used, "completion_tokens"),
-                        total_tokens=_tokens(used, "total_tokens"),
-                        ok=error_type is None,
-                        error_type=error_type,
-                    )
-                )
+                record_request(model, operation, timestamp, latency, used, error_type)
 
         return wrapper
 
