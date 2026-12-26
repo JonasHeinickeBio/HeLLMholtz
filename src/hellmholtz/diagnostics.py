@@ -11,6 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from importlib.metadata import PackageNotFoundError, version
 import json
+from pathlib import Path
 import urllib.error
 import urllib.request
 
@@ -21,6 +22,7 @@ __all__ = [
     "check_chat",
     "check_credentials",
     "check_endpoint",
+    "check_env_files",
     "check_mcp_extra",
     "check_model_available",
     "check_python",
@@ -138,6 +140,11 @@ def check_mcp_extra() -> CheckResult:
             warn=True,
         )
     return CheckResult("mcp extra", True, "installed")
+
+
+def check_env_files(paths: list[Path]) -> list[CheckResult]:
+    """Report each ``.env`` file that was read, by path only."""
+    return [CheckResult("env file", True, str(path)) for path in paths]
 
 
 def check_credentials(api_key: str | None) -> CheckResult:
