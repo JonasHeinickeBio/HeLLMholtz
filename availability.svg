@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="924" height="340" viewBox="0 0 924 340" role="img" aria-label="Blablador model availability">
+<style>text{font-family:system-ui,Segoe UI,Helvetica,Arial,sans-serif;fill:#24292f}.s{fill:#57606a;font-size:12px}.t{font-size:15px;font-weight:600}.n{font-size:12px}@media (prefers-color-scheme:dark){text{fill:#e6edf3}.s{fill:#8b949e}}</style>
+<text class="t" x="12" y="24">Live model availability: 32 up, 0 down</text>
+<text class="s" x="12" y="44">checked 2026-12-26T20:49:14Z with one tiny request per alias; refreshed hourly</text>
+<g><title>alias-aleph-kolibri-1: up</title><circle cx="18" cy="72" r="5" fill="#2da44e"/><text class="n" x="30" y="76">alias-aleph-kolibri-1<tspan class="s"> 1.0s</tspan></text></g>
+<g><title>alias-anonymizer: up</title><circle cx="318" cy="72" r="5" fill="#2da44e"/><text class="n" x="330" y="76">alias-anonymizer<tspan class="s"> 0.8s</tspan></text></g>
+<g><title>alias-apertus: up</title><circle cx="618" cy="72" r="5" fill="#2da44e"/><text class="n" x="630" y="76">alias-apertus<tspan class="s"> 0.9s</tspan></text></g>
+<g><title>alias-apertus-70b: up</title><circle cx="18" cy="96" r="5" fill="#2da44e"/><text class="n" x="30" y="100">alias-apertus-70b<tspan class="s"> 0.9s</tspan></text></g>
+<g><title>alias-arete: up</title><circle cx="318" cy="96" r="5" fill="#2da44e"/><text class="n" x="330" y="100">alias-arete<tspan class="s"> 0.9s</tspan></text></g>
+<g><title>alias-bienenelfe-1.1: up</title><circle cx="618" cy="96" r="5" fill="#2da44e"/><text class="n" x="630" y="100">alias-bienenelfe-1.1<tspan class="s"> 0.7s</tspan></text></g>
+<g><title>alias-cellgemma: up</title><circle cx="18" cy="120" r="5" fill="#2da44e"/><text class="n" x="30" y="124">alias-cellgemma<tspan class="s"> 0.6s</tspan></text></g>
+<g><title>alias-code: up</title><circle cx="318" cy="120" r="5" fill="#2da44e"/><text class="n" x="330" y="124">alias-code<tspan class="s"> 0.6s</tspan></text></g>
+<g><title>alias-deepseek-v41-flash-booster: up</title><circle cx="618" cy="120" r="5" fill="#2da44e"/><text class="n" x="630" y="124">alias-deepseek-v41-flash-boost…<tspan class="s"> 1.1s</tspan></text></g>
+<g><title>alias-ergo: up</title><circle cx="18" cy="144" r="5" fill="#2da44e"/><text class="n" x="30" y="148">alias-ergo<tspan class="s"> 1.8s</tspan></text></g>
+<g><title>alias-eve: up</title><circle cx="318" cy="144" r="5" fill="#2da44e"/><text class="n" x="330" y="148">alias-eve<tspan class="s"> 0.7s</tspan></text></g>
+<g><title>alias-fast: up</title><circle cx="618" cy="144" r="5" fill="#2da44e"/><text class="n" x="630" y="148">alias-fast<tspan class="s"> 0.7s</tspan></text></g>
+<g><title>alias-glimmer: up</title><circle cx="18" cy="168" r="5" fill="#2da44e"/><text class="n" x="30" y="172">alias-glimmer<tspan class="s"> 0.7s</tspan></text></g>
+<g><title>alias-glm-5.3-flash: up</title><circle cx="318" cy="168" r="5" fill="#2da44e"/><text class="n" x="330" y="172">alias-glm-5.3-flash<tspan class="s"> 0.8s</tspan></text></g>
+<g><title>alias-huge: up</title><circle cx="618" cy="168" r="5" fill="#2da44e"/><text class="n" x="630" y="172">alias-huge<tspan class="s"> 1.5s</tspan></text></g>
+<g><title>alias-hyper-arete: up</title><circle cx="18" cy="192" r="5" fill="#2da44e"/><text class="n" x="30" y="196">alias-hyper-arete<tspan class="s"> 0.7s</tspan></text></g>
+<g><title>alias-hyperqwen: up</title><circle cx="318" cy="192" r="5" fill="#2da44e"/><text class="n" x="330" y="196">alias-hyperqwen<tspan class="s"> 0.9s</tspan></text></g>
+<g><title>alias-hyperqwen-27b: up</title><circle cx="618" cy="192" r="5" fill="#2da44e"/><text class="n" x="630" y="196">alias-hyperqwen-27b<tspan class="s"> 0.8s</tspan></text></g>
+<g><title>alias-kimi-k3-1m: up</title><circle cx="18" cy="216" r="5" fill="#2da44e"/><text class="n" x="30" y="220">alias-kimi-k3-1m<tspan class="s"> 1.8s</tspan></text></g>
+<g><title>alias-kimi-k31-pro: up</title><circle cx="318" cy="216" r="5" fill="#2da44e"/><text class="n" x="330" y="220">alias-kimi-k31-pro<tspan class="s"> 1.4s</tspan></text></g>
+<g><title>alias-large: up</title><circle cx="618" cy="216" r="5" fill="#2da44e"/><text class="n" x="630" y="220">alias-large<tspan class="s"> 0.7s</tspan></text></g>
+<g><title>alias-mimo-v2.6-flash: up</title><circle cx="18" cy="240" r="5" fill="#2da44e"/><text class="n" x="30" y="244">alias-mimo-v2.6-flash<tspan class="s"> 0.6s</tspan></text></g>
+<g><title>alias-mimo-v2.6-pro: up</title><circle cx="318" cy="240" r="5" fill="#2da44e"/><text class="n" x="330" y="244">alias-mimo-v2.6-pro<tspan class="s"> 1.1s</tspan></text></g>
+<g><title>alias-mistral5-flash: up</title><circle cx="618" cy="240" r="5" fill="#2da44e"/><text class="n" x="630" y="244">alias-mistral5-flash<tspan class="s"> 1.5s</tspan></text></g>
+<g><title>alias-mistral5-nano: up</title><circle cx="18" cy="264" r="5" fill="#2da44e"/><text class="n" x="30" y="268">alias-mistral5-nano<tspan class="s"> 1.2s</tspan></text></g>
+<g><title>alias-muse-spark: up</title><circle cx="318" cy="264" r="5" fill="#2da44e"/><text class="n" x="330" y="268">alias-muse-spark<tspan class="s"> 0.8s</tspan></text></g>
+<g><title>alias-ocr: up</title><circle cx="618" cy="264" r="5" fill="#2da44e"/><text class="n" x="630" y="268">alias-ocr<tspan class="s"> 0.8s</tspan></text></g>
+<g><title>alias-qwen3.8-flash-next: up</title><circle cx="18" cy="288" r="5" fill="#2da44e"/><text class="n" x="30" y="292">alias-qwen3.8-flash-next<tspan class="s"> 0.8s</tspan></text></g>
+<g><title>alias-qwen3.8-flash-next-940k: up</title><circle cx="318" cy="288" r="5" fill="#2da44e"/><text class="n" x="330" y="292">alias-qwen3.8-flash-next-940k<tspan class="s"> 1.1s</tspan></text></g>
+<g><title>alias-qwen4-35b: up</title><circle cx="618" cy="288" r="5" fill="#2da44e"/><text class="n" x="630" y="292">alias-qwen4-35b<tspan class="s"> 0.7s</tspan></text></g>
+<g><title>alias-science: up</title><circle cx="18" cy="312" r="5" fill="#2da44e"/><text class="n" x="30" y="316">alias-science<tspan class="s"> 0.7s</tspan></text></g>
+<g><title>deepseek-v4.1-flash-at-hzdr: up</title><circle cx="318" cy="312" r="5" fill="#2da44e"/><text class="n" x="330" y="316">deepseek-v4.1-flash-at-hzdr<tspan class="s"> 1.3s</tspan></text></g>
+</svg>

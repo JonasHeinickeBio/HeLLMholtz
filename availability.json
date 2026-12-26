@@ -1,0 +1,330 @@
+{
+ "checked_at": "2026-12-26T20:49:14Z",
+ "api_base": "https://api.helmholtz-blablador.fz-juelich.de/v1",
+ "prompt": "Reply with the single word: ok",
+ "summary": {
+  "api_reachable": true,
+  "listed": 74,
+  "probed": 32,
+  "up": 32,
+  "limited": 0,
+  "down": 0,
+  "median_latency_s": 0.81
+ },
+ "models": {
+  "alias-aleph-kolibri-1": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.98,
+   "kind": "chat"
+  },
+  "alias-anonymizer": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.83,
+   "kind": "anonymizer"
+  },
+  "alias-apertus": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.93,
+   "kind": "chat"
+  },
+  "alias-apertus-70b": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.93,
+   "kind": "chat"
+  },
+  "alias-arete": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.87,
+   "kind": "chat"
+  },
+  "alias-bienenelfe-1.1": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.72,
+   "kind": "chat"
+  },
+  "alias-cellgemma": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.62,
+   "kind": "specialist"
+  },
+  "alias-code": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.56,
+   "kind": "chat"
+  },
+  "alias-deepseek-v41-flash-booster": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 1.12,
+   "kind": "chat"
+  },
+  "alias-ergo": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 1.76,
+   "kind": "chat"
+  },
+  "alias-eve": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.72,
+   "kind": "chat"
+  },
+  "alias-fast": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.69,
+   "kind": "chat"
+  },
+  "alias-glimmer": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.73,
+   "kind": "chat"
+  },
+  "alias-glm-5.3-flash": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.79,
+   "kind": "chat"
+  },
+  "alias-huge": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 1.51,
+   "kind": "chat"
+  },
+  "alias-hyper-arete": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.71,
+   "kind": "chat"
+  },
+  "alias-hyperqwen": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.86,
+   "kind": "chat"
+  },
+  "alias-hyperqwen-27b": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.75,
+   "kind": "chat"
+  },
+  "alias-kimi-k3-1m": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 1.83,
+   "kind": "chat"
+  },
+  "alias-kimi-k31-pro": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 1.44,
+   "kind": "chat"
+  },
+  "alias-large": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.73,
+   "kind": "chat"
+  },
+  "alias-mimo-v2.6-flash": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.63,
+   "kind": "chat"
+  },
+  "alias-mimo-v2.6-pro": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 1.13,
+   "kind": "chat"
+  },
+  "alias-mistral5-flash": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 1.5,
+   "kind": "chat"
+  },
+  "alias-mistral5-nano": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 1.19,
+   "kind": "chat"
+  },
+  "alias-muse-spark": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.75,
+   "kind": "chat"
+  },
+  "alias-ocr": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.78,
+   "kind": "ocr"
+  },
+  "alias-qwen3.8-flash-next": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.75,
+   "kind": "chat"
+  },
+  "alias-qwen3.8-flash-next-940k": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 1.05,
+   "kind": "chat"
+  },
+  "alias-qwen4-35b": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.65,
+   "kind": "chat"
+  },
+  "alias-science": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 0.69,
+   "kind": "chat"
+  },
+  "deepseek-v4.1-flash-at-hzdr": {
+   "status": "up",
+   "http": 200,
+   "latency_s": 1.28,
+   "kind": "chat"
+  }
+ },
+ "history": [
+  {
+   "t": "2026-12-20T19:50Z",
+   "up": 33,
+   "probed": 33
+  },
+  {
+   "t": "2026-12-20T23:27Z",
+   "up": 33,
+   "probed": 33
+  },
+  {
+   "t": "2026-12-21T05:25Z",
+   "up": 33,
+   "probed": 33
+  },
+  {
+   "t": "2026-12-21T14:58Z",
+   "up": 33,
+   "probed": 33
+  },
+  {
+   "t": "2026-12-21T22:34Z",
+   "up": 33,
+   "probed": 33
+  },
+  {
+   "t": "2026-12-22T03:52Z",
+   "up": 33,
+   "probed": 33
+  },
+  {
+   "t": "2026-12-22T11:26Z",
+   "up": 33,
+   "probed": 33
+  },
+  {
+   "t": "2026-12-22T19:14Z",
+   "up": 33,
+   "probed": 33
+  },
+  {
+   "t": "2026-12-23T00:25Z",
+   "up": 33,
+   "probed": 33
+  },
+  {
+   "t": "2026-12-23T07:11Z",
+   "up": 32,
+   "probed": 33
+  },
+  {
+   "t": "2026-12-23T15:45Z",
+   "up": 32,
+   "probed": 32
+  },
+  {
+   "t": "2026-12-23T21:17Z",
+   "up": 32,
+   "probed": 32
+  },
+  {
+   "t": "2026-12-24T02:30Z",
+   "up": 31,
+   "probed": 32
+  },
+  {
+   "t": "2026-12-24T10:10Z",
+   "up": 32,
+   "probed": 32
+  },
+  {
+   "t": "2026-12-24T17:41Z",
+   "up": 32,
+   "probed": 32
+  },
+  {
+   "t": "2026-12-24T22:47Z",
+   "up": 32,
+   "probed": 32
+  },
+  {
+   "t": "2026-12-25T03:02Z",
+   "up": 31,
+   "probed": 32
+  },
+  {
+   "t": "2026-12-25T10:20Z",
+   "up": 32,
+   "probed": 32
+  },
+  {
+   "t": "2026-12-25T17:40Z",
+   "up": 32,
+   "probed": 32
+  },
+  {
+   "t": "2026-12-25T22:46Z",
+   "up": 31,
+   "probed": 32
+  },
+  {
+   "t": "2026-12-26T02:56Z",
+   "up": 32,
+   "probed": 32
+  },
+  {
+   "t": "2026-12-26T09:47Z",
+   "up": 32,
+   "probed": 32
+  },
+  {
+   "t": "2026-12-26T16:17Z",
+   "up": 31,
+   "probed": 32
+  },
+  {
+   "t": "2026-12-26T20:49Z",
+   "up": 32,
+   "probed": 32
+  }
+ ]
+}
