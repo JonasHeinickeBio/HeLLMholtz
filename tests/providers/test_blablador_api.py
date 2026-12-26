@@ -2,7 +2,7 @@
 
 import pytest
 
-from hellmholtz.benchmark.runner import _retry_after_seconds
+from hellmholtz.core.retry import retry_after_seconds as _retry_after_seconds
 from hellmholtz.providers.blablador_api import (
     DEFAULT_API_BASE,
     anthropic_base_url,
@@ -227,10 +227,11 @@ def test_retry_reports_the_429_that_exhausts_the_budget(monkeypatch):
 
 def test_a_503_waits_for_the_model_restart(monkeypatch):
     from hellmholtz.benchmark import runner
+    from hellmholtz.core import retry
 
     slept: list[float] = []
     monkeypatch.setattr(runner.time, "sleep", slept.append)
-    monkeypatch.setattr(runner.random, "uniform", lambda a, b: 0.0)
+    monkeypatch.setattr(retry.random, "uniform", lambda a, b: 0.0)
     errors = [Exception("503 Model 'x' is temporarily unavailable")] * 3
 
     def fn():
