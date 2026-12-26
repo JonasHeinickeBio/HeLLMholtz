@@ -186,7 +186,9 @@ class TestChatCommands:
         assert call_kwargs["temperature"] == 0.5
 
     @patch("hellmholtz.cli.chat.chat")
-    def test_chat_command_default_temperature(self, mock_chat: MagicMock, runner: CliRunner) -> None:
+    def test_chat_command_default_temperature(
+        self, mock_chat: MagicMock, runner: CliRunner
+    ) -> None:
         """Test chat command uses default temperature."""
         mock_chat.return_value = "response"
 
@@ -195,6 +197,18 @@ class TestChatCommands:
         assert result.exit_code == 0
         call_kwargs = mock_chat.call_args[1]
         assert call_kwargs["temperature"] == 0.7  # Default
+
+    @patch("hellmholtz.cli.chat.chat")
+    def test_chat_command_passes_max_tokens(self, mock_chat: MagicMock, runner: CliRunner) -> None:
+        """--max-tokens reaches chat() without --fallback."""
+        mock_chat.return_value = "response"
+
+        result = runner.invoke(
+            app, ["chat", "--model", "openai:gpt-4o", "--max-tokens", "5", "test"]
+        )
+
+        assert result.exit_code == 0
+        assert mock_chat.call_args[1]["max_tokens"] == 5
 
 
 class TestBenchmarkCommands:
@@ -241,7 +255,10 @@ class TestBenchmarkCommands:
         mock_gen.return_value = "# Report"
 
         output = tmp_path / "report.md"
-        result = runner.invoke(app, ["report", str(temp_results_file), "--format", "markdown", "--output", str(output)])
+        result = runner.invoke(
+            app,
+            ["report", str(temp_results_file), "--format", "markdown", "--output", str(output)],
+        )
 
         assert result.exit_code == 0
 
@@ -253,7 +270,9 @@ class TestBenchmarkCommands:
         mock_gen.return_value = "<html></html>"
 
         output = tmp_path / "report.html"
-        result = runner.invoke(app, ["report", str(temp_results_file), "--format", "html", "--output", str(output)])
+        result = runner.invoke(
+            app, ["report", str(temp_results_file), "--format", "html", "--output", str(output)]
+        )
 
         assert result.exit_code == 0
 
@@ -287,7 +306,9 @@ class TestModelsCommands:
 
     @patch("hellmholtz.providers.blablador_config.get_token_limit")
     @patch("hellmholtz.providers.blablador.list_models")
-    def test_models_command(self, mock_list: MagicMock, mock_tokens: MagicMock, runner: CliRunner) -> None:
+    def test_models_command(
+        self, mock_list: MagicMock, mock_tokens: MagicMock, runner: CliRunner
+    ) -> None:
         """Test models command."""
         mock_model = MagicMock()
         mock_model.id = "1"
@@ -353,9 +374,7 @@ class TestIntegrationCommands:
         mock_proxy.assert_called_once()
 
     @patch("hellmholtz.benchmark.run_throughput_benchmark")
-    def test_bench_throughput_command(
-        self, mock_throughput: MagicMock, runner: CliRunner
-    ) -> None:
+    def test_bench_throughput_command(self, mock_throughput: MagicMock, runner: CliRunner) -> None:
         """Test bench_throughput command."""
         mock_throughput.return_value = {
             "success": True,

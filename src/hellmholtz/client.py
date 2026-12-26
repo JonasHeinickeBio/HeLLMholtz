@@ -89,6 +89,7 @@ def chat(
         call_args["temperature"] = temperature
     if max_tokens is not None:
         call_args["max_tokens"] = max_tokens
+    call_args.setdefault("timeout", DEFAULT_REQUEST_TIMEOUT)
 
     logger.debug(f"Chat request to {model}: {messages}")
     try:

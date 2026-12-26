@@ -5,10 +5,12 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import time
 from unittest.mock import MagicMock, mock_open, patch
 
 import pytest
 
+from hellmholtz.core import model_manager
 from hellmholtz.core.model_manager import (
     BlabladorManager,
     Model,
@@ -196,19 +198,21 @@ class TestFetchModels:
 
     @patch("hellmholtz.core.model_manager.requests.get")
     def test_fetch_success(self, mock_get, tmp_path):
-        mock_get.return_value = self._make_response([
-            {
-                "id": "gpt-4",
-                "description": "A big model",
-                "context_length": 8192,
-                "max_output_tokens": 4096,
-                "owned_by": "openai",
-            },
-            {
-                "id": "org/small",
-                "description": "Small model",
-            },
-        ])
+        mock_get.return_value = self._make_response(
+            [
+                {
+                    "id": "gpt-4",
+                    "description": "A big model",
+                    "context_length": 8192,
+                    "max_output_tokens": 4096,
+                    "owned_by": "openai",
+                },
+                {
+                    "id": "org/small",
+                    "description": "Small model",
+                },
+            ]
+        )
 
         mgr = BlabladorManager()
         mgr._cache_file = tmp_path / "models.json"
@@ -247,13 +251,14 @@ class TestFetchModels:
     @patch("hellmholtz.core.model_manager.requests.get")
     def test_fetch_request_exception(self, mock_get, tmp_path):
         import requests as _requests
+
         mock_get.side_effect = _requests.RequestException("Network error")
 
         mgr = BlabladorManager()
         mgr._cache_file = tmp_path / "models.json"
-        result = mgr.fetch_models(use_cache=False)
 
-        assert result == []
+        with pytest.raises(model_manager.ModelListError, match="Network error"):
+            mgr.fetch_models(use_cache=False)
 
     @patch("hellmholtz.core.model_manager.requests.get")
     def test_fetch_caches_result(self, mock_get, tmp_path):
@@ -272,10 +277,24 @@ class TestFetchModels:
     @patch("hellmholtz.core.model_manager.requests.get")
     def test_fetch_returns_cached(self, mock_get, tmp_path):
         cache_file = tmp_path / "models.json"
-        cache_file.write_text(json.dumps({
-            "api_base": BlabladorManager.DEFAULT_API_BASE,
-            "models": [{"id": "cached", "name": "cached", "description": "", "context_length": None, "max_output_tokens": None, "provider": "", "pricing": {}}],
-        }))
+        cache_file.write_text(
+            json.dumps(
+                {
+                    "api_base": BlabladorManager.DEFAULT_API_BASE,
+                    "models": [
+                        {
+                            "id": "cached",
+                            "name": "cached",
+                            "description": "",
+                            "context_length": None,
+                            "max_output_tokens": None,
+                            "provider": "",
+                            "pricing": {},
+                        }
+                    ],
+                }
+            )
+        )
 
         mgr = BlabladorManager()
         mgr._cache_file = cache_file
@@ -286,12 +305,47 @@ class TestFetchModels:
         assert models[0].id == "cached"
 
     @patch("hellmholtz.core.model_manager.requests.get")
+    def test_fetch_refreshes_old_cache(self, mock_get, tmp_path):
+        cache_file = tmp_path / "models.json"
+        cache_file.write_text(
+            json.dumps(
+                {
+                    "api_base": BlabladorManager.DEFAULT_API_BASE,
+                    "models": [{"id": "old", "name": "old"}],
+                }
+            )
+        )
+        day_and_a_bit = time.time() - 86_500
+        os.utime(cache_file, (day_and_a_bit, day_and_a_bit))
+        mock_get.return_value = self._make_response([{"id": "fresh"}])
+
+        mgr = BlabladorManager()
+        mgr._cache_file = cache_file
+        models = mgr.fetch_models()
+
+        assert [m.id for m in models] == ["fresh"]
+
+    @patch("hellmholtz.core.model_manager.requests.get")
     def test_fetch_cache_wrong_api_base(self, mock_get, tmp_path):
         cache_file = tmp_path / "models.json"
-        cache_file.write_text(json.dumps({
-            "api_base": "https://other.example.com",
-            "models": [{"id": "old", "name": "old", "description": "", "context_length": None, "max_output_tokens": None, "provider": "", "pricing": {}}],
-        }))
+        cache_file.write_text(
+            json.dumps(
+                {
+                    "api_base": "https://other.example.com",
+                    "models": [
+                        {
+                            "id": "old",
+                            "name": "old",
+                            "description": "",
+                            "context_length": None,
+                            "max_output_tokens": None,
+                            "provider": "",
+                            "pricing": {},
+                        }
+                    ],
+                }
+            )
+        )
 
         mock_get.return_value = self._make_response([{"id": "fresh"}])
 
@@ -328,9 +382,11 @@ class TestFetchModels:
 
     @patch("hellmholtz.core.model_manager.requests.get")
     def test_fetch_id_with_slash(self, mock_get, tmp_path):
-        mock_get.return_value = self._make_response([
-            {"id": "provider/model-name", "description": "d"},
-        ])
+        mock_get.return_value = self._make_response(
+            [
+                {"id": "provider/model-name", "description": "d"},
+            ]
+        )
 
         mgr = BlabladorManager()
         mgr._cache_file = tmp_path / "models.json"

@@ -2,15 +2,25 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from rich.console import Console
 from rich.table import Table
 import typer
 
+from hellmholtz.cli.common import handle_error
 from hellmholtz.core.exporters import get_exporter, list_exporters
-from hellmholtz.core.model_manager import BlabladorManager
+from hellmholtz.core.model_manager import BlabladorManager, Model, ModelListError
 
 manager_app = typer.Typer(help="Blablador Model Manager - Discover and configure AI tools")
 console = Console()
+
+
+def _fetch_models(manager: BlabladorManager, use_cache: bool = True) -> Sequence[Model]:
+    try:
+        return manager.fetch_models(use_cache=use_cache)
+    except ModelListError as e:
+        handle_error(e, "Model manager error")
 
 
 @manager_app.command()
@@ -21,7 +31,7 @@ def list(
 ) -> None:
     """List available Blablador models."""
     manager = BlabladorManager(api_base=api_base, api_key=api_key)
-    models = manager.fetch_models(use_cache=False)
+    models = _fetch_models(manager, use_cache=False)
 
     if search:
         models = manager.search_models(search)
@@ -53,7 +63,7 @@ def search(
 ) -> None:
     """Search models by name or description."""
     manager = BlabladorManager(api_base=api_base, api_key=api_key)
-    manager.fetch_models()
+    _fetch_models(manager)
     models = manager.search_models(query)
 
     if not models:
@@ -81,7 +91,7 @@ def info(
 ) -> None:
     """Get detailed information about a model."""
     manager = BlabladorManager(api_base=api_base, api_key=api_key)
-    manager.fetch_models()
+    _fetch_models(manager)
     model = manager.get_model(model_id)
 
     if not model:
@@ -124,7 +134,7 @@ def export(
         raise typer.Exit(1) from None
 
     manager = BlabladorManager(api_base=api_base, api_key=api_key)
-    manager.fetch_models()
+    _fetch_models(manager)
 
     # Parse model IDs
     model_ids = [m.strip() for m in models.split(",") if m.strip()]

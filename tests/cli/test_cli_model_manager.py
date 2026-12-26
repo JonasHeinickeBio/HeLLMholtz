@@ -1,5 +1,6 @@
 """Tests for CLI model manager commands (hellmholtz.cli.model_manager)."""
 
+from collections.abc import Sequence
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -88,10 +89,32 @@ class TestListCommand:
     @patch("hellmholtz.cli.model_manager.BlabladorManager")
     def test_list_handles_none_optional_fields(self, MockManager: MagicMock) -> None:
         mgr = MockManager.return_value
-        m = Model(id="x", name="X", description="", context_length=None, max_output_tokens=None, provider="")
+        m = Model(
+            id="x",
+            name="X",
+            description="",
+            context_length=None,
+            max_output_tokens=None,
+            provider="",
+        )
         mgr.fetch_models.return_value = [m]
         result = runner.invoke(manager_app, ["list"])
         assert result.exit_code == 0
+
+
+# ── failed model listing ──────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize(
+    "args", [["list"], ["search", "q"], ["info", "m1"], ["export", "opencode"]]
+)
+def test_failed_model_listing_exits_with_code_1(
+    args: Sequence[str], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    result = runner.invoke(manager_app, args)
+    assert result.exit_code == 1
+    assert "Could not fetch the model list" in result.output
 
 
 # ── search command ────────────────────────────────────────────────────────────
@@ -147,7 +170,9 @@ class TestInfoCommand:
     @patch("hellmholtz.cli.model_manager.BlabladorManager")
     def test_info_with_description(self, MockManager: MagicMock) -> None:
         mgr = MockManager.return_value
-        m = _make_model(description="A detailed description", context_length=None, max_output_tokens=None)
+        m = _make_model(
+            description="A detailed description", context_length=None, max_output_tokens=None
+        )
         mgr.get_model.return_value = m
         result = runner.invoke(manager_app, ["info", "m1"])
         assert result.exit_code == 0
@@ -199,7 +224,9 @@ class TestExportCommand:
         exporter.tool_name = "opencode"
         exporter.export.return_value = Path("/tmp/out.json")
         with patch("hellmholtz.cli.model_manager.get_exporter", return_value=exporter):
-            result = runner.invoke(manager_app, ["export", "opencode", "-m", "m1", "-o", "/tmp/out.json"])
+            result = runner.invoke(
+                manager_app, ["export", "opencode", "-m", "m1", "-o", "/tmp/out.json"]
+            )
         assert result.exit_code == 0
 
     @patch("hellmholtz.cli.model_manager.BlabladorManager")
@@ -264,4 +291,10 @@ class TestRegisterCommands:
         parent = typer.Typer()
         register_model_manager_commands(parent)
         commands = [cmd for cmd in parent.registered_commands if hasattr(cmd, "name")]
-        assert any("list" in str(cmd.name) or "manager" in str(cmd) for cmd in parent.registered_commands) or True
+        assert (
+            any(
+                "list" in str(cmd.name) or "manager" in str(cmd)
+                for cmd in parent.registered_commands
+            )
+            or True
+        )
