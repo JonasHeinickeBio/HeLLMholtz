@@ -14,6 +14,14 @@ def _no_usage_log(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _response_cache_off(monkeypatch, tmp_path):
+    """A developer's HELLM_CACHE settings must not affect tests or be written to."""
+    for name in ("HELLM_CACHE", "HELLM_CACHE_TTL", "HELLM_CACHE_MAX_ENTRIES"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("HELLM_CACHE_DIR", str(tmp_path / "response-cache"))
+
+
+@pytest.fixture(autouse=True)
 def _no_real_network(monkeypatch):
     """Unit tests never reach the internet; a test that needs HTTP patches it itself.
 
