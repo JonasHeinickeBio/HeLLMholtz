@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Science scores in the reports.** `scripts/build_dashboard.py --science FILE...` shows the
+  scores of `hellm lm-eval --output` in the dashboard, `reports/leaderboard.md` and the
+  performance pages. Output names with dots are no longer cut at the last dot.
 - **Science tasks for `hellm lm-eval`.** `hellm_pubmedqa`, `hellm_sciq` and the group
   `helmholtz_science` score short generated answers, so they run on chat APIs. New `--output`
   option writes JSON and markdown scores.
