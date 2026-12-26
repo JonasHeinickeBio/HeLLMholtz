@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+import logging
 import os
 from pathlib import Path
 
@@ -10,19 +11,79 @@ from hellmholtz.providers.blablador_api import DEFAULT_API_BASE
 USER_CONFIG_DIR = Path.home() / ".config" / "hellmholtz"
 USER_CONFIG_FILE = USER_CONFIG_DIR / ".env"
 
+# The project search does not go above a directory that holds one of these.
+_PROJECT_MARKERS = (".git", "pyproject.toml")
+
+logger = logging.getLogger(__name__)
+_loaded_env_files: list[Path] = []
+
+
+def find_project_env(start: Path | None = None) -> Path | None:
+    """Return the ``.env`` in *start* (default: working directory) or a parent.
+
+    The search ends at the home directory and at the first directory that has
+    ``.git`` or ``pyproject.toml``.
+    """
+    directory = (start or Path.cwd()).resolve()
+    home = Path.home().resolve()
+    for current in (directory, *directory.parents):
+        candidate = current / ".env"
+        if candidate.is_file():
+            return candidate
+        if current == home or any((current / marker).exists() for marker in _PROJECT_MARKERS):
+            break
+    return None
+
+
+def loaded_env_files() -> list[Path]:
+    """Return the ``.env`` files that were read, in the order they were read."""
+    return list(_loaded_env_files)
+
+
+def _project_env_path() -> Path | None:
+    """Return the project file: ``HELLM_ENV_FILE`` if set, else the search result."""
+    explicit = os.environ.get("HELLM_ENV_FILE")
+    try:
+        if not explicit:
+            return find_project_env()
+        path = Path(explicit).expanduser().absolute()
+        if path.is_file():
+            return path
+        logger.warning("HELLM_ENV_FILE: no file at %s", path)
+    except OSError as exc:
+        logger.warning("Could not look for the project .env (%s)", type(exc).__name__)
+    return None
+
+
+def _read_env_file(path: Path, *, override: bool) -> None:
+    try:
+        load_dotenv(path, override=override)
+    except (OSError, UnicodeDecodeError) as exc:
+        # The exception text can quote file content, so only its type is logged.
+        logger.warning("Could not read %s (%s)", path, type(exc).__name__)
+    else:
+        _loaded_env_files.append(path)
+
 
 def _load_user_config() -> None:
-    """Load user-level configuration if available."""
-    # Real (non-empty) environment variables take precedence over .env files,
-    # so remember them before the .env files get a chance to clobber them.
+    """Load the user and project ``.env`` files into the environment.
+
+    A value in the project file wins over the environment, which wins over the
+    user file.
+    """
+    _loaded_env_files.clear()
+    # The project file must not replace a set variable with an empty one, so
+    # remember the real values first.
     preexisting = {k: v for k, v in os.environ.items() if v}
 
     # First, try to load from user config directory
     if USER_CONFIG_FILE.exists():
-        load_dotenv(USER_CONFIG_FILE, override=False)
+        _read_env_file(USER_CONFIG_FILE, override=False)
 
     # Then load project-local .env with override=True so it replaces user config
-    load_dotenv(override=True)
+    project_env = _project_env_path()
+    if project_env:
+        _read_env_file(project_env, override=True)
 
     # Restore real environment values that a .env file replaced with an empty
     # one (e.g. a placeholder ``OPENAI_API_KEY=""`` must not wipe out a key

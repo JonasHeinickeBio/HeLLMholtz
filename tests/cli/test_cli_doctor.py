@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
@@ -88,6 +89,19 @@ class TestDoctorCLI:
         assert result.exit_code == 1
         assert "FAIL" in result.stdout
         assert "check(s) failed" in result.stdout
+
+    def test_lists_env_files_by_path(
+        self, runner: CliRunner, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        env_file = tmp_path / "[work]" / ".env"
+        env_file.parent.mkdir()
+        env_file.write_text("SOME_API_KEY=value-from-file\n")
+        monkeypatch.setattr("hellmholtz.core.config.get_settings", _settings)
+        monkeypatch.setattr("hellmholtz.core.config.loaded_env_files", lambda: [env_file])
+        _isolate(monkeypatch, _models_body("alias-fast"))
+        result = runner.invoke(app, ["doctor", "--skip-chat"])
+        assert str(env_file) in result.stdout.replace("\n", "")
+        assert "value-from-file" not in result.stdout
 
     def test_key_value_never_printed(
         self, runner: CliRunner, monkeypatch: pytest.MonkeyPatch

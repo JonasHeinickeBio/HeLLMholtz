@@ -4,6 +4,19 @@ HeLLMholtz supports both project-level and user-level configuration.
 
 ## Project-Level Configuration (`.env`)
 
+The project `.env` is looked for in the directory you run `hellm` in, then in its parents. The search
+stops at the first directory that contains `.git` or `pyproject.toml`, and at your home directory. A
+directory outside your home with neither marker is searched up to the filesystem root. Only the first
+`.env` found is read.
+
+Set `HELLM_ENV_FILE` to the path of a file to read that file instead of searching. An empty value
+leaves the search on.
+
+`hellm doctor` prints the path of each `.env` file that was read.
+
+The project file can set any variable, including the API address, and it wins over your shell and
+your user file. Check the `.env` of a directory you did not write before running `hellm` in it.
+
 Create a `.env` file in your project directory:
 
 ```bash
@@ -77,13 +90,16 @@ EOF
 
 ### Configuration Precedence
 
-Configuration is loaded in this order (later overrides earlier):
+For each variable the first of these that sets it wins:
 
-1. **System environment variables** (lowest priority)
-2. **User config** (`~/.config/hellmholtz/.env`)
-3. **Project-local `.env`** (highest priority)
+1. **Project `.env`** (highest priority)
+2. **Environment variables** of the shell
+3. **User config** (`~/.config/hellmholtz/.env`)
+4. **Defaults** in the code
 
-This allows you to set global defaults and override per-project.
+Empty values: an empty entry in the project `.env` does not replace a shell variable that has a
+value, but it does hide the value from the user config. A shell variable that is set but empty also
+hides the user config value.
 
 ## Configuration Variables
 
@@ -96,6 +112,7 @@ This allows you to set global defaults and override per-project.
 | `OPENAI_API_KEY` | OpenAI API key | No |
 | `ANTHROPIC_API_KEY` | Anthropic API key | No |
 | `GOOGLE_API_KEY` | Google API key | No |
+| `HELLM_ENV_FILE` | Path of the project `.env`; replaces the search | No |
 
 ## Verifying Configuration
 
