@@ -160,7 +160,6 @@ def run_benchmarks(  # noqa: C901
     prompts: Iterable[Prompt],
     *,
     system_prompt: str | None = None,
-    repeat: int = 1,
     results_dir: str = "results",
     max_concurrent: int = 1,
     temperatures: list[float] | None = None,
@@ -178,7 +177,6 @@ def run_benchmarks(  # noqa: C901
         models: Model identifiers to benchmark
         prompts: Prompts to test
         system_prompt: Optional system prompt to prepend
-        repeat: Number of times to repeat each model-prompt combination
         results_dir: Directory to save results
         max_concurrent: Parallel workers. Work is split into (model, prompt-chunk) units so
             slow models do not serialise the run; requests inside a unit stay sequential

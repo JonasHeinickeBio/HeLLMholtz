@@ -47,7 +47,8 @@ def register_benchmark_commands(app: typer.Typer) -> None:
             help=(
                 "Comma-separated model names "
                 "(e.g., 'openai:gpt-4o,anthropic:claude-3-haiku'). "
-                "If not specified, uses all available models"
+                "If not specified, uses AISUITE_DEFAULT_MODELS plus the "
+                "first three models Blablador lists"
             ),
         ),
         prompts_file: Path | None = PROMPTS_FILE_OPTION,

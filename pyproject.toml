@@ -191,8 +191,6 @@ paths = ["src"]
 [tool.vulture]
 paths = ["src/hellmholtz"]
 min_confidence = 80
-# `repeat`: run_benchmarks() accepts and ignores it; implement or remove it in its own change.
-ignore_names = ["repeat"]
 
 [tool.mypy]
 python_version = "3.12"

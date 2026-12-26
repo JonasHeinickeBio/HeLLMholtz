@@ -61,6 +61,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `generate_insights` returns an empty list for no results instead of raising, and the help of
+  `hellm bench --models` states which models are used without it.
 - `hellm models sync` produced an unimportable module (duplicate `available=False`),
   mis-indexed its edits, ignored `max_model_len`, wrote alias ids that never matched the API,
   and never re-enabled models that came back.
@@ -85,6 +87,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- The `repeat` argument of `run_benchmarks()`, which was accepted and ignored; use
+  `replications`.
 - Unused dev dependencies `isort` (ruff's `I` rules cover it), `types-redis` and `types-toml`.
 
 ## [0.6.7] - 2026-10-01
