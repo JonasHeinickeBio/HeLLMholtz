@@ -223,8 +223,9 @@ print(result.text)  # anonymized text
 print(result.entities)  # PII entities that were replaced
 print(result.validation.summary)  # leak validation summary
 
-# Anonymize a file; writes <stem>.anonymized<suffix> plus a JSON sidecar
-# (entities, mapping, validation) next to the output
+# Anonymize a file; writes <stem>.anonymized<suffix> and, next to it,
+# <stem>.anonymized<suffix>.mapping.json (entities, mapping, validation).
+# The mapping file contains the original values; do not share it.
 result = anonymize_file("notes/patient.md", write=True)
 
 # The entity mapping is reversible for authorized re-identification
@@ -305,7 +306,7 @@ Anonymize documents with the ShinrAI PII 1.3 model (default: `blablador:alias-an
 # Anonymize a file and print the anonymized text to stdout
 hellm anonymize notes/patient.md
 
-# Write the anonymized text next to the input (with JSON sidecar)
+# Write the anonymized text next to the input
 hellm anonymize notes/patient.md --write
 
 # Read from stdin and print the detected entity table

@@ -58,6 +58,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Anonymizer mapping file.** `anonymize_file(write=True)` and `anonymize_files()` now name it
+  `<output name>.mapping.json` (mode 0600). Before, a `.json` output was overwritten by it and held
+  the original values: check the `*.anonymized.json` files you already have. `anonymize_files()`
+  with `out_dir` now raises `ValueError` if two inputs share an output name.
+
 - `hellm models sync` produced an unimportable module (duplicate `available=False`),
   mis-indexed its edits, ignored `max_model_len`, wrote alias ids that never matched the API,
   and never re-enabled models that came back.
