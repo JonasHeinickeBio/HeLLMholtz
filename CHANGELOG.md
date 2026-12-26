@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `hellm proxy blablador:NAME` now reaches Blablador, also for a comma-separated list of models.
+  The model is exposed under its bare name, and `BLABLADOR_API_KEY` must be set.
+
 ### Added
 
 - **Informativeness weighting.** Prompts solved by (almost) every model count less (`4*p*(1-p)`, floor
