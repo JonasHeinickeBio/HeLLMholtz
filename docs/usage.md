@@ -177,7 +177,20 @@ hellm lm-eval blablador:alias-code helmholtz_science --limit 50 --output results
 ```
 
 `--output` writes `results/science.json` and `results/science.md` with one row per task and
-the group score.
+the group score. A trailing `.json` or `.md` in the name is dropped first, other dots are kept.
+
+To show the scores in the dashboard, `reports/leaderboard.md` and the generated
+[performance page](performance.md), pass the files to the dashboard build and then rebuild the
+docs pages:
+
+```bash
+python scripts/build_dashboard.py results/benchmark_X.judged.json \
+    --science results/science_*.json
+python scripts/build_docs.py
+```
+
+A new file replaces the stored scores of its own model and task. The scores are kept for later
+runs and do not change the benchmark score or rank.
 
 ### LiteLLM Proxy
 

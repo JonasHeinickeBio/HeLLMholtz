@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
 import json
 import logging
 from pathlib import Path
@@ -93,13 +94,21 @@ if lm_eval is not None:
                 return self._send(messages, stops, params)
 
 
-def write_results(results: dict[str, Any], model: str, output: Path) -> None:
+def write_results(
+    results: dict[str, Any], model: str, output: Path, limit: float | None = None
+) -> None:
     """Write the scores to `output` as .json and as a .md table."""
     scores = results["results"]
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.with_suffix(".json").write_text(
-        json.dumps({"model": model, "results": scores}, indent=2), encoding="utf-8"
-    )
+    # Model names contain dots, so only a .json or .md ending counts as a suffix.
+    name = output.name.removesuffix(".json").removesuffix(".md")
+    report = {
+        "model": model,
+        "date": datetime.now(UTC).strftime("%Y-%m-%d"),
+        "limit": limit,
+        "results": scores,
+    }
+    output.with_name(f"{name}.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     lines = [f"# lm-eval results: {model}", "", "| Task | Metric | Score |", "|---|---|---|"]
     for task, values in scores.items():
         for key, value in values.items():
@@ -108,7 +117,7 @@ def write_results(results: dict[str, Any], model: str, output: Path) -> None:
             if "," in key and not metric.endswith("_stderr"):
                 shown = f"{value:.4f}" if isinstance(value, float) else value
                 lines.append(f"| {task} | {metric} | {shown} |")
-    output.with_suffix(".md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    output.with_name(f"{name}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def run_lm_eval(
@@ -150,4 +159,4 @@ def run_lm_eval(
 
         print(make_table(results))
         if output:
-            write_results(results, model, output)
+            write_results(results, model, output, limit)
