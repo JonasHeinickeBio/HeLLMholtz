@@ -151,7 +151,11 @@ Run academic benchmarks (requires `[eval]` extra):
 hellm lm-eval openai:gpt-4o mmlu --limit 10
 ```
 
-Models served over an API also need `pip install "lm-eval[api]"`.
+A model written as `provider:model` (`blablador:`, `openai:`, `anthropic:`, `google:`,
+`ollama:`) is asked through the package's own client, with the same keys and base URLs as
+`hellm chat`. Requests to Blablador are spaced to stay within its rate limits. Such a model
+only runs tasks of type `generate_until`; a task that needs token probabilities stops with a
+message. Other names, such as `hf`, are passed to lm-eval unchanged.
 
 #### Science tasks
 
@@ -173,7 +177,7 @@ hellm lm-eval blablador:alias-code helmholtz_science --limit 50 --output results
 ```
 
 `--output` writes `results/science.json` and `results/science.md` with one row per task and
-the group score. `blablador:` models use `BLABLADOR_API_KEY` and `BLABLADOR_API_BASE`.
+the group score.
 
 ### LiteLLM Proxy
 
