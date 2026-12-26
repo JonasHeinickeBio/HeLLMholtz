@@ -10,7 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Usage log.** `HELLM_USAGE_LOG` records model, latency, token usage and outcome of every chat call
-  as JSON lines (off by default); `hellm usage summary` aggregates them per model (#8).
+  as JSON lines (off by default); `hellm usage summary` aggregates them per model (#8). Answers from the response cache are not
+  recorded (#72).
 - **Response cache.** Opt-in exact-match cache for `chat()` in a SQLite file (`HELLM_CACHE`,
   TTL and size limit), `cache=` per call, `hellm chat --no-cache` and `hellm cache stats|clear`.
 

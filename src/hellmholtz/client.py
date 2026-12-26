@@ -98,7 +98,6 @@ def _cache_lookup(
         return None, "", None
 
 
-@recorded("chat")
 def chat(
     model: str,
     messages: Sequence[Mapping[str, Any]],
@@ -126,6 +125,18 @@ def chat(
         logger.debug(f"Response for {model} served from the cache")
         return cached
 
+    text = _provider_chat(model, messages, **call_args)
+    if store is not None and text:
+        try:
+            store.set(key, text)
+        except (sqlite3.Error, OSError) as e:
+            logger.warning(f"Could not write the response cache {store.path}: {e}")
+    return text
+
+
+@recorded("chat")
+def _provider_chat(model: str, messages: Sequence[Mapping[str, Any]], **call_args: Any) -> str:
+    """The request part of :func:`chat`, apart so that cache hits are not recorded."""
     client, effective_model = ClientManager.get_client(model)
     logger.debug(f"Chat request to {model}: {messages}")
     try:
@@ -148,13 +159,7 @@ def chat(
 
     # Extract content - aisuite returns a standard response object
     content = response.choices[0].message.content
-    text = str(content) if content is not None else ""
-    if store is not None and text:
-        try:
-            store.set(key, text)
-        except (sqlite3.Error, OSError) as e:
-            logger.warning(f"Could not write the response cache {store.path}: {e}")
-    return text
+    return str(content) if content is not None else ""
 
 
 DEFAULT_REQUEST_TIMEOUT = float(os.environ.get("HELLM_REQUEST_TIMEOUT", "120"))

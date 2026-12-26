@@ -95,6 +95,15 @@ def test_failed_call_is_recorded_and_reraised(call, create: MagicMock, log: Path
     assert "SECRET" not in log.read_text()
 
 
+def test_cache_hit_is_not_recorded(create: MagicMock, log: Path) -> None:
+    first = chat("openai:m", MESSAGES, cache=True)
+    second = chat("openai:m", MESSAGES, cache=True)
+
+    assert second == first
+    create.assert_called_once()
+    assert len(_lines(log)) == 1
+
+
 def test_fallback_records_each_attempt_once(create: MagicMock, log: Path) -> None:
     create.side_effect = [RuntimeError("down"), _response()]
 
