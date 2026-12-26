@@ -13,7 +13,7 @@ from .exporters import (
     OpenCodeExporter,
     PiAgentExporter,
 )
-from .model_manager import BlabladorManager, Model, ModelConfig
+from .model_manager import BlabladorManager, Model, ModelConfig, ModelListError
 from .prompts import Message, Prompt
 
 __all__ = [
@@ -22,6 +22,7 @@ __all__ = [
     "BlabladorManager",
     "Model",
     "ModelConfig",
+    "ModelListError",
     "OpenCodeExporter",
     "ClaudeCodeExporter",
     "ContinueExporter",

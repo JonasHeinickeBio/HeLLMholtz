@@ -58,6 +58,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `hellm chat --max-tokens` was ignored unless `--fallback` was given.
+- `chat()` had no request timeout; it now uses `HELLM_REQUEST_TIMEOUT` (default 120 s) unless the
+  caller passes `timeout`.
+- `hellm manager` kept the cached model list forever. A list older than 24 hours is fetched again,
+  and a failed fetch exits with code 1 (`BlabladorManager.fetch_models` raises `ModelListError`).
 - `hellm models sync` produced an unimportable module (duplicate `available=False`),
   mis-indexed its edits, ignored `max_model_len`, wrote alias ids that never matched the API,
   and never re-enabled models that came back.

@@ -52,7 +52,12 @@ def register_chat_commands(app: typer.Typer) -> None:
                     typer.echo(f"[{model} failed, answered by {result.model}]", err=True)
                 typer.echo(result.text)
                 return
-            response = chat(model=model, messages=messages, temperature=temperature)
+            response = chat(
+                model=model,
+                messages=messages,
+                temperature=temperature,
+                max_tokens=max_tokens,
+            )
             typer.echo(response)
         except Exception as e:
             handle_error(e, "Chat error")

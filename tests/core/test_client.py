@@ -10,7 +10,7 @@ from unittest.mock import ANY, MagicMock, patch
 
 import pytest
 
-from hellmholtz.client import ClientManager, chat, chat_raw
+from hellmholtz.client import DEFAULT_REQUEST_TIMEOUT, ClientManager, chat, chat_raw
 
 
 class TestClientFunctions:
@@ -41,8 +41,27 @@ class TestClientFunctions:
 
         assert response == "Test response"
         mock_aisuite_client.chat.completions.create.assert_called_once_with(
-            model="openai:gpt-4o", messages=messages
+            model="openai:gpt-4o", messages=messages, timeout=ANY
         )
+
+    @pytest.mark.parametrize(
+        ("kwargs", "expected"), [({}, DEFAULT_REQUEST_TIMEOUT), ({"timeout": 3.0}, 3.0)]
+    )
+    @patch("hellmholtz.client.ai.Client")
+    def test_chat_request_timeout(
+        self,
+        mock_client_cls: MagicMock,
+        mock_aisuite_client: MagicMock,
+        kwargs: dict[str, float],
+        expected: float,
+    ) -> None:
+        """chat() applies the configured timeout unless the caller passes one."""
+        mock_client_cls.return_value = mock_aisuite_client
+        ClientManager._default_instance = None
+
+        chat("openai:gpt-4o", [{"role": "user", "content": "Hello"}], **kwargs)
+
+        assert mock_aisuite_client.chat.completions.create.call_args[1]["timeout"] == expected
 
     @patch("hellmholtz.client.ai.Client")
     def test_chat_with_different_models(
@@ -89,7 +108,7 @@ class TestClientFunctions:
 
         assert response == "Test response"
         mock_aisuite_client.chat.completions.create.assert_called_once_with(
-            model="openai:gpt-4o", messages=messages
+            model="openai:gpt-4o", messages=messages, timeout=ANY
         )
 
     @patch("hellmholtz.client.ai.Client")
@@ -123,7 +142,7 @@ class TestClientFunctions:
 
         assert response == "Test response"
         mock_aisuite_client.chat.completions.create.assert_called_once_with(
-            model="openai:gpt-4o", messages=messages
+            model="openai:gpt-4o", messages=messages, timeout=ANY
         )
 
     @patch("hellmholtz.client.ai.Client")
