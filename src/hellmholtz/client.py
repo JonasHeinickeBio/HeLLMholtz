@@ -2,9 +2,11 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 import logging
 import os
+import sqlite3
 from typing import Any
 
 import aisuite as ai
+from hellmholtz.core.cache import ResponseCache, cache_key
 from hellmholtz.core.config import get_settings
 from hellmholtz.core.logging_utils import failures_handled_downstream, log_failure, short
 from hellmholtz.core.usage import note_usage, recorded
@@ -73,18 +75,44 @@ class ClientManager:
         return cls._default_instance
 
 
-@recorded("chat")
+def _cache_lookup(
+    model: str,
+    messages: Sequence[Mapping[str, Any]],
+    call_args: Mapping[str, Any],
+    cache: bool | None,
+) -> tuple[ResponseCache | None, str, str | None]:
+    """Return ``(store, key, cached text)``; *store* is None if the call is not cached."""
+    if cache is False:
+        return None, "", None
+    settings = get_settings()
+    if not (cache or settings.cache_enabled):
+        return None, "", None
+    key = cache_key(model, messages, call_args)
+    if key is None:
+        return None, "", None
+    store = ResponseCache(settings.cache_dir, settings.cache_ttl, settings.cache_max_entries)
+    try:
+        return store, key, store.get(key)
+    except (sqlite3.Error, OSError) as e:
+        logger.warning(f"Could not read the response cache {store.path}: {e}")
+        return None, "", None
+
+
 def chat(
     model: str,
     messages: Sequence[Mapping[str, Any]],
     *,
     temperature: float | None = None,
     max_tokens: int | None = None,
+    cache: bool | None = None,
     **kwargs: Any,
 ) -> str:
-    """High-level helper that returns the model's text content as a string."""
-    client, effective_model = ClientManager.get_client(model)
+    """High-level helper that returns the model's text content as a string.
 
+    Args:
+        cache: ``None`` follows ``HELLM_CACHE``, ``True`` uses the response
+            cache for this call, ``False`` bypasses it.
+    """
     # Prepare kwargs
     call_args = kwargs.copy()
     if temperature is not None:
@@ -92,6 +120,24 @@ def chat(
     if max_tokens is not None:
         call_args["max_tokens"] = max_tokens
 
+    store, key, cached = _cache_lookup(model, messages, call_args, cache)
+    if cached is not None:
+        logger.debug(f"Response for {model} served from the cache")
+        return cached
+
+    text = _provider_chat(model, messages, **call_args)
+    if store is not None and text:
+        try:
+            store.set(key, text)
+        except (sqlite3.Error, OSError) as e:
+            logger.warning(f"Could not write the response cache {store.path}: {e}")
+    return text
+
+
+@recorded("chat")
+def _provider_chat(model: str, messages: Sequence[Mapping[str, Any]], **call_args: Any) -> str:
+    """The request part of :func:`chat`, apart so that cache hits are not recorded."""
+    client, effective_model = ClientManager.get_client(model)
     logger.debug(f"Chat request to {model}: {messages}")
     try:
         response = client.chat.completions.create(
@@ -126,6 +172,8 @@ def chat_raw(
     **kwargs: Any,
 ) -> Any:
     """Low-level call that returns the full aisuite response.
+
+    Never cached: the benchmark needs the whole response and real latencies.
 
     A per-request ``timeout`` (seconds) is applied unless the caller passes one;
     without it a stalled server connection blocks a worker for the SDK default of
@@ -361,6 +409,7 @@ def check_model_availability(model: str) -> bool:
             messages=test_messages,
             max_tokens=1,  # Minimal response
             temperature=0,  # Deterministic
+            cache=False,
         )
         logger.debug(f"Model {model} is available")
         return True

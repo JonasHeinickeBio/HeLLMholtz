@@ -108,7 +108,8 @@ Health Summary:
 ## Usage log
 
 Set `HELLM_USAGE_LOG` to a file path to append one JSON line per model request. It is off by
-default.
+default. An answer taken from the [response cache](usage.md#response-caching) is not a request and
+is not logged.
 
 ```bash
 export HELLM_USAGE_LOG=~/.local/state/hellmholtz/usage.jsonl

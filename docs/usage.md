@@ -218,6 +218,46 @@ if ollama.is_available():
 Any exception from a model moves on to the next one. If every model fails,
 `FallbackError` is raised with the per-model errors in `.attempts`.
 
+### Response Caching
+
+`chat()` can store answers in a SQLite file and return the stored text when the
+same request is made again. It is off by default.
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `HELLM_CACHE` | `1`, `true`, `yes` or `on` enables the cache | off |
+| `HELLM_CACHE_TTL` | Lifetime of an entry in seconds; `0` means no expiry | `86400` |
+| `HELLM_CACHE_MAX_ENTRIES` | Above this number the oldest entries are removed | `10000` |
+| `HELLM_CACHE_DIR` | Directory of the cache file | `$XDG_CACHE_HOME/hellmholtz`, else `~/.cache/hellmholtz` |
+
+A value that is not a valid number raises `ValueError`.
+
+```python
+chat("blablador:alias-fast", messages, cache=True)   # use it even if HELLM_CACHE is unset
+chat("blablador:alias-fast", messages, cache=False)  # skip it for this call
+```
+
+```bash
+hellm chat --model blablador:alias-fast --no-cache "Hello"
+hellm cache stats
+hellm cache clear
+```
+
+Two requests match when the model, the messages and the arguments such as
+`temperature` or `max_tokens` are identical; `timeout` is ignored. While an entry
+is cached, a model called with temperature above 0 keeps giving that one answer.
+The endpoint URL is not part of the key, so run `hellm cache clear` after
+pointing a model name at another server. The answers are stored unencrypted.
+
+`chat()`, `chat_with_fallback*()`, `ollama_chat()`, `hellm chat` and the MCP chat
+tools use the cache. These are never cached: `chat_raw()` (used by the
+benchmark), availability checks and monitoring, the anonymizer (its responses
+contain the original personal data), failed calls, empty answers, and calls with
+arguments that cannot be written as JSON.
+
+Semantic caching, which would also match similar but not identical requests, is
+not implemented.
+
 ### Token Limits
 
 Check token limits for models:
