@@ -173,8 +173,8 @@ def run_benchmarks(  # noqa: C901
     replications: int = 1,  # Number of times to run each configuration
     resume_from: Path | None = None,
     run_id: str | None = None,
+    save: bool = True,
     _partial_path: Path | None = None,
-    _save: bool = True,
     _resume: dict[tuple[str, str, float, int], BenchmarkResult] | None = None,
     _streaks: "_FailureStreaks | None" = None,
 ) -> list[BenchmarkResult]:
@@ -193,9 +193,11 @@ def run_benchmarks(  # noqa: C901
         replications: Number of times to replicate each test for statistical significance
         resume_from: Incremental ``.partial.jsonl`` from an interrupted run. Successful runs
             in it are reused instead of re-requested and new results are appended to the
-            same file; failed ones are retried.
+            same file; failed ones are retried. Judge verdicts stored in it are kept.
         run_id: Names the run in the result file name and in the usage records
             (default: the start time)
+        save: Write ``benchmark_<run_id>.json``. A caller that adds to the results
+            passes False and writes the file itself.
     """
 
     results = []
@@ -236,6 +238,7 @@ def run_benchmarks(  # noqa: C901
             replications=replications,
             partial_path=_partial_path,
             resume=resume,
+            save=save,
         )
 
     # Incremental recovery file: one JSON object per completed test, appended live so
@@ -263,7 +266,7 @@ def run_benchmarks(  # noqa: C901
 
     with tqdm(
         total=total_tests,
-        disable=not _save,
+        disable=_streaks is not None,  # one unit of a parallel run
         desc="Benchmarking",
         unit="test",
         bar_format=(
@@ -447,11 +450,7 @@ def run_benchmarks(  # noqa: C901
                         results.append(result)
 
                         # Append to the incremental recovery file immediately.
-                        try:
-                            with _PARTIAL_LOCK, open(partial_path, "a") as pf:
-                                pf.write(json.dumps(asdict(result)) + "\n")
-                        except OSError as save_exc:  # pragma: no cover - best effort
-                            logger.warning(f"Could not write incremental result: {save_exc}")
+                        append_partial(partial_path, result)
 
                         # Update statistics
                         stats["completed"] += 1
@@ -479,14 +478,24 @@ def run_benchmarks(  # noqa: C901
             logger.info(f"Completed testing {model}")
             stats["models_tested"].add(model)
 
-    if _save:
-        save_results(results, results_path, run_id)
+    if _streaks is None:
+        if save:
+            save_results(results, results_path, run_id)
         print_summary_stats(stats, results)
 
     return results
 
 
 _PARTIAL_LOCK = threading.Lock()
+
+
+def append_partial(path: Path, result: BenchmarkResult) -> None:
+    """Append one record to the incremental file; a later line replaces an earlier one."""
+    try:
+        with _PARTIAL_LOCK, open(path, "a") as f:
+            f.write(json.dumps(asdict(result)) + "\n")
+    except OSError as exc:  # pragma: no cover - best effort
+        logger.warning(f"Could not write incremental result to {path}: {exc}")
 
 
 def _terminate_last_line(path: Path) -> None:
@@ -500,7 +509,7 @@ def _terminate_last_line(path: Path) -> None:
 def _load_resume(path: Path) -> dict[tuple[str, str, float, int], BenchmarkResult]:
     """Successful runs of an interrupted benchmark, keyed by (model, prompt, temp, run)."""
     known = {f.name for f in fields(BenchmarkResult)}
-    reusable: dict[tuple[str, str, float, int], BenchmarkResult] = {}
+    latest: dict[tuple[str, str, float, int], dict[str, Any]] = {}
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
@@ -508,16 +517,18 @@ def _load_resume(path: Path) -> dict[tuple[str, str, float, int], BenchmarkResul
             data = json.loads(line)
         except json.JSONDecodeError:
             continue  # a torn last line from a killed process
-        if not data.get("success"):
-            continue
         key = (
             data["model"],
             data["prompt_id"],
             float(data.get("temperature") or 0.0),
             int(data.get("run_id") or 0),
         )
-        reusable[key] = BenchmarkResult(**{k: v for k, v in data.items() if k in known})
-    return reusable
+        latest[key] = data
+    return {
+        key: BenchmarkResult(**{k: v for k, v in data.items() if k in known})
+        for key, data in latest.items()
+        if data.get("success")
+    }
 
 
 def count_reasoning_tokens(response: Any) -> int | None:
@@ -604,6 +615,7 @@ def _run_parallel(
     replications: int,
     partial_path: Path | None = None,
     resume: dict[tuple[str, str, float, int], BenchmarkResult] | None = None,
+    save: bool = True,
 ) -> list[BenchmarkResult]:
     """Benchmark several models concurrently, sharing one results/partial file."""
     partial_path = partial_path or results_path / f"benchmark_{run_id}.partial.jsonl"
@@ -629,8 +641,8 @@ def _run_parallel(
             max_tokens=max_tokens,
             replications=replications,
             run_id=run_id,
+            save=False,
             _partial_path=partial_path,
-            _save=False,
             _resume=resume or {},
             _streaks=streaks,
         )
@@ -644,7 +656,8 @@ def _run_parallel(
     for model, n in done_models.items():
         logger.info(f"Finished {model}: {n} runs")
 
-    save_results(results, results_path, run_id)
+    if save:
+        save_results(results, results_path, run_id)
     stats: dict[str, Any] = {
         "total": len(results),
         "completed": len(results),
@@ -781,9 +794,11 @@ def save_results(results: list[BenchmarkResult], directory: Path, timestamp: str
     """
     filename = f"benchmark_{timestamp.replace(':', '-')}.json"
     filepath = directory / filename
+    tmp = directory / f"{filename}.tmp"
 
     data = [asdict(r) for r in results]
 
-    with open(filepath, "w") as f:
+    with open(tmp, "w") as f:
         json.dump(data, f, indent=2)
+    tmp.replace(filepath)
     logger.info(f"Results saved to {filepath}")

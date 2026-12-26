@@ -262,12 +262,15 @@ def evaluate_responses(
     checkpoint: Callable[[], None] | None = None,
     checkpoint_every: int = 25,
     run_id: str | None = None,
+    on_result: Callable[[BenchmarkResult], None] | None = None,
 ) -> list[BenchmarkResult]:
     """Judge benchmark results in place and recompute their final scores.
 
     ``judge_model`` may be one identifier, a comma-separated string or a list
     (a panel). Already-judged results are skipped, so the call is resumable.
     ``run_id`` names the benchmark run in the usage records of the judge requests.
+    ``on_result`` is called from the worker thread for each result as soon as it has
+    its verdict. An error or Ctrl-C drops the requests that have not started.
     """
     judges = (
         [j.strip() for j in judge_model.split(",") if j.strip()]
@@ -286,24 +289,32 @@ def evaluate_responses(
     ]
     logger.info("Judging %d results with panel %s", len(todo), judges)
 
-    def work(result: BenchmarkResult) -> tuple[BenchmarkResult, dict[str, Any] | None]:
-        return result, judge_panel(
+    def work(result: BenchmarkResult) -> bool:
+        panel = judge_panel(
             by_id[result.prompt_id], result.response_text or "", result.model, judges, run_id
         )
+        if panel is None:
+            return False
+        result.judge_spread = round(panel["spread"], 4)
+        result.rating = rating_from_score(panel["score"])
+        result.critique = panel["critique"]
+        result.judge_details = panel["verdicts"]
+        # Set last: a result with a judge_score counts as judged.
+        result.judge_score = round(panel["score"], 4)
+        result.final_score = final_score(result.auto_score, result.judge_score)
+        if on_result:
+            on_result(result)
+        return True
 
     done = 0
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        for fut in as_completed([pool.submit(work, r) for r in todo]):
-            result, panel = fut.result()
-            if panel is None:
-                continue
-            result.judge_score = round(panel["score"], 4)
-            result.judge_spread = round(panel["spread"], 4)
-            result.rating = rating_from_score(panel["score"])
-            result.critique = panel["critique"]
-            result.judge_details = panel["verdicts"]
-            result.final_score = final_score(result.auto_score, result.judge_score)
-            done += 1
-            if checkpoint and done % checkpoint_every == 0:
-                checkpoint()
+        try:
+            for fut in as_completed([pool.submit(work, r) for r in todo]):
+                if not fut.result():
+                    continue
+                done += 1
+                if checkpoint and done % checkpoint_every == 0:
+                    checkpoint()
+        finally:
+            pool.shutdown(cancel_futures=True)
     return results
