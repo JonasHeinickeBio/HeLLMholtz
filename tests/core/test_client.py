@@ -6,8 +6,11 @@ including unit tests for chat functions, ClientManager singleton,
 and integration tests for different providers.
 """
 
+from pathlib import Path
 from unittest.mock import ANY, MagicMock, patch
 
+import aisuite
+from aisuite.provider import ProviderFactory
 import pytest
 
 from hellmholtz.client import ClientManager, chat, chat_raw
@@ -209,3 +212,14 @@ class TestClientFunctions:
 
         with pytest.raises(Exception, match="API Error"):
             chat_raw("openai:gpt-4o", messages)
+
+
+def test_real_aisuite_is_used(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("BLABLADOR_API_KEY", "test-key")
+    monkeypatch.setenv("BLABLADOR_API_BASE", "http://127.0.0.1:9/v1")
+    monkeypatch.setattr(ClientManager, "_default_instance", None)
+
+    ClientManager.get_client("blablador:alias-fast")
+
+    assert "site-packages" in Path(aisuite.__file__).parts
+    assert "blablador" in ProviderFactory.get_supported_providers()

@@ -7,8 +7,8 @@ is resumable: judged records are checkpointed, and re-running skips them and ret
 failures. A judge never grades its own model.
 
 Usage:
-    .venv/bin/python -P scripts/run_llm_judge.py results/benchmark_X.partial.jsonl
-    .venv/bin/python -P scripts/run_llm_judge.py results/benchmark_X.json \
+    .venv/bin/python scripts/run_llm_judge.py results/benchmark_X.partial.jsonl
+    .venv/bin/python scripts/run_llm_judge.py results/benchmark_X.json \
         --judges blablador:alias-huge,blablador:alias-large --workers 8
 """
 

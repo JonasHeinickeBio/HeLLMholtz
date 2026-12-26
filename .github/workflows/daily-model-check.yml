@@ -83,9 +83,7 @@ jobs:
     - name: Test which models are up (one 5-token request each)
       if: steps.check-keys.outputs.keys_available == 'true'
       run: |
-        # -P keeps the repo root (which holds a test stub of `aisuite`) off sys.path,
-        # otherwise the stub shadows the real client and every request fails.
-        poetry run python -P -c "
+        poetry run python -c "
         from hellmholtz.monitoring import ModelAvailabilityMonitor
         ModelAvailabilityMonitor().check_all_models_automatically()
         import yaml

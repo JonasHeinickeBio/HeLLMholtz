@@ -95,21 +95,20 @@ workflow's `mode` input.
 
 ```bash
 # Everything available, 8 workers, judged by the default panel (~1 h)
-hellm bench --models "$(python -P scripts/select_models.py)" --all-prompts \
+hellm bench --models "$(python scripts/select_models.py)" --all-prompts \
   --temperatures 0.2 --replications 1 --max-tokens 4096 --concurrency 8 --evaluate-with default
 
 # Only models that appeared since the last committed models_status.yaml
-python -P scripts/select_models.py --new-since HEAD
+python scripts/select_models.py --new-since HEAD
 
 # Re-score and (re-)judge an existing results file; resumable, never self-judges
-python -P scripts/run_llm_judge.py results/benchmark_X.json --workers 4
+python scripts/run_llm_judge.py results/benchmark_X.json --workers 4
 
 # Rebuild dashboard, README leaderboard and history from a judged file
 python scripts/build_dashboard.py results/benchmark_X_evaluated.json
 ```
 
-`-P` keeps the repository root off `sys.path`: it contains a test stub of `aisuite` that would
-otherwise shadow the real client. Reasoning models need a generous `--max-tokens` (4096) or
+Reasoning models need a generous `--max-tokens` (4096) or
 they spend the budget thinking and return an empty answer. `HELLM_REQUEST_TIMEOUT` (default
 120 s) bounds each request.
 

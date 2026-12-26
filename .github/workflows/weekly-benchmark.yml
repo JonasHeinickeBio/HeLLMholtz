@@ -124,10 +124,8 @@ jobs:
     - name: Sync model registry and refresh availability
       if: steps.check-keys.outputs.keys_available == 'true'
       run: |
-        # -P keeps the repo root (which holds a test stub of `aisuite`) off sys.path,
-        # otherwise the stub shadows the real client and every request fails.
         poetry run hellm models sync || echo "model sync failed; continuing with the checked-in registry"
-        poetry run python -P -c "
+        poetry run python -c "
         from hellmholtz.monitoring import ModelAvailabilityMonitor
         ModelAvailabilityMonitor().check_all_models_automatically()
         print('Model status updated')
@@ -148,7 +146,7 @@ jobs:
         if [ -n "$MODELS" ]; then
           ARGS+=(--models "$MODELS")
         fi
-        SELECTED=$(poetry run python -P scripts/select_models.py "${ARGS[@]}")
+        SELECTED=$(poetry run python scripts/select_models.py "${ARGS[@]}")
         echo "selected=$SELECTED" >> $GITHUB_OUTPUT
         if [ -n "$SELECTED" ]; then echo "has_models=true" >> $GITHUB_OUTPUT; else echo "has_models=false" >> $GITHUB_OUTPUT; fi
 

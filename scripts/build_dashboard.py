@@ -11,7 +11,7 @@ reports/history.json        rolling per-run scores (trend lines, "new model" bad
 README.md                   section between the LEADERBOARD markers is rewritten
 
 Usage:
-    python -P scripts/build_dashboard.py results/benchmark_X.judged.json
+    python scripts/build_dashboard.py results/benchmark_X.judged.json
 """
 
 from __future__ import annotations

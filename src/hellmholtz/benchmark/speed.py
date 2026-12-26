@@ -69,7 +69,7 @@ def _open_stream(model: str, max_tokens: int) -> Any:
         if provider_key not in providers:
             from aisuite.provider import ProviderFactory
 
-            providers[provider_key] = ProviderFactory.create_provider(  # type: ignore[attr-defined]
+            providers[provider_key] = ProviderFactory.create_provider(
                 provider_key, dict(client.provider_configs.get(provider_key, {}))
             )
         return providers[provider_key].stream_chat(name, messages, **extra)
