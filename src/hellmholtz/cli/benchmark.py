@@ -3,6 +3,7 @@
 from datetime import datetime
 import logging
 from pathlib import Path
+import re
 
 import typer
 
@@ -32,7 +33,10 @@ OUTPUT_CHART_OPTION = typer.Option(
 )
 RESUME_OPTION = typer.Option(
     None,
-    help="Resume an interrupted run from its .partial.jsonl (successful runs are reused)",
+    help=(
+        "Resume an interrupted run from its .partial.jsonl "
+        "(successful answers and judge verdicts are reused)"
+    ),
 )
 
 
@@ -171,7 +175,7 @@ def _bench_impl(  # noqa: C901
     """Implementation for bench command."""
     from hellmholtz.benchmark import run_benchmarks
     from hellmholtz.benchmark.prompts import get_all_prompts, get_prompts_by_category
-    from hellmholtz.benchmark.runner import save_results
+    from hellmholtz.benchmark.runner import append_partial, save_results
     from hellmholtz.cli.common import load_prompts_from_file, parse_tasks
 
     try:
@@ -243,7 +247,11 @@ def _bench_impl(  # noqa: C901
         typer.echo(f"Estimated time: ~{total_tests * 3 // 60} minutes (assuming 3s per test)")
 
         # Run benchmarks
-        run_id = datetime.now().isoformat().replace(":", "-")
+        # A resumed run keeps its name, so it ends with one result file.
+        named = re.fullmatch(r"benchmark_(.+)\.partial\.jsonl", resume.name) if resume else None
+        run_id = named[1] if named else datetime.now().isoformat().replace(":", "-")
+        results_path = Path("results")
+        partial_path = resume or results_path / f"benchmark_{run_id}.partial.jsonl"
         results = run_benchmarks(
             model_list,
             prompts,
@@ -254,6 +262,7 @@ def _bench_impl(  # noqa: C901
             max_concurrent=concurrency,
             resume_from=resume,
             run_id=run_id,
+            save=False,
         )
 
         if speed_probe:
@@ -264,8 +273,6 @@ def _bench_impl(  # noqa: C901
             results = [*results, *probes]
 
         # Evaluate if requested
-        timestamp = datetime.now().isoformat()
-        results_path = Path("results")
         if evaluate_with:
             from hellmholtz.benchmark.evaluator import DEFAULT_JUDGES, evaluate_responses
 
@@ -281,17 +288,28 @@ def _bench_impl(  # noqa: C901
                 typer.echo(f"⚠️  Judge model '{j}' is not available; dropping it.", err=True)
             if not usable:
                 typer.echo("⚠️  No judge available. Saving results without judge scores.", err=True)
-                save_results(results, results_path, timestamp)
             else:
                 typer.echo(f"\nJudging results with panel: {', '.join(usable)}")
-                results = evaluate_responses(
-                    results, usable, prompts, workers=judge_workers, run_id=run_id
-                )
+                try:
+                    results = evaluate_responses(
+                        results,
+                        usable,
+                        prompts,
+                        workers=judge_workers,
+                        run_id=run_id,
+                        on_result=lambda r: append_partial(partial_path, r),
+                    )
+                except BaseException:
+                    save_results(results, results_path, run_id)
+                    typer.echo(
+                        "Judging stopped. To continue, repeat the command with "
+                        f"--resume {partial_path}",
+                        err=True,
+                    )
+                    raise
                 judged = sum(r.judge_score is not None for r in results)
                 typer.echo(f"✅ Evaluation completed: {judged} responses judged")
-                save_results(results, results_path, f"{timestamp}_evaluated")
-        else:
-            save_results(results, results_path, timestamp)
+        save_results(results, results_path, run_id)
 
         typer.echo("\nBenchmarks completed! Results saved to results/ directory")
         typer.echo("Use 'hellm report <results_file>' to generate detailed reports")

@@ -169,7 +169,8 @@ jobs:
         poetry run hellm bench --models "$SELECTED" $PROMPT_FLAG --temperatures 0.2 \
           --replications 1 --max-tokens 4096 --concurrency 6 --evaluate-with default
 
-        NEWEST=$(ls -t results/benchmark_*_evaluated.json | head -n 1)
+        NEWEST=$(ls -t results/benchmark_*.json | head -n 1)
+        jq -e 'any(.[]; .judge_score != null)' "$NEWEST" > /dev/null || { echo "::error::No judge verdicts in $NEWEST"; exit 1; }
         echo "results=$NEWEST" >> $GITHUB_OUTPUT
 
     - name: Build dashboard, leaderboard and history

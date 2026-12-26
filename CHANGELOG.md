@@ -74,6 +74,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `hellm bench` writes one `benchmark_*.json` per run instead of two, and judge verdicts are saved
+  as they arrive, so `--resume` only asks the judge for the missing ones (#79).
 - Runtime dependencies and extras now live in `[project]` metadata (PEP 621), so published
   extras carry real version constraints (`hellmholtz[proxy]` used to install any `litellm`).
   `httpx`, which the code imports directly, is now a declared runtime dependency.
