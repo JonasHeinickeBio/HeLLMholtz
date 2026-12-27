@@ -14,6 +14,27 @@ Chat with an LLM directly from the terminal:
 hellm chat --model openai:gpt-4o "Explain quantum computing in one sentence."
 ```
 
+### JSON Output from a Schema
+
+`--json-schema` reads a JSON Schema file and prints an answer that matches it:
+
+```json
+{
+  "title": "city",
+  "type": "object",
+  "properties": {"name": {"type": "string"}, "population": {"type": "integer"}},
+  "required": ["name", "population"],
+  "additionalProperties": false
+}
+```
+
+```bash
+hellm chat --model openai:gpt-4o --json-schema city.json "Largest city in Germany?"
+```
+
+The option cannot be combined with `--fallback`. See
+[Structured Output](#structured-output) for the modes and what gets validated.
+
 ### Ollama and Fallback
 
 Use a local [Ollama](https://ollama.com) server directly, or as a safety net when a hosted
@@ -43,7 +64,7 @@ A leading provider prefix always wins (any provider aisuite supports, such as `g
 List available models from the Blablador API:
 
 ```bash
-hellm models
+hellm models available
 ```
 
 ### Monitor Models
@@ -52,13 +73,10 @@ Monitor model availability and test accessibility:
 
 ```bash
 # Basic monitoring
-hellm monitor
+hellm models monitor
 
 # Test actual model accessibility
-hellm monitor --test-accessibility
-
-# Check configuration consistency
-hellm monitor --check-config
+hellm models monitor --test-accessibility
 ```
 
 ### Benchmarking
@@ -204,7 +222,7 @@ hellm prompts run explain-term --model openai:gpt-4o --var term=entropy \
 Measure the throughput (tokens/sec) of a model. Results include both token counts and timing information:
 
 ```bash
-hellm bench-throughput --model ollama:llama3.2
+hellm bench-throughput ollama:llama3.2
 ```
 
 The throughput benchmark now tracks:
@@ -217,7 +235,7 @@ The throughput benchmark now tracks:
 Generate a Markdown report from benchmark results:
 
 ```bash
-hellm report --input-file results/benchmark_20241214_120000.json --output-file report.md
+hellm report results/benchmark_20241214_120000.json --output report.md
 ```
 
 ### LM Evaluation Harness
@@ -225,8 +243,32 @@ hellm report --input-file results/benchmark_20241214_120000.json --output-file r
 Run academic benchmarks (requires `[eval]` extra):
 
 ```bash
-hellm lm-eval --model openai:gpt-4o --tasks mmlu --limit 10
+hellm lm-eval openai:gpt-4o mmlu --limit 10
 ```
+
+Models served over an API also need `pip install "lm-eval[api]"`.
+
+#### Science tasks
+
+The package ships two tasks and a group that runs both:
+
+| Name | Data | Answer |
+| ---- | ---- | ------ |
+| `hellm_pubmedqa` | PubMedQA, 1000 expert-labelled biomedical questions | yes, no or maybe |
+| `hellm_sciq` | SciQ test split, 1000 science questions | letter A to D |
+| `helmholtz_science` | both | unweighted mean of the two scores |
+
+lm-eval's own `pubmedqa` and `sciq` tasks compare log-likelihoods of the answer options,
+which chat-completion APIs such as Blablador do not return. These variants ask the model to
+write a short answer, extract it with a regular expression and score exact match. Their
+scores are therefore not comparable with published log-likelihood results.
+
+```bash
+hellm lm-eval blablador:alias-code helmholtz_science --limit 50 --output results/science
+```
+
+`--output` writes `results/science.json` and `results/science.md` with one row per task and
+the group score. `blablador:` models use `BLABLADOR_API_KEY` and `BLABLADOR_API_BASE`.
 
 ### LiteLLM Proxy
 
@@ -267,6 +309,57 @@ response = chat("openai:gpt-4o", [{"role": "user", "content": "Hello!"}])
 print(response)
 ```
 
+### Structured Output
+
+`chat_structured` returns a validated Pydantic instance, or the parsed JSON if the
+schema is a dict.
+
+```python
+from pydantic import BaseModel, ConfigDict
+
+from hellmholtz.core.structured import StructuredOutputError, chat_structured
+
+
+class City(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    population: int
+
+
+try:
+    city = chat_structured(
+        "openai:gpt-4o",
+        [{"role": "user", "content": "Largest city in Germany?"}],
+        City,
+        max_tokens=500,
+    )
+    print(city.name, city.population)
+except StructuredOutputError as e:
+    print(e, e.raw_text)
+```
+
+| `mode` | Request |
+| ------ | ------- |
+| `auto` (default) | `json_schema`; repeated once in `prompt` mode if the server rejects `response_format` with HTTP 400 or 422 |
+| `json_schema` | `response_format` with the schema and `strict: true` |
+| `json_object` | `response_format` `json_object`, schema added to the system message |
+| `prompt` | schema added to the system message, no `response_format` |
+
+Whether `json_schema` is supported depends on the provider and on the model behind it.
+OpenAI's strict mode requires `additionalProperties: false` and every property listed as
+required (`extra="forbid"` and no defaults in Pydantic); other schemas are rejected, and
+`auto` then uses `prompt` mode. A server that ignores `response_format` never sees the
+schema, and Anthropic models do not accept the argument; pass `mode="prompt"` for those.
+
+The answer must be a JSON document, optionally inside a Markdown code fence. An invalid
+answer is sent back with the error up to `max_retries` times (default 1), after which
+`StructuredOutputError` is raised. An answer cut off by the token limit raises it at once.
+
+Pydantic schemas are validated with `model_validate`. Dict schemas are validated in full
+only if the `jsonschema` package is installed (it is not a dependency of HeLLMholtz);
+without it, only that the answer is a JSON object with the top-level `required` keys.
+
 ### Ollama and Fallback
 
 ```python
@@ -294,6 +387,46 @@ if ollama.is_available():
 
 Any exception from a model moves on to the next one. If every model fails,
 `FallbackError` is raised with the per-model errors in `.attempts`.
+
+### Response Caching
+
+`chat()` can store answers in a SQLite file and return the stored text when the
+same request is made again. It is off by default.
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `HELLM_CACHE` | `1`, `true`, `yes` or `on` enables the cache | off |
+| `HELLM_CACHE_TTL` | Lifetime of an entry in seconds; `0` means no expiry | `86400` |
+| `HELLM_CACHE_MAX_ENTRIES` | Above this number the oldest entries are removed | `10000` |
+| `HELLM_CACHE_DIR` | Directory of the cache file | `$XDG_CACHE_HOME/hellmholtz`, else `~/.cache/hellmholtz` |
+
+A value that is not a valid number raises `ValueError`.
+
+```python
+chat("blablador:alias-fast", messages, cache=True)   # use it even if HELLM_CACHE is unset
+chat("blablador:alias-fast", messages, cache=False)  # skip it for this call
+```
+
+```bash
+hellm chat --model blablador:alias-fast --no-cache "Hello"
+hellm cache stats
+hellm cache clear
+```
+
+Two requests match when the model, the messages and the arguments such as
+`temperature` or `max_tokens` are identical; `timeout` is ignored. While an entry
+is cached, a model called with temperature above 0 keeps giving that one answer.
+The endpoint URL is not part of the key, so run `hellm cache clear` after
+pointing a model name at another server. The answers are stored unencrypted.
+
+`chat()`, `chat_with_fallback*()`, `ollama_chat()`, `hellm chat` and the MCP chat
+tools use the cache. These are never cached: `chat_raw()` (used by the
+benchmark), availability checks and monitoring, the anonymizer (its responses
+contain the original personal data), failed calls, empty answers, and calls with
+arguments that cannot be written as JSON.
+
+Semantic caching, which would also match similar but not identical requests, is
+not implemented.
 
 ### Token Limits
 
