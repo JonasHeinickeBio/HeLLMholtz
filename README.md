@@ -167,6 +167,8 @@ See [Configuration Guide](docs/configuration.md) for more details.
 What changed recently: the [open change set](docs/progress/change-set-2026-12-25.md) explains the draft pull requests #58 to #70 with diagrams.
 Nothing described there is available until its pull request is merged.
 
+How the parts fit together and what is planned next: [Architecture](docs/ARCHITECTURE.md).
+
 ## Usage
 
 ### Python API
