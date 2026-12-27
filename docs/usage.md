@@ -44,9 +44,10 @@ hellm chat-interactive --model openai:gpt-4o
 hellm chat-interactive --model openai:gpt-4o --session thesis --system "Answer briefly."
 ```
 
-Options: `--session NAME`, `--system TEXT`, `--temperature` (default `0.7`), `--max-tokens`
-and `--plain`. Answers are rendered as Markdown with highlighted code blocks; with `--plain`,
-or when output is not a terminal, they are printed as raw text.
+Options: `--session NAME`, `--system TEXT`, `--temperature` (default `0.7`), `--max-tokens`,
+`--plain` and `--no-cache` (skip the [response cache](#response-caching)). Answers are
+rendered as Markdown with highlighted code blocks; with `--plain`, or when output is not a
+terminal, they are printed as raw text.
 
 **Multi-line input.** End a line with a backslash to continue on the next one, or type a
 line containing only `"""`, then your text, then `"""` again. Ctrl-C cancels the current
@@ -268,6 +269,7 @@ hellm prompts run explain-term --model openai:gpt-4o --var term=entropy \
 ```
 
 `show` prints the unrendered messages, the variables, the hash and all versions.
+`run --no-cache` skips the [response cache](#response-caching).
 
 ### Throughput Benchmarking
 
