@@ -50,6 +50,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Usage log.** `HELLM_USAGE_LOG` records model, latency, token usage and outcome of every chat call
   as JSON lines (off by default); `hellm usage summary` aggregates them per model (#8).
 
+- **Retries in `chat()`.** Rate limits, model restarts and lost connections are retried, waiting
+  at most `HELLM_MAX_RETRY_WAIT` seconds (default 30, `0` turns retries off). A longer
+  `Retry-After` raises an error that names the wait. The benchmark's retry code moved to
+  `core/retry.py`.
+
 - **Informativeness weighting.** Prompts solved by (almost) every model count less (`4*p*(1-p)`, floor
   0.15); the unweighted mean is kept as `raw_score`.
 
@@ -107,7 +112,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `<output name>.mapping.json` (mode 0600). Before, a `.json` output was overwritten by it and held
   the original values: check the `*.anonymized.json` files you already have. `anonymize_files()`
   with `out_dir` now raises `ValueError` if two inputs share an output name.
-
+- `hellm chat --max-tokens` was ignored unless `--fallback` was given.
+- `chat()` had no request timeout; it now uses `HELLM_REQUEST_TIMEOUT` (default 120 s) unless the
+  caller passes `timeout`.
+- `hellm manager` kept the cached model list forever. A list older than 24 hours is fetched again,
+  and a failed fetch exits with code 1 (`BlabladorManager.fetch_models` raises `ModelListError`).
 - `hellm models sync` produced an unimportable module (duplicate `available=False`),
   mis-indexed its edits, ignored `max_model_len`, wrote alias ids that never matched the API,
   and never re-enabled models that came back.
