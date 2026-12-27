@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Leftovers.** `hellm doctor` names `hellm setup setup`. README and docs show
+  `AISUITE_DEFAULT_MODELS` comma-separated, `docs/publishing.md` names the jobs of `publish.yml`,
+  and the `doc8` and `sphinx` steps, dead report links, an outdated PDF guide and
+  `.github/actionlint.yaml` are gone.
+
 - **Scheduled workflows.** The daily and weekly workflows publish generated files through one
   pull request (`automation/generated-updates`) instead of pushing to `main`, which the
   repository ruleset rejects. The weekly run checks the API key first, fails when no judged
