@@ -117,11 +117,21 @@ def test_sciq_extraction(response: str, expected: str | None) -> None:
 def test_write_results(tmp_path: Path) -> None:
     write_results({"results": SCORES}, "openai:m", tmp_path / "out" / "scores")
     data = json.loads((tmp_path / "out" / "scores.json").read_text())
-    assert data == {"model": "openai:m", "results": SCORES}
+    assert data.pop("date")
+    assert data == {"model": "openai:m", "limit": None, "results": SCORES}
     table = (tmp_path / "out" / "scores.md").read_text()
     assert "| hellm_pubmedqa | exact_match | 0.5000 |" in table
     assert "| helmholtz_science | exact_match | 0.6250 |" in table
     assert "stderr" not in table
+
+
+@pytest.mark.parametrize("name", ["science_a-4.1-x", "science_a-4.1-x.json", "science_a-4.1-x.md"])
+def test_output_name_with_dots(tmp_path: Path, name: str) -> None:
+    write_results({"results": SCORES}, "openai:m", tmp_path / name)
+    assert sorted(p.name for p in tmp_path.iterdir()) == [
+        "science_a-4.1-x.json",
+        "science_a-4.1-x.md",
+    ]
 
 
 def test_run_lm_eval_registers_tasks_and_writes_output(tmp_path: Path) -> None:
