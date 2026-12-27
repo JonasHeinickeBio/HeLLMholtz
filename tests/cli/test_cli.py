@@ -227,7 +227,7 @@ class TestCLI:
         result = runner.invoke(app, ["lm-eval", "openai:gpt-4o", "arc_easy,arc_challenge"])
 
         assert result.exit_code == 0
-        mock_run_lm_eval.assert_called_once_with("openai:gpt-4o", ["arc_easy", "arc_challenge"], num_fewshot=None, limit=None)
+        mock_run_lm_eval.assert_called_once_with("openai:gpt-4o", ["arc_easy", "arc_challenge"], num_fewshot=None, limit=None, output=None)
 
     @patch("hellmholtz.integrations.litellm.start_proxy")
     def test_proxy_command(self, mock_start_proxy: MagicMock, runner: CliRunner) -> None:
