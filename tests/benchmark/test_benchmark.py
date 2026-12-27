@@ -460,7 +460,8 @@ class TestBenchmarkRunner:
 
         # Import and call the function that writes results
         from hellmholtz.benchmark.runner import save_results
-        save_results(results, Path("results"), "benchmark_test")
+        with patch.object(Path, "replace"):  # nothing was written: open() is mocked
+            save_results(results, Path("results"), "benchmark_test")
 
         # Assert that json.dump was called with the expected data
         mock_json_dump.assert_called_once()

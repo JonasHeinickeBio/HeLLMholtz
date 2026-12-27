@@ -10,9 +10,12 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-# Mock lm_eval before importing the integration module
-sys.modules["lm_eval"] = MagicMock()
-sys.modules["lm_eval.utils"] = MagicMock()
+# Mock lm_eval, if it is not installed, before importing the integration module
+try:
+    import lm_eval  # noqa: F401
+except ImportError:
+    sys.modules["lm_eval"] = MagicMock()
+    sys.modules["lm_eval.utils"] = MagicMock()
 
 from hellmholtz.integrations.litellm import start_proxy
 from hellmholtz.integrations.lm_eval import run_lm_eval
@@ -26,94 +29,41 @@ class TestLmEvalIntegration:
         with patch("hellmholtz.integrations.lm_eval.lm_eval", None), pytest.raises(SystemExit):
             run_lm_eval("openai:gpt-4o", ["mmlu"])
 
-    def test_run_lm_eval_basic_functionality(self) -> None:
-        """Test basic LM evaluation run."""
-        mock_simple_eval = MagicMock()
-        mock_simple_eval.return_value = {"results": {"mmlu": {"acc": 0.85}}}
+    @pytest.mark.parametrize(
+        ("model", "tasks"),
+        [
+            ("openai:gpt-4o", ["mmlu"]),
+            ("anthropic:claude-3-sonnet-20240229", ["mmlu", "hellaswag", "winogrande"]),
+            ("google:gemini-pro", ["mmlu"]),
+            ("ollama:llama3", []),
+        ],
+    )
+    def test_run_lm_eval_uses_adapter(self, model: str, tasks: list[str]) -> None:
+        """A provider model is handed to lm-eval as the package's adapter."""
+        evaluate = MagicMock(return_value=None)
 
-        with patch("hellmholtz.integrations.lm_eval.simple_evaluate", mock_simple_eval), patch("hellmholtz.integrations.lm_eval.lm_eval", MagicMock()):
-            run_lm_eval("openai:gpt-4o", ["mmlu"])
+        with (
+            patch("hellmholtz.integrations.lm_eval.lm_eval", MagicMock()),
+            patch("hellmholtz.integrations.lm_eval.simple_evaluate", evaluate),
+            patch("hellmholtz.integrations.lm_eval.HellmLM", create=True) as adapter,
+        ):
+            run_lm_eval(model, tasks)
 
-            mock_simple_eval.assert_called_once()
-            call_kwargs = mock_simple_eval.call_args[1]
+        adapter.assert_called_once_with(model)
+        assert evaluate.call_args.kwargs["model"] is adapter.return_value
+        assert evaluate.call_args.kwargs["tasks"] == tasks
 
-            assert call_kwargs["model"] == "openai-chat-completions"
-            assert call_kwargs["model_args"] == "model=gpt-4o"
-            assert "mmlu" in call_kwargs["tasks"]
+    def test_run_lm_eval_without_provider(self) -> None:
+        """A name without a provider is passed to lm-eval unchanged."""
+        evaluate = MagicMock(return_value=None)
 
-    def test_run_lm_eval_multiple_tasks(self) -> None:
-        """Test LM evaluation with multiple tasks."""
-        mock_simple_eval = MagicMock()
-        mock_simple_eval.return_value = {
-            "results": {"mmlu": {"acc": 0.8}, "hellaswag": {"acc": 0.75}}
-        }
+        with (
+            patch("hellmholtz.integrations.lm_eval.lm_eval", MagicMock()),
+            patch("hellmholtz.integrations.lm_eval.simple_evaluate", evaluate),
+        ):
+            run_lm_eval("hf", ["mmlu"])
 
-        with patch("hellmholtz.integrations.lm_eval.simple_evaluate", mock_simple_eval), patch("hellmholtz.integrations.lm_eval.lm_eval", MagicMock()):
-            tasks = ["mmlu", "hellaswag", "winogrande"]
-            run_lm_eval("anthropic:claude-3-sonnet-20240229", tasks)
-
-            mock_simple_eval.assert_called_once()
-            call_kwargs = mock_simple_eval.call_args[1]
-
-            assert call_kwargs["model"] == "openai-chat-completions"
-            assert call_kwargs["model_args"] == "model=claude-3-sonnet-20240229"
-            for task in tasks:
-                assert task in call_kwargs["tasks"]
-
-    def test_run_lm_eval_different_providers(self) -> None:
-        """Test LM evaluation with different model providers."""
-        test_cases = [
-            ("openai:gpt-4o", "openai-chat-completions", "model=gpt-4o"),
-            (
-                "anthropic:claude-3-sonnet-20240229",
-                "openai-chat-completions",
-                "model=claude-3-sonnet-20240229",
-            ),
-            ("google:gemini-pro", "openai-chat-completions", "model=gemini-pro"),
-            ("ollama:llama3", "openai-chat-completions", "model=llama3"),
-        ]
-
-        for model_spec, expected_model, expected_args in test_cases:
-            mock_simple_eval = MagicMock()
-            mock_simple_eval.return_value = {"results": {"mmlu": {"acc": 0.8}}}
-
-            with patch("hellmholtz.integrations.lm_eval.simple_evaluate", mock_simple_eval):
-                with patch("hellmholtz.integrations.lm_eval.lm_eval", MagicMock()):
-                    run_lm_eval(model_spec, ["mmlu"])
-
-                    call_kwargs = mock_simple_eval.call_args[1]
-                    assert call_kwargs["model"] == expected_model
-                    assert call_kwargs["model_args"] == expected_args
-
-    def test_run_lm_eval_with_custom_args(self) -> None:
-        """Test LM evaluation with custom arguments."""
-        mock_simple_eval = MagicMock()
-        mock_simple_eval.return_value = {"results": {"mmlu": {"acc": 0.8}}}
-
-        with patch("hellmholtz.integrations.lm_eval.simple_evaluate", mock_simple_eval):
-            with patch("hellmholtz.integrations.lm_eval.lm_eval", MagicMock()):
-                # Note: Current implementation doesn't support custom args easily
-                # This test documents current behavior
-                run_lm_eval("openai:gpt-4o", ["mmlu"])
-
-                call_kwargs = mock_simple_eval.call_args[1]
-                # Verify that basic required args are present
-                assert "model" in call_kwargs
-                assert "model_args" in call_kwargs
-                assert "tasks" in call_kwargs
-
-    def test_run_lm_eval_empty_tasks(self) -> None:
-        """Test LM evaluation with empty task list."""
-        mock_simple_eval = MagicMock()
-        mock_simple_eval.return_value = {"results": {}}
-
-        with patch("hellmholtz.integrations.lm_eval.simple_evaluate", mock_simple_eval):
-            with patch("hellmholtz.integrations.lm_eval.lm_eval", MagicMock()):
-                run_lm_eval("openai:gpt-4o", [])
-
-                mock_simple_eval.assert_called_once()
-                call_kwargs = mock_simple_eval.call_args[1]
-                assert call_kwargs["tasks"] == []
+        assert evaluate.call_args.kwargs["model"] == "hf"
 
 
 class TestLiteLLMIntegration:
