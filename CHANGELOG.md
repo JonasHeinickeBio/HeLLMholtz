@@ -25,6 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Structured output.** `hellmholtz.core.structured.chat_structured` returns an answer validated
   against a Pydantic model or a JSON Schema, and `hellm chat --json-schema PATH` does the same
   from the command line.
+
+- **Science tasks for `hellm lm-eval`.** `hellm_pubmedqa`, `hellm_sciq` and the group
+  `helmholtz_science` score short generated answers, so they run on chat APIs. New `--output`
+  option writes JSON and markdown scores. `blablador:` models now call the Blablador endpoint.
+
 - **Informativeness weighting.** Prompts solved by (almost) every model count less (`4*p*(1-p)`, floor
   0.15); the unweighted mean is kept as `raw_score`.
 
