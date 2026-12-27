@@ -2,7 +2,7 @@
 
 ## Blablador Models
 
-The following models are available via the Helmholtz Blablador API. You can list them dynamically using `hellm models`.
+The following models are available via the Helmholtz Blablador API. You can list them dynamically using `hellm models available`.
 
 ### Token Limits
 
