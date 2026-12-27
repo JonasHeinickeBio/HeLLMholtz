@@ -57,7 +57,9 @@ class TestStaticChecks:
         assert "abcdefgh" not in result.detail
 
     def test_credentials_missing(self) -> None:
-        assert not dg.check_credentials(None).ok
+        result = dg.check_credentials(None)
+        assert not result.ok
+        assert "hellm setup setup" in result.detail
 
 
 class TestCheckModelAvailable:
