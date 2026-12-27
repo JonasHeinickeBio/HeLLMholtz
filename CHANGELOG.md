@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   pull request (`automation/generated-updates`) instead of pushing to `main`, which the
   repository ruleset rejects. The weekly run checks the API key first, fails when no judged
   results were produced, and comments on the open failure issue instead of opening a new one.
+- `hellm proxy blablador:NAME` now reaches Blablador, also for a comma-separated list of models.
+  The model is exposed under its bare name, and `BLABLADOR_API_KEY` must be set.
 
 ### Added
 
