@@ -41,6 +41,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   accepts multi-line input, renders Markdown with highlighted code and has slash commands
   (`/help`, `/clear`, `/save`, `/config`, `/model`, `/system`, `/history`, `/sessions`, `/exit`) (#9).
 
+- **Local models.** `hellm ollama pull`, `rm` and `show`, and `hellm bench --local` to benchmark
+  the installed Ollama models. Charts keep the tag in Ollama model names.
+
 - **Informativeness weighting.** Prompts solved by (almost) every model count less (`4*p*(1-p)`, floor
   0.15); the unweighted mean is kept as `raw_score`.
 
