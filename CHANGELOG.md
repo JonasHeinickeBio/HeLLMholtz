@@ -47,6 +47,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Usage log.** `HELLM_USAGE_LOG` records model, latency, token usage and outcome of every chat call
   as JSON lines (off by default); `hellm usage summary` aggregates them per model (#8).
 
+- **Retries in `chat()`.** Rate limits, model restarts and lost connections are retried, waiting
+  at most `HELLM_MAX_RETRY_WAIT` seconds (default 30, `0` turns retries off). A longer
+  `Retry-After` raises an error that names the wait. The benchmark's retry code moved to
+  `core/retry.py`.
+
 - **Informativeness weighting.** Prompts solved by (almost) every model count less (`4*p*(1-p)`, floor
   0.15); the unweighted mean is kept as `raw_score`.
 
