@@ -5,7 +5,6 @@ from datetime import datetime
 import json
 import logging
 from pathlib import Path
-import random
 import re
 import threading
 import time
@@ -18,59 +17,10 @@ from hellmholtz.benchmark.pacing import cool_down, wait_turn
 from hellmholtz.benchmark.scoring import final_score
 from hellmholtz.client import chat_raw
 from hellmholtz.core.prompts import Prompt
+from hellmholtz.core.retry import retry_with_backoff
+from hellmholtz.core.usage import usage_context
 
 logger = logging.getLogger(__name__)
-
-
-def _is_retryable_error(error: Exception) -> bool:
-    """Check if an error is retryable (transient network/server issues)."""
-    error_str = str(error).lower()
-    # Retry on common transient errors
-    retryable_patterns = [
-        "502",
-        "proxy error",
-        "bad gateway",
-        "503",
-        "service unavailable",
-        "504",
-        "gateway timeout",
-        "500",
-        "internal server error",
-        "connection",
-        "timeout",
-        "network",
-        "rate limit",
-        "429",
-    ]
-    return any(pattern in error_str for pattern in retryable_patterns)
-
-
-def _is_rate_limited(error: Exception) -> bool:
-    text = str(error).lower()
-    return "429" in text or "too many requests" in text or "rate limit" in text
-
-
-def _is_model_unavailable(error: Exception) -> bool:
-    text = str(error).lower()
-    return "503" in text or "temporarily unavailable" in text or "service unavailable" in text
-
-
-def _retry_after_seconds(error: BaseException) -> float | None:
-    """Seconds the API asked us to wait (``Retry-After``), searching the exception chain."""
-    seen: set[int] = set()
-    err: BaseException | None = error
-    while err is not None and id(err) not in seen:
-        seen.add(id(err))
-        headers = getattr(getattr(err, "response", None), "headers", None)
-        value = headers.get("retry-after") if headers is not None else None
-        try:
-            if value is not None:
-                return max(0.0, float(value))
-        except (TypeError, ValueError):
-            pass
-        err = err.__cause__ or err.__context__
-    match = re.search(r"retry[- ]after\D{0,3}(\d+(?:\.\d+)?)", str(error), re.IGNORECASE)
-    return float(match.group(1)) if match else None
 
 
 def _retry_with_backoff(
@@ -81,47 +31,15 @@ def _retry_with_backoff(
     backoff_factor: float = 2.0,
     model: str | None = None,
 ) -> Any:
-    """Retry a function with exponential backoff for retryable errors.
-
-    Rate limiting (HTTP 429) gets two extra attempts and waits as long as the API asks
-    (``Retry-After``). Blablador throttles the model for 60 s after a first violation and
-    120 s after each further one, so without the header the wait is 61 s, then 121 s:
-    retrying sooner only extends the lockout. A 503 means the model is being restarted: it gets
-    two extra attempts with waits of 10, 30 and 90 s. With ``model`` the lockout is also reported
-    to the pacing gate, so the other workers of that model wait it out as well.
-    """
-    attempt = 0
-    while True:
-        try:
-            return func()
-        except Exception as e:
-            limited = _is_rate_limited(e)
-            unavailable = not limited and _is_model_unavailable(e)
-            budget = max_retries + (2 if limited or unavailable else 0)
-
-            if limited:
-                asked = _retry_after_seconds(e)
-                delay = min(asked + 1.0, 180.0) if asked else (61.0 if attempt == 0 else 121.0)
-            elif unavailable:
-                # The model is restarting; a few seconds of backoff would only burn the budget.
-                delay = min(10.0 * 3**attempt, 90.0)
-            else:
-                delay = min(base_delay * (backoff_factor**attempt), max_delay)
-            jitter = random.uniform(0.1, 1.0) * delay * 0.1  # nosec: non-cryptographic jitter
-            total_delay = delay + jitter
-            # Report every 429, also the one that exhausts the budget: the lockout is real
-            # and the next prompt or worker must not send into it.
-            if limited and model:
-                cool_down(model, total_delay)
-            if attempt >= budget or not _is_retryable_error(e):
-                raise e
-
-            logger.warning(
-                f"Attempt {attempt + 1}/{budget + 1} failed with retryable error: "
-                f"{str(e)[:200]}. Retrying in {total_delay:.1f}s..."
-            )
-            time.sleep(total_delay)
-            attempt += 1
+    """:func:`retry_with_backoff`, reporting a 429 of ``model`` to the pacing gate."""
+    return retry_with_backoff(
+        func,
+        max_retries,
+        base_delay,
+        max_delay,
+        backoff_factor,
+        on_rate_limit=(lambda seconds: cool_down(model, seconds)) if model else None,
+    )
 
 
 @dataclass
@@ -160,15 +78,15 @@ def run_benchmarks(  # noqa: C901
     prompts: Iterable[Prompt],
     *,
     system_prompt: str | None = None,
-    repeat: int = 1,
     results_dir: str = "results",
     max_concurrent: int = 1,
     temperatures: list[float] | None = None,
     max_tokens: int | None = None,
     replications: int = 1,  # Number of times to run each configuration
     resume_from: Path | None = None,
+    run_id: str | None = None,
+    save: bool = True,
     _partial_path: Path | None = None,
-    _save: bool = True,
     _resume: dict[tuple[str, str, float, int], BenchmarkResult] | None = None,
     _streaks: "_FailureStreaks | None" = None,
 ) -> list[BenchmarkResult]:
@@ -178,7 +96,6 @@ def run_benchmarks(  # noqa: C901
         models: Model identifiers to benchmark
         prompts: Prompts to test
         system_prompt: Optional system prompt to prepend
-        repeat: Number of times to repeat each model-prompt combination
         results_dir: Directory to save results
         max_concurrent: Parallel workers. Work is split into (model, prompt-chunk) units so
             slow models do not serialise the run; requests inside a unit stay sequential
@@ -187,7 +104,11 @@ def run_benchmarks(  # noqa: C901
         replications: Number of times to replicate each test for statistical significance
         resume_from: Incremental ``.partial.jsonl`` from an interrupted run. Successful runs
             in it are reused instead of re-requested and new results are appended to the
-            same file; failed ones are retried.
+            same file; failed ones are retried. Judge verdicts stored in it are kept.
+        run_id: Names the run in the result file name and in the usage records
+            (default: the start time)
+        save: Write ``benchmark_<run_id>.json``. A caller that adds to the results
+            passes False and writes the file itself.
     """
 
     results = []
@@ -203,6 +124,9 @@ def run_benchmarks(  # noqa: C901
     results_path.mkdir(parents=True, exist_ok=True)
 
     timestamp = datetime.now().isoformat()
+    run_id = run_id or timestamp.replace(":", "-")
+    if Path(run_id).name != run_id:
+        raise ValueError(f"run_id must not contain a path separator: {run_id!r}")
 
     if resume_from is not None and _resume is None:
         _resume = _load_resume(resume_from)
@@ -218,19 +142,19 @@ def run_benchmarks(  # noqa: C901
             system_prompt=system_prompt,
             results_path=results_path,
             timestamp=timestamp,
+            run_id=run_id,
             max_concurrent=max_concurrent,
             temperatures=temperatures,
             max_tokens=max_tokens,
             replications=replications,
             partial_path=_partial_path,
             resume=resume,
+            save=save,
         )
 
     # Incremental recovery file: one JSON object per completed test, appended live so
     # an interrupted run keeps everything completed so far.
-    partial_path = _partial_path or (
-        results_path / f"benchmark_{timestamp.replace(':', '-')}.partial.jsonl"
-    )
+    partial_path = _partial_path or results_path / f"benchmark_{run_id}.partial.jsonl"
     total_tests = len(model_list) * len(prompt_list) * len(temperatures) * replications
 
     logger.info(
@@ -253,7 +177,7 @@ def run_benchmarks(  # noqa: C901
 
     with tqdm(
         total=total_tests,
-        disable=not _save,
+        disable=_streaks is not None,  # one unit of a parallel run
         desc="Benchmarking",
         unit="test",
         bar_format=(
@@ -343,9 +267,12 @@ def run_benchmarks(  # noqa: C901
                                 waited[0] += wait_turn(m)
                                 return chat_raw(model=m, messages=msg, **kw)
 
-                            response = _retry_with_backoff(
-                                _make_api_call, max_retries=3, model=model
-                            )
+                            with usage_context(
+                                run_id=run_id, prompt_id=prompt_id, role="benchmark"
+                            ):
+                                response = _retry_with_backoff(
+                                    _make_api_call, max_retries=3, model=model
+                                )
                             success = True
 
                             if response.choices and len(response.choices) > 0:
@@ -434,11 +361,7 @@ def run_benchmarks(  # noqa: C901
                         results.append(result)
 
                         # Append to the incremental recovery file immediately.
-                        try:
-                            with _PARTIAL_LOCK, open(partial_path, "a") as pf:
-                                pf.write(json.dumps(asdict(result)) + "\n")
-                        except OSError as save_exc:  # pragma: no cover - best effort
-                            logger.warning(f"Could not write incremental result: {save_exc}")
+                        append_partial(partial_path, result)
 
                         # Update statistics
                         stats["completed"] += 1
@@ -466,14 +389,24 @@ def run_benchmarks(  # noqa: C901
             logger.info(f"Completed testing {model}")
             stats["models_tested"].add(model)
 
-    if _save:
-        save_results(results, results_path, timestamp)
+    if _streaks is None:
+        if save:
+            save_results(results, results_path, run_id)
         print_summary_stats(stats, results)
 
     return results
 
 
 _PARTIAL_LOCK = threading.Lock()
+
+
+def append_partial(path: Path, result: BenchmarkResult) -> None:
+    """Append one record to the incremental file; a later line replaces an earlier one."""
+    try:
+        with _PARTIAL_LOCK, open(path, "a") as f:
+            f.write(json.dumps(asdict(result)) + "\n")
+    except OSError as exc:  # pragma: no cover - best effort
+        logger.warning(f"Could not write incremental result to {path}: {exc}")
 
 
 def _terminate_last_line(path: Path) -> None:
@@ -487,7 +420,7 @@ def _terminate_last_line(path: Path) -> None:
 def _load_resume(path: Path) -> dict[tuple[str, str, float, int], BenchmarkResult]:
     """Successful runs of an interrupted benchmark, keyed by (model, prompt, temp, run)."""
     known = {f.name for f in fields(BenchmarkResult)}
-    reusable: dict[tuple[str, str, float, int], BenchmarkResult] = {}
+    latest: dict[tuple[str, str, float, int], dict[str, Any]] = {}
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
@@ -495,16 +428,18 @@ def _load_resume(path: Path) -> dict[tuple[str, str, float, int], BenchmarkResul
             data = json.loads(line)
         except json.JSONDecodeError:
             continue  # a torn last line from a killed process
-        if not data.get("success"):
-            continue
         key = (
             data["model"],
             data["prompt_id"],
             float(data.get("temperature") or 0.0),
             int(data.get("run_id") or 0),
         )
-        reusable[key] = BenchmarkResult(**{k: v for k, v in data.items() if k in known})
-    return reusable
+        latest[key] = data
+    return {
+        key: BenchmarkResult(**{k: v for k, v in data.items() if k in known})
+        for key, data in latest.items()
+        if data.get("success")
+    }
 
 
 def count_reasoning_tokens(response: Any) -> int | None:
@@ -584,17 +519,17 @@ def _run_parallel(
     system_prompt: str | None,
     results_path: Path,
     timestamp: str,
+    run_id: str,
     max_concurrent: int,
     temperatures: list[float],
     max_tokens: int | None,
     replications: int,
     partial_path: Path | None = None,
     resume: dict[tuple[str, str, float, int], BenchmarkResult] | None = None,
+    save: bool = True,
 ) -> list[BenchmarkResult]:
     """Benchmark several models concurrently, sharing one results/partial file."""
-    partial_path = partial_path or (
-        results_path / f"benchmark_{timestamp.replace(':', '-')}.partial.jsonl"
-    )
+    partial_path = partial_path or results_path / f"benchmark_{run_id}.partial.jsonl"
     logger.info(f"Running {len(model_list)} models with {max_concurrent} parallel workers")
 
     # Work units are (model, every k-th prompt): a slow reasoning model is spread over
@@ -616,8 +551,9 @@ def _run_parallel(
             temperatures=temperatures,
             max_tokens=max_tokens,
             replications=replications,
+            run_id=run_id,
+            save=False,
             _partial_path=partial_path,
-            _save=False,
             _resume=resume or {},
             _streaks=streaks,
         )
@@ -631,7 +567,8 @@ def _run_parallel(
     for model, n in done_models.items():
         logger.info(f"Finished {model}: {n} runs")
 
-    save_results(results, results_path, timestamp)
+    if save:
+        save_results(results, results_path, run_id)
     stats: dict[str, Any] = {
         "total": len(results),
         "completed": len(results),
@@ -768,9 +705,11 @@ def save_results(results: list[BenchmarkResult], directory: Path, timestamp: str
     """
     filename = f"benchmark_{timestamp.replace(':', '-')}.json"
     filepath = directory / filename
+    tmp = directory / f"{filename}.tmp"
 
     data = [asdict(r) for r in results]
 
-    with open(filepath, "w") as f:
+    with open(tmp, "w") as f:
         json.dump(data, f, indent=2)
+    tmp.replace(filepath)
     logger.info(f"Results saved to {filepath}")

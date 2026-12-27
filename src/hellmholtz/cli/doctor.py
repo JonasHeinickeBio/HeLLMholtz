@@ -33,7 +33,7 @@ def _render(results: list[CheckResult]) -> int:
             failures += 1
     if failures:
         console.print(
-            f"\n[red]{failures} check(s) failed.[/] Run [bold]hellm setup[/] to configure."
+            f"\n[red]{failures} check(s) failed.[/] Run [bold]hellm setup setup[/] to configure."
         )
         return 1
     if any(not r.ok for r in results):

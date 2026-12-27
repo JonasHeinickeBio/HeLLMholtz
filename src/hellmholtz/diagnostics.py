@@ -145,7 +145,7 @@ def check_credentials(api_key: str | None) -> CheckResult:
     if api_key:
         return CheckResult("credentials", True, f"API key set ({_mask(api_key)})")
     return CheckResult(
-        "credentials", False, "no API key (set BLABLADOR_API_KEY or run: hellm setup)"
+        "credentials", False, "no API key (set BLABLADOR_API_KEY or run: hellm setup setup)"
     )
 
 
