@@ -19,7 +19,8 @@ try:
     from lm_eval.api.model import LM
     from lm_eval.api.registry import register_model
 except ImportError:
-    lm_eval = None
+    # Both names stay defined, so callers and test patches work without the `eval` extra.
+    lm_eval = simple_evaluate = None
 
 
 logger = logging.getLogger(__name__)
