@@ -97,6 +97,9 @@ def register_prompts_commands(app: typer.Typer) -> None:  # noqa: C901
         temperature: float | None = typer.Option(None, help="Sampling temperature"),
         max_tokens: int | None = MAX_TOKENS_OPTION,
         directory: Path | None = DIR_OPTION,
+        no_cache: bool = typer.Option(
+            False, "--no-cache", help="Do not read or write the response cache"
+        ),
     ) -> None:
         """Render a prompt, send it to a model and print the answer."""
         from hellmholtz.client import chat
@@ -104,7 +107,13 @@ def register_prompts_commands(app: typer.Typer) -> None:  # noqa: C901
         variables = parse_variables(var)
         try:
             messages = PromptRegistry(directory).get(ref).render(**variables)
-            answer = chat(model, messages, temperature=temperature, max_tokens=max_tokens)
+            answer = chat(
+                model,
+                messages,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                cache=False if no_cache else None,
+            )
         except Exception as e:
             handle_error(e, "Prompt run failed")
         typer.echo(answer)

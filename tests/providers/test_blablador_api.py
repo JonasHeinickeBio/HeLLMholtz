@@ -1,8 +1,10 @@
 """Blablador API facts: endpoints, rate-limit buckets, model kinds, retry hints."""
 
+from types import SimpleNamespace
+
 import pytest
 
-from hellmholtz.benchmark.runner import _retry_after_seconds
+from hellmholtz.core.retry import retry_after_seconds as _retry_after_seconds
 from hellmholtz.providers.blablador_api import (
     DEFAULT_API_BASE,
     anthropic_base_url,
@@ -227,10 +229,11 @@ def test_retry_reports_the_429_that_exhausts_the_budget(monkeypatch):
 
 def test_a_503_waits_for_the_model_restart(monkeypatch):
     from hellmholtz.benchmark import runner
+    from hellmholtz.core import retry
 
     slept: list[float] = []
     monkeypatch.setattr(runner.time, "sleep", slept.append)
-    monkeypatch.setattr(runner.random, "uniform", lambda a, b: 0.0)
+    monkeypatch.setattr(retry.random, "uniform", lambda a, b: 0.0)
     errors = [Exception("503 Model 'x' is temporarily unavailable")] * 3
 
     def fn():
@@ -257,7 +260,9 @@ def test_judges_are_asked_in_parallel_and_never_judge_themselves(monkeypatch):
 
     monkeypatch.setattr(evaluator, "judge_one", fake_judge_one)
     monkeypatch.setattr(evaluator, "judge_score", lambda v: 80.0 if v["judge"] == "a" else 60.0)
-    out = evaluator.judge_panel(None, "text", "blablador:self", ["a", "b", "blablador:self"])
+    out = evaluator.judge_panel(
+        SimpleNamespace(id="p"), "text", "blablador:self", ["a", "b", "blablador:self"]
+    )
     assert sorted(asked) == ["a", "b"]
     assert out["score"] == 70.0 and out["spread"] == 20.0
     assert [v["judge"] for v in out["verdicts"]] == ["a", "b"]

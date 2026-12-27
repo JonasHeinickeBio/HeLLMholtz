@@ -265,3 +265,19 @@ class TestAnalyzeImpl:
         html = tmp_path / "analysis.html"
         _analyze_impl(rf, html)
         mock_analyze.assert_called_once_with(str(rf), str(html))
+
+
+@patch("hellmholtz.client.check_model_availability", return_value=True)
+@patch("hellmholtz.benchmark.runner.save_results")
+@patch("hellmholtz.benchmark.evaluator.evaluate_responses", return_value=[])
+@patch("hellmholtz.benchmark.speed.probe_models", return_value=[])
+@patch("hellmholtz.benchmark.run_benchmarks", return_value=[])
+def test_bench_passes_one_run_id_to_runner_probe_and_judges(run, probe, judge, _save, _available):
+    _bench_impl(
+        models="openai:m", prompts_file=None, prompts_category=None, all_prompts=False,
+        temperatures="0.1", max_tokens=None, replications=1, evaluate_with="openai:judge",
+        system_prompt=None,
+    )
+
+    run_ids = {mock.call_args.kwargs["run_id"] for mock in (run, probe, judge)}
+    assert len(run_ids) == 1 and None not in run_ids
