@@ -43,8 +43,9 @@ repos:
         args: ["--maxkb=2000"]  # adjust 2000 to your preferred max size in kilobytes
       - id: check-merge-conflict
       - id: check-yaml
+        # lm-eval task files use its !function tag.
         # Its mermaid fence needs a !!python/name tag.
-        exclude: ^mkdocs\.yml$
+        exclude: ^(mkdocs\.yml$|src/hellmholtz/integrations/lm_eval_tasks/)
       - id: check-json
       - id: check-case-conflict
       - id: check-toml
