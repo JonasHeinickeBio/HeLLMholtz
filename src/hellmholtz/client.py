@@ -120,6 +120,7 @@ def chat(
         call_args["temperature"] = temperature
     if max_tokens is not None:
         call_args["max_tokens"] = max_tokens
+    call_args.setdefault("timeout", DEFAULT_REQUEST_TIMEOUT)
 
     store, key, cached = _cache_lookup(model, messages, call_args, cache)
     if cached is not None:
