@@ -20,7 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   vulture and config validation (lock file, YAML/JSON/TOML syntax, actionlint).
 
 - **Response cache.** Opt-in exact-match cache for `chat()` in a SQLite file (`HELLM_CACHE`,
-  TTL and size limit), `cache=` per call, `hellm chat --no-cache` and `hellm cache stats|clear`.
+  TTL and size limit), `cache=` per call, `hellm chat --no-cache` and `hellm cache stats|clear`. `hellm chat-interactive` and
+  `hellm prompts run` take `--no-cache` too.
 
 - **Structured output.** `hellmholtz.core.structured.chat_structured` returns an answer validated
   against a Pydantic model or a JSON Schema, and `hellm chat --json-schema PATH` does the same
