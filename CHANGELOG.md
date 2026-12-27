@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Response cache.** Opt-in exact-match cache for `chat()` in a SQLite file (`HELLM_CACHE`,
   TTL and size limit), `cache=` per call, `hellm chat --no-cache` and `hellm cache stats|clear`.
 
+- **Structured output.** `hellmholtz.core.structured.chat_structured` returns an answer validated
+  against a Pydantic model or a JSON Schema, and `hellm chat --json-schema PATH` does the same
+  from the command line.
 - **Informativeness weighting.** Prompts solved by (almost) every model count less (`4*p*(1-p)`, floor
   0.15); the unweighted mean is kept as `raw_score`.
 
