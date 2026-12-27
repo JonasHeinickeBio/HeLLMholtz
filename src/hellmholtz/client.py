@@ -2,12 +2,15 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 import logging
 import os
+import sqlite3
 from typing import Any
 
 import aisuite as ai
+from hellmholtz.core.cache import ResponseCache, cache_key
 from hellmholtz.core.config import get_settings
 from hellmholtz.core.logging_utils import failures_handled_downstream, log_failure, short
 from hellmholtz.core.retry import call_with_retry
+from hellmholtz.core.usage import note_usage, recorded
 from hellmholtz.providers import ollama
 from hellmholtz.providers.blablador_config import get_model_by_name
 
@@ -18,6 +21,7 @@ class ClientManager:
     """Lazy singleton for aisuite Client."""
 
     _default_instance: ai.Client | None = None
+    _built_instance: ai.Client | None = None
     _single_attempt_instance: ai.Client | None = None
 
     @classmethod
@@ -69,7 +73,7 @@ class ClientManager:
             }
             if settings.ollama_base_url:
                 config["ollama"] = {"base_url": settings.ollama_base_url}
-            cls._default_instance = ai.Client(provider_configs=config)
+            cls._default_instance = cls._built_instance = ai.Client(provider_configs=config)
             cls._single_attempt_instance = None
             logger.info("Initialized aisuite Client with Blablador provider")
         return cls._default_instance
@@ -81,7 +85,8 @@ class ClientManager:
         Any other client is returned as it is. Used where the caller retries itself, so
         that the two kinds of wait do not add up.
         """
-        if client is not cls._default_instance:
+        # A client put into _default_instance from outside has no config to rebuild from.
+        if client is not cls._default_instance or client is not cls._built_instance:
             return client
         if cls._single_attempt_instance is None:
             configs = {name: dict(config) for name, config in client.provider_configs.items()}
@@ -91,22 +96,48 @@ class ClientManager:
         return cls._single_attempt_instance
 
 
+def _cache_lookup(
+    model: str,
+    messages: Sequence[Mapping[str, Any]],
+    call_args: Mapping[str, Any],
+    cache: bool | None,
+) -> tuple[ResponseCache | None, str, str | None]:
+    """Return ``(store, key, cached text)``; *store* is None if the call is not cached."""
+    if cache is False:
+        return None, "", None
+    settings = get_settings()
+    if not (cache or settings.cache_enabled):
+        return None, "", None
+    key = cache_key(model, messages, call_args)
+    if key is None:
+        return None, "", None
+    store = ResponseCache(settings.cache_dir, settings.cache_ttl, settings.cache_max_entries)
+    try:
+        return store, key, store.get(key)
+    except (sqlite3.Error, OSError) as e:
+        logger.warning(f"Could not read the response cache {store.path}: {e}")
+        return None, "", None
+
+
+@recorded("chat")
 def chat(
     model: str,
     messages: Sequence[Mapping[str, Any]],
     *,
     temperature: float | None = None,
     max_tokens: int | None = None,
+    cache: bool | None = None,
     **kwargs: Any,
 ) -> str:
     """High-level helper that returns the model's text content as a string.
 
     Rate limits, model restarts and lost connections are retried, waiting at most
     ``HELLM_MAX_RETRY_WAIT`` seconds (default 30, ``0`` turns retries off) in total.
-    """
-    client, effective_model = ClientManager.get_client(model)
-    client = ClientManager.without_sdk_retries(client)
 
+    Args:
+        cache: ``None`` follows ``HELLM_CACHE``, ``True`` uses the response
+            cache for this call, ``False`` bypasses it.
+    """
     # Prepare kwargs
     call_args = kwargs.copy()
     if temperature is not None:
@@ -115,6 +146,13 @@ def chat(
         call_args["max_tokens"] = max_tokens
     call_args.setdefault("timeout", DEFAULT_REQUEST_TIMEOUT)
 
+    store, key, cached = _cache_lookup(model, messages, call_args, cache)
+    if cached is not None:
+        logger.debug(f"Response for {model} served from the cache")
+        return cached
+
+    client, effective_model = ClientManager.get_client(model)
+    client = ClientManager.without_sdk_retries(client)
     logger.debug(f"Chat request to {model}: {messages}")
     try:
         # Failed attempts are reported by on_wait; the final failure is logged below.
@@ -132,6 +170,7 @@ def chat(
 
         # Log token usage if available
         if hasattr(response, "usage") and response.usage:
+            note_usage(response.usage)
             logger.debug(
                 f"Token usage for {model}: "
                 f"prompt={response.usage.prompt_tokens}, "
@@ -144,18 +183,27 @@ def chat(
 
     # Extract content - aisuite returns a standard response object
     content = response.choices[0].message.content
-    return str(content) if content is not None else ""
+    text = str(content) if content is not None else ""
+    if store is not None and text:
+        try:
+            store.set(key, text)
+        except (sqlite3.Error, OSError) as e:
+            logger.warning(f"Could not write the response cache {store.path}: {e}")
+    return text
 
 
 DEFAULT_REQUEST_TIMEOUT = float(os.environ.get("HELLM_REQUEST_TIMEOUT", "120"))
 
 
+@recorded("chat_raw")
 def chat_raw(
     model: str,
     messages: Sequence[Mapping[str, Any]],
     **kwargs: Any,
 ) -> Any:
     """Low-level call that returns the full aisuite response.
+
+    Never cached: the benchmark needs the whole response and real latencies.
 
     A per-request ``timeout`` (seconds) is applied unless the caller passes one;
     without it a stalled server connection blocks a worker for the SDK default of
@@ -391,6 +439,7 @@ def check_model_availability(model: str) -> bool:
             messages=test_messages,
             max_tokens=1,  # Minimal response
             temperature=0,  # Deterministic
+            cache=False,
         )
         logger.debug(f"Model {model} is available")
         return True

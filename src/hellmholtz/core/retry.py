@@ -87,13 +87,11 @@ def retry_with_backoff(
     two extra attempts with waits of 10, 30 and 90 s. ``on_rate_limit`` receives the length of
     every lockout, so that other workers of the same model can wait it out as well.
     """
-    last_exception = None
     attempt = 0
     while True:
         try:
             return func()
         except Exception as e:
-            last_exception = e
             limited = is_rate_limited(e)
             unavailable = not limited and is_model_unavailable(e)
             budget = max_retries + (2 if limited or unavailable else 0)
@@ -121,8 +119,6 @@ def retry_with_backoff(
             )
             time.sleep(total_delay)
             attempt += 1
-
-    raise last_exception  # pragma: no cover
 
 
 class RetryWaitExceeded(LLMError):
