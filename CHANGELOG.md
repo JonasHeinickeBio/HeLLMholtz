@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **CI checks on pull requests.** `quality.yml` runs ruff, mypy, pytest with coverage, pip-audit,
   vulture and config validation (lock file, YAML/JSON/TOML syntax, actionlint).
 
+- **Response cache.** Opt-in exact-match cache for `chat()` in a SQLite file (`HELLM_CACHE`,
+  TTL and size limit), `cache=` per call, `hellm chat --no-cache` and `hellm cache stats|clear`.
+
 - **Informativeness weighting.** Prompts solved by (almost) every model count less (`4*p*(1-p)`, floor
   0.15); the unweighted mean is kept as `raw_score`.
 
@@ -68,6 +71,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The publish workflow now lists `create-release` in the `needs` of `upload-release-artifacts`, so
+  a manual PyPI run can attach the built files to the release it creates.
 - Documentation and the `hellm setup setup` closing hint now show commands the CLI has, and the
   documented Python versions match `pyproject.toml`.
 - `hellm models sync` produced an unimportable module (duplicate `available=False`),
