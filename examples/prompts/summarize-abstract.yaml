@@ -1,0 +1,17 @@
+name: summarize-abstract
+description: Summarise a paper abstract
+category: summarization
+versions:
+  1:
+    messages:
+      - role: system
+        content: You are a careful scientific editor.
+      - role: user
+        content: "Summarise the abstract below in {{ sentences }} sentences.\n\n{{ abstract }}"
+  2:
+    notes: Ask the model to keep numbers as reported
+    messages:
+      - role: system
+        content: You are a careful scientific editor. Keep all numbers and units as written.
+      - role: user
+        content: "Summarise in {{ sentences }} sentences:\n\n{{ abstract }}"

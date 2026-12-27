@@ -52,14 +52,14 @@ class Settings:
     ollama_model: str | None = None
     fallback_models: list[str] = field(default_factory=list)
 
-    # JSONL file receiving one record per model call; None turns the log off
-    usage_log: str | None = None
-
     # Response cache for chat() (off unless HELLM_CACHE is set)
     cache_enabled: bool = False
     cache_ttl: int = 86400
     cache_max_entries: int = 10000
     cache_dir: Path = field(default_factory=lambda: _default_cache_dir())
+
+    # JSONL file receiving one record per model call; None turns the log off
+    usage_log: str | None = None
 
     # Provider keys (read directly from env, but can be accessed here if needed)
     openai_api_key: str | None = field(default_factory=lambda: os.getenv("OPENAI_API_KEY"))
