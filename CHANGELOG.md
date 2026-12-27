@@ -44,6 +44,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Local models.** `hellm ollama pull`, `rm` and `show`, and `hellm bench --local` to benchmark
   the installed Ollama models. Charts keep the tag in Ollama model names.
 
+- **Usage log.** `HELLM_USAGE_LOG` records model, latency, token usage and outcome of every chat call
+  as JSON lines (off by default); `hellm usage summary` aggregates them per model (#8).
+
 - **Informativeness weighting.** Prompts solved by (almost) every model count less (`4*p*(1-p)`, floor
   0.15); the unweighted mean is kept as `raw_score`.
 

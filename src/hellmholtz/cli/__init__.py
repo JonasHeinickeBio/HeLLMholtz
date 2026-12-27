@@ -14,6 +14,7 @@ This package organizes CLI commands into logical groups:
 - prompts: Versioned prompt templates (prompts list, show, render, run)
 - setup: Setup and configuration commands
 - systemone: System-One typed decision support (route, benchmark)
+- usage: Token usage and latency summary (usage summary)
 """
 
 import typer
@@ -33,6 +34,7 @@ from hellmholtz.cli.ollama import register_ollama_commands
 from hellmholtz.cli.prompts import register_prompts_commands
 from hellmholtz.cli.setup import register_setup_commands
 from hellmholtz.cli.systemone import register_systemone_commands
+from hellmholtz.cli.usage import register_usage_commands
 
 __all__ = ["app", "main"]
 
@@ -56,6 +58,7 @@ def create_app() -> typer.Typer:
     register_systemone_commands(app)
     register_cache_commands(app)
     register_prompts_commands(app)
+    register_usage_commands(app)
 
     return app
 

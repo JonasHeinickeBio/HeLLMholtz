@@ -16,6 +16,12 @@ def _response_cache_off(monkeypatch, tmp_path):
 
 
 @pytest.fixture(autouse=True)
+def _no_usage_log(monkeypatch):
+    """A developer's HELLM_USAGE_LOG must not collect records from test calls."""
+    monkeypatch.delenv("HELLM_USAGE_LOG", raising=False)
+
+
+@pytest.fixture(autouse=True)
 def _no_real_network(monkeypatch):
     """Unit tests never reach the internet; a test that needs HTTP patches it itself.
 
