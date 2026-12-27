@@ -39,15 +39,15 @@ HELLM_FALLBACK_MODELS=ollama
 
 ## User-Level Configuration (Recommended)
 
-For persistent configuration across all projects (especially useful for `pipx` installations), use the `hellm-setup` tool:
+For persistent configuration across all projects (especially useful for `pipx` installations), use the `hellm setup setup` command:
 
 ### Quick Setup
 
 ```bash
 # Configure once (works globally for all projects)
-hellm-setup --api-key "your-blablador-key" \
-            --base-url "https://api.blablador.fz-juelich.de/v1" \
-            --default-models "meta-llama/Meta-Llama-3.1-8B-Instruct,gpt-4"
+hellm setup setup --api-key "your-blablador-key" \
+                  --base-url "https://api.blablador.fz-juelich.de/v1" \
+                  --default-models "meta-llama/Meta-Llama-3.1-8B-Instruct,gpt-4"
 ```
 
 ### Manual Setup
@@ -93,6 +93,8 @@ This allows you to set global defaults and override per-project.
 | `BLABLADOR_API_BASE` | Base URL for the API (default `https://api.blablador.fz-juelich.de/v1`) | No |
 | `AISUITE_DEFAULT_MODELS` | Comma-separated list of default models | No |
 | `HELMHOLTZ_TIMEOUT_SECONDS` | API request timeout in seconds | No (default: 30.0) |
+| `HELLM_CACHE` and `HELLM_CACHE_*` | Response cache, see [Response Caching](usage.md#response-caching) | No (default: off) |
+| `HELLM_USAGE_LOG` | JSONL file for the [usage log](monitoring.md#usage-log) | No (default: off) |
 | `OPENAI_API_KEY` | OpenAI API key | No |
 | `ANTHROPIC_API_KEY` | Anthropic API key | No |
 | `GOOGLE_API_KEY` | Google API key | No |
@@ -103,10 +105,10 @@ After setup, verify your configuration:
 
 ```bash
 # Show current configuration
-hellm-setup --show
+hellm setup setup --show
 
 # Test the CLI
-hellm models
+hellm models available
 ```
 
 ## Troubleshooting
@@ -135,13 +137,13 @@ fi
 cd ~/projects/my-project
 
 # 2. Run setup (one-time)
-hellm-setup --api-key "sk-blablador-xyz" \
-            --base-url "https://api.blablador.fz-juelich.de/v1" \
-            --default-models "meta-llama/Meta-Llama-3.1-8B-Instruct,gpt-4"
+hellm setup setup --api-key "sk-blablador-xyz" \
+                  --base-url "https://api.blablador.fz-juelich.de/v1" \
+                  --default-models "meta-llama/Meta-Llama-3.1-8B-Instruct,gpt-4"
 
 # 3. Verify configuration
-hellm-setup --show
+hellm setup setup --show
 
 # 4. Test models list (should work without needing .env in project)
-hellm models
+hellm models available
 ```
