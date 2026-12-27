@@ -63,7 +63,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Usage log.** `HELLM_USAGE_LOG` records model, latency, token usage and outcome of every chat call
   as JSON lines (off by default); `hellm usage summary` aggregates them per model (#8).
   Records of benchmark, judge and speed probe requests also name the run, the prompt and the role,
-  and the speed probe's streamed requests are recorded (#74).
+  and the speed probe's streamed requests are recorded (#74). Answers from the response cache are
+  not recorded (#72).
 
 - **Retries in `chat()`.** Rate limits, model restarts and lost connections are retried, waiting
   at most `HELLM_MAX_RETRY_WAIT` seconds (default 30, `0` turns retries off). A longer
