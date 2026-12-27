@@ -28,7 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Science tasks for `hellm lm-eval`.** `hellm_pubmedqa`, `hellm_sciq` and the group
   `helmholtz_science` score short generated answers, so they run on chat APIs. New `--output`
-  option writes JSON and markdown scores. `blablador:` models now call the Blablador endpoint.
+  option writes JSON and markdown scores.
+- **`hellm lm-eval` uses the package's client.** `provider:model` names now reach their own
+  provider instead of the OpenAI endpoint, Blablador requests are rate-limit paced, and tasks
+  that need token probabilities are refused with a message.
 
 - **Prompt registry.** Versioned Jinja2 prompt templates as YAML files, with a content hash per
   version, `hellm prompts list|show|render|run`, and `hellm bench --prompt-ref` to benchmark
