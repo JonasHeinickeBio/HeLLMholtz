@@ -126,4 +126,4 @@ echo "  export BLABLADOR_API_BASE=\"\$(grep -m1 -E '^\s*BLABLADOR_API_BASE=' $CO
 echo ""
 echo "Or simply source the config file before running hellm:"
 echo "  source $CONFIG_FILE"
-echo "  hellm models"
+echo "  hellm models available"

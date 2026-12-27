@@ -6,11 +6,11 @@ Not sure which route fits your tool? See [Connect Your Client](connect-your-clie
 
 ## Quick Setup
 
-Use the `hellm-setup` CLI for one-time configuration:
+Use `hellm setup setup` for one-time configuration:
 
 ```bash
 # Set your API key once
-hellm-setup --set-api-key YOUR_TOKEN
+hellm setup setup --api-key YOUR_TOKEN
 
 # Export config to any supported tool
 hellm manager export opencode

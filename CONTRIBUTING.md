@@ -6,7 +6,7 @@ We welcome contributions from the community! This document provides guidelines f
 
 ### Prerequisites
 
-- Python 3.10 or higher
+- Python 3.12, 3.13 or 3.14
 - Poetry (for dependency management)
 - Git
 
@@ -92,6 +92,18 @@ poetry run mypy src/
 # Security scanning
 poetry run bandit -r src/
 ```
+
+`.github/workflows/quality.yml` runs these checks on every pull request and on pushes to
+`main`. To run the same ones locally:
+
+| Job | Command |
+| --- | --- |
+| lint | `poetry run ruff check .` and `poetry run ruff format --check .` |
+| typecheck | `poetry run mypy` |
+| tests | `poetry run pytest --cov=src/hellmholtz --cov-report=term-missing` |
+| dependency-audit | `uvx --with poetry-plugin-export==1.9.0 --from poetry==2.5.1 poetry export --all-groups --all-extras -o /tmp/requirements.txt`, then `uvx pip-audit==2.10.1 -r /tmp/requirements.txt --require-hashes --disable-pip` (CI passes `--ignore-vuln` for advisories without a fix, listed in the workflow) |
+| dead-code | `uvx vulture==2.16` (settings in `[tool.vulture]`) |
+| config-validation | `poetry check --lock`, `git ls-files -z '*.yaml' '*.yml' '*.json' '*.toml' \| xargs -0 poetry run python scripts/ci_annotations.py parse` and `SHELLCHECK_OPTS=--severity=warning uvx --from actionlint-py actionlint` |
 
 ### 6. Update Documentation
 

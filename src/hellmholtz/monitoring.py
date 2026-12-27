@@ -90,7 +90,11 @@ class ModelAvailabilityMonitor:
         try:
             start_time = time.time()
             response = chat(
-                f"blablador:{model_name}", self.test_message, max_tokens=5, timeout=timeout
+                f"blablador:{model_name}",
+                self.test_message,
+                max_tokens=5,
+                timeout=timeout,
+                cache=False,
             )
             latency = time.time() - start_time
             return bool(response and response.strip()), latency
