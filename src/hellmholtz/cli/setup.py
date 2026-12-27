@@ -93,8 +93,8 @@ def setup(
 
     console.print(f"\n[green]Configuration saved to: {CONFIG_FILE}[/green]")
     console.print("\nThe configuration is now persistent across all projects!")
-    console.print("\nRun 'hellm setup --show' to view your configuration.")
-    console.print("Run 'hellm models' to verify it's working.")
+    console.print("\nRun 'hellm setup setup --show' to view your configuration.")
+    console.print("Run 'hellm models available' to verify it's working.")
 
 
 def register_setup_commands(parent_app: typer.Typer) -> None:

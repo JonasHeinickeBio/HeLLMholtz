@@ -147,13 +147,13 @@ AISUITE_DEFAULT_MODELS='{"openai": "gpt-4o", "anthropic": "claude-3-haiku"}'
 
 ### User-Level Configuration (Recommended for pipx users)
 
-For persistent configuration across all projects, use the `hellm-setup` tool:
+For persistent configuration across all projects, use the `hellm setup setup` command:
 
 ```bash
 # Configure once (works globally)
-hellm-setup --api-key "your-blablador-key" \
-            --base-url "https://api.blablador.fz-juelich.de/v1" \
-            --default-models "meta-llama/Meta-Llama-3.1-8B-Instruct,gpt-4"
+hellm setup setup --api-key "your-blablador-key" \
+                  --base-url "https://api.blablador.fz-juelich.de/v1" \
+                  --default-models "meta-llama/Meta-Llama-3.1-8B-Instruct,gpt-4"
 ```
 
 **Configuration Location:** `~/.config/hellmholtz/.env`
@@ -162,7 +162,10 @@ This is automatically loaded for all `hellm` commands, regardless of your curren
 
 **Configuration Precedence:** Project `.env` overrides user config (useful for per-project overrides).
 
-See [Configuration Guide](docs/CONFIGURATION.md) for more details.
+See [Configuration Guide](docs/configuration.md) for more details.
+
+What changed recently: the [open change set](docs/progress/change-set-2026-12-25.md) explains the draft pull requests #58 to #70 with diagrams.
+Nothing described there is available until its pull request is merged.
 
 How the parts fit together and what is planned next: [Architecture](docs/ARCHITECTURE.md).
 
@@ -225,8 +228,9 @@ print(result.text)  # anonymized text
 print(result.entities)  # PII entities that were replaced
 print(result.validation.summary)  # leak validation summary
 
-# Anonymize a file; writes <stem>.anonymized<suffix> plus a JSON sidecar
-# (entities, mapping, validation) next to the output
+# Anonymize a file; writes <stem>.anonymized<suffix> and, next to it,
+# <stem>.anonymized<suffix>.mapping.json (entities, mapping, validation).
+# The mapping file contains the original values; do not share it.
 result = anonymize_file("notes/patient.md", write=True)
 
 # The entity mapping is reversible for authorized re-identification
@@ -244,12 +248,6 @@ HeLLMholtz provides a comprehensive CLI for all operations:
 ```bash
 # Simple chat
 hellm chat --model openai:gpt-4o "Explain the theory of relativity"
-
-# Interactive mode
-hellm chat --model anthropic:claude-3-sonnet --interactive
-
-# With system prompt
-hellm chat --model blablador:gpt-4o --system "You are a coding assistant" "Write a Python function to calculate fibonacci numbers"
 ```
 
 #### Benchmarking
@@ -265,14 +263,10 @@ hellm bench \
   --prompts-category reasoning \
   --temperatures 0.1,0.7,1.0 \
   --replications 3 \
-  --evaluate-with openai:gpt-4o \
-  --results-dir results/
+  --evaluate-with openai:gpt-4o
 
 # Throughput testing
-hellm bench-throughput \
-  --model openai:gpt-4o \
-  --requests 100 \
-  --concurrency 10 \
+hellm bench-throughput openai:gpt-4o \
   --prompt "Write a short story about AI"
 ```
 
@@ -283,20 +277,17 @@ hellm bench-throughput \
 hellm analyze results/benchmark_latest.json --html-report analysis_report.html
 
 # Generate reports
-hellm report --results-file results/benchmark_latest.json --output report.md
+hellm report results/benchmark_latest.json --output report.md
 ```
 
 #### Model Management
 
 ```bash
 # List available Blablador models
-hellm models
+hellm models available
 
 # Monitor model availability and test accessibility
-hellm monitor --test-accessibility
-
-# Check model configuration consistency
-hellm monitor --check-config
+hellm models monitor --test-accessibility
 ```
 
 #### PII Anonymization
@@ -307,7 +298,7 @@ Anonymize documents with the ShinrAI PII 1.3 model (default: `blablador:alias-an
 # Anonymize a file and print the anonymized text to stdout
 hellm anonymize notes/patient.md
 
-# Write the anonymized text next to the input (with JSON sidecar)
+# Write the anonymized text next to the input
 hellm anonymize notes/patient.md --write
 
 # Read from stdin and print the detected entity table
@@ -367,8 +358,8 @@ The same reports can be produced locally from any benchmark run:
 # Full benchmark across all chat models and prompt categories
 hellm bench --models blablador:fast,blablador:large,... --all-prompts --replications 3
 
-# Availability check (updates models_status.yaml)
-hellm monitor --test-accessibility
+# Availability check
+hellm models monitor --test-accessibility
 
 # Comprehensive weekly-style report (availability + per-task matrix)
 python scripts/generate_comprehensive_report.py results/benchmark_<latest>.json
@@ -442,13 +433,11 @@ The judged file can then be fed to the report generators above, which pick up th
 
 ```bash
 # Run LM Evaluation Harness
-hellm lm-eval \
-  --model openai:gpt-4o \
-  --tasks hellaswag,winogrande \
+hellm lm-eval openai:gpt-4o hellaswag,winogrande \
   --limit 100
 
 # Start LiteLLM proxy server
-hellm proxy \
+hellm proxy openai:gpt-4o \
   --config litellm_config.yaml \
   --port 8000
 ```
