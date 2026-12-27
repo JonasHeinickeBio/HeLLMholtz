@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Scheduled workflows.** The daily and weekly workflows publish generated files through one
+  pull request (`automation/generated-updates`) instead of pushing to `main`, which the
+  repository ruleset rejects. The weekly run checks the API key first, fails when no judged
+  results were produced, and comments on the open failure issue instead of opening a new one.
+
 ### Added
 
 - **CI checks on pull requests.** `quality.yml` runs ruff, mypy, pytest with coverage, pip-audit,
@@ -82,6 +89,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on 2.x and `rich` on 13.x because `litellm[proxy]` caps both.
 - The MCP server now targets `mcp>=2` (`FastMCP` became `MCPServer`); `hellmholtz[mcp]`
   installs 2.x.
+- Locked versions of packages with known advisories updated (`aiohttp`, `pillow` 13, `nltk` and
+  others).
 
 ### Removed
 
