@@ -83,6 +83,12 @@ footer{max-width:1240px;margin:24px auto 40px;padding:0 16px;color:var(--mute);f
     <div class="scroll"><table id="lb"><thead></thead><tbody></tbody></table></div>
   </section>
 
+  <section class="card" aria-labelledby="h-sci" id="science-card" hidden>
+    <h2 id="h-sci">Scientific datasets</h2>
+    <p class="note">Scores from lm-eval on science question sets, shown with their standard error. They use their own scale and do not change the score or rank above.</p>
+    <div class="scroll"><table id="science"></table></div>
+  </section>
+
   <div class="grid2">
     <section class="card" aria-labelledby="h-sc">
       <h2 id="h-sc">Quality vs. speed</h2>
@@ -289,6 +295,14 @@ function prompts() {
     ids.map(id => { const p = D.prompts[id]; return `<tr><td class="l">${esc(id)}</td><td class="l">${esc(p.category)}</td><td class="l">${esc(p.description)}</td><td>${'●'.repeat(p.difficulty)}</td><td class="heat" style="${heatStyle(p.mean)}">${p.mean == null ? '–' : Math.round(p.mean)}</td><td>${p.solved ?? '–'}</td></tr>`; }).join('') + '</tbody>';
 }
 
+function science() {
+  const rows = D.science || [];
+  $('#science-card').hidden = !rows.length;
+  const n = v => v == null ? '–' : v.toFixed(3);
+  $('#science').innerHTML = '<thead><tr><th class="l">Model</th><th class="l">Task</th><th class="l">Metric</th><th>Score</th><th>Std. error</th><th>Questions</th><th>Date</th></tr></thead><tbody>' +
+    rows.map(r => `<tr><td class="l">${esc(r.model)}</td><td class="l">${esc(r.task)}</td><td class="l">${esc(r.metric)}</td><td>${n(r.score)}</td><td>${n(r.stderr)}</td><td>${r.questions ?? '–'}</td><td>${esc(r.date ?? '–')}</td></tr>`).join('') + '</tbody>';
+}
+
 function toggle(m) {
   selected = selected.includes(m) ? selected.filter(x => x !== m) : [...selected, m].slice(-5);
   $('#pick').value = m; draw();
@@ -310,6 +324,7 @@ function init() {
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
   $('#foot').innerHTML = `Generated ${esc(D.generated)} by <a href="https://github.com/JonasHeinickeBio/HeLLMholtz">HeLLMholtz</a>. Scores combine deterministic checks (${D.n_prompts} prompts) with a blind LLM-judge panel; a judge never grades its own model. Raw data: <a href="data.json">data.json</a>.`;
   $('#pick').value = D.rows[0].model;
+  science();
   draw();
 }
 init();
