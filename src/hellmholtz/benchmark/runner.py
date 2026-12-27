@@ -90,13 +90,11 @@ def _retry_with_backoff(
     two extra attempts with waits of 10, 30 and 90 s. With ``model`` the lockout is also reported
     to the pacing gate, so the other workers of that model wait it out as well.
     """
-    last_exception = None
     attempt = 0
     while True:
         try:
             return func()
         except Exception as e:
-            last_exception = e
             limited = _is_rate_limited(e)
             unavailable = not limited and _is_model_unavailable(e)
             budget = max_retries + (2 if limited or unavailable else 0)
@@ -124,8 +122,6 @@ def _retry_with_backoff(
             )
             time.sleep(total_delay)
             attempt += 1
-
-    raise last_exception  # pragma: no cover
 
 
 @dataclass

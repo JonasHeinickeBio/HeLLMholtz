@@ -1,6 +1,8 @@
 """Integration command group: lm_eval, proxy, bench_throughput."""
 
 import logging
+from pathlib import Path
+from typing import Annotated
 
 import typer
 
@@ -14,10 +16,16 @@ def register_integration_commands(app: typer.Typer) -> None:
 
     @app.command()
     def lm_eval(
-        model: str, tasks: str, num_fewshot: int | None = None, limit: float | None = None
+        model: str,
+        tasks: str,
+        num_fewshot: int | None = None,
+        limit: float | None = None,
+        output: Annotated[
+            Path | None, typer.Option(help="Write scores to this path as .json and .md")
+        ] = None,
     ) -> None:
         """Run LM Evaluation Harness."""
-        _lm_eval_impl(model, tasks, num_fewshot, limit)
+        _lm_eval_impl(model, tasks, num_fewshot, limit, output)
 
     @app.command()
     def proxy(
@@ -62,13 +70,19 @@ def register_integration_commands(app: typer.Typer) -> None:
 # ============================================================================
 
 
-def _lm_eval_impl(model: str, tasks: str, num_fewshot: int | None, limit: float | None) -> None:
+def _lm_eval_impl(
+    model: str,
+    tasks: str,
+    num_fewshot: int | None,
+    limit: float | None,
+    output: Path | None = None,
+) -> None:
     """Implementation for lm_eval command."""
     from hellmholtz.integrations.lm_eval import run_lm_eval
 
     try:
         task_list = [t.strip() for t in tasks.split(",")]
-        run_lm_eval(model, task_list, num_fewshot=num_fewshot, limit=limit)
+        run_lm_eval(model, task_list, num_fewshot=num_fewshot, limit=limit, output=output)
     except Exception as e:
         handle_error(e, "LM Eval error")
 
