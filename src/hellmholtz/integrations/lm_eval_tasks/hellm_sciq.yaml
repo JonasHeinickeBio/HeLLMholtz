@@ -1,0 +1,28 @@
+task: hellm_sciq
+dataset_path: allenai/sciq
+dataset_name: null
+output_type: generate_until
+test_split: test
+process_docs: !function utils.sciq_process_docs
+doc_to_text: "{% if support %}{{support.strip()}}\n{% endif %}Question: {{question}}\n{{options}}\nAnswer with one letter: A, B, C or D.\nAnswer:"
+doc_to_target: answer
+generation_kwargs:
+  until: ["</s>"]
+  do_sample: false
+  temperature: 0
+  max_gen_toks: 1024
+filter_list:
+  - name: extract
+    filter:
+      # A letter at the start, after "answer"/"option" or in brackets. A bare "A" followed by a
+      # lower-case word is read as the article.
+      - function: regex
+        regex_pattern: '(?:^\W*|(?i:answer|option)(?i:\s+is)?\s*:?\W*)([B-D]\b|A(?!\w| [a-z]))|\(([A-D])\)|\b([B-D])\b|^\W*([a-d])\W*$'
+      - function: uppercase
+      - function: take_first
+metric_list:
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 1.0

@@ -77,7 +77,8 @@ class Anonymizer:
     def _default_chat_fn(self, messages: Sequence[Mapping[str, str]]) -> str:
         from hellmholtz.client import chat
 
-        return chat(self.model, messages, temperature=self.temperature)
+        # Responses list the original PII values, so they are not written to disk.
+        return chat(self.model, messages, temperature=self.temperature, cache=False)
 
     def _call_chunk(self, messages: Sequence[Mapping[str, str]]) -> str:
         """Call the model for one chunk, retrying on failure."""
