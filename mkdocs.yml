@@ -24,6 +24,11 @@ nav:
       - Client: api/client.md
       - Configuration: api/configuration.md
       - Prompts: api/prompts.md
+      - Prompt registry: api/prompt-registry.md
+      - Response cache: api/cache.md
+      - Structured output: api/structured.md
+      - Usage log: api/usage-log.md
+      - Interactive chat: api/interactive-chat.md
       - Benchmark: api/benchmark.md
       - Monitoring: api/monitoring.md
       - Providers: api/providers.md
