@@ -33,14 +33,14 @@ This guide provides a complete overview of the **HeLLMholtz LLM Suite**, **OpenC
 pip install "hellmholtz[eval,proxy]"
 
 # Configure once
-hellm-setup --api-key "YOUR_BLABLADOR_TOKEN" \
-            --base-url "https://api.blablador.fz-juelich.de/v1"
+hellm setup setup --api-key "YOUR_BLABLADOR_TOKEN" \
+                  --base-url "https://api.blablador.fz-juelich.de/v1"
 
 # Chat with a model
 hellm chat --model blablador:alias-code "Explain quantum computing"
 
 # List available models
-hellm models
+hellm models available
 
 # Run benchmarks
 hellm bench --models blablador:alias-code,blablador:alias-fast \
@@ -129,9 +129,9 @@ working until October 2027 but cannot be extended; create a Token Generator key 
 #### User-Level Configuration (Recommended)
 ```bash
 # Configure once (works globally for all projects)
-hellm-setup --api-key "YOUR_BLABLADOR_TOKEN" \
-            --base-url "https://api.blablador.fz-juelich.de/v1" \
-            --default-models "alias-code,alias-fast"
+hellm setup setup --api-key "YOUR_BLABLADOR_TOKEN" \
+                  --base-url "https://api.blablador.fz-juelich.de/v1" \
+                  --default-models "alias-code,alias-fast"
 ```
 
 Configuration is stored in: `~/.config/hellmholtz/.env`
@@ -184,12 +184,6 @@ Blablador models are accessed via **aliases**:
 ```bash
 # Simple chat
 hellm chat --model blablador:alias-code "Explain quantum computing"
-
-# With system prompt
-hellm chat --model openai:gpt-4o --system "You are a Python expert" "How do I use decorators?"
-
-# Interactive mode
-hellm chat --model blablador:alias-code --interactive
 ```
 
 #### Python API
@@ -213,22 +207,16 @@ response = chat("anthropic:claude-3-opus", messages)
 #### List Available Models
 ```bash
 # List all Blablador models
-hellm models
-
-# Get model details (token limits, etc.)
-hellm models --details
+hellm models available
 ```
 
 #### Monitor Model Health
 ```bash
 # Basic monitoring
-hellm monitor
+hellm models monitor
 
 # Test actual accessibility
-hellm monitor --test-accessibility
-
-# Check configuration consistency
-hellm monitor --check-config
+hellm models monitor --test-accessibility
 ```
 
 ### Benchmarking
@@ -274,8 +262,7 @@ hellm bench \
   --prompts-category reasoning \
   --temperatures 0.1,0.7,1.0 \
   --replications 3 \
-  --evaluate-with openai:gpt-4o \
-  --results-dir results/
+  --evaluate-with openai:gpt-4o
 ```
 
 **Parameters:**
@@ -287,7 +274,7 @@ hellm bench \
 
 Measure tokens per second for performance analysis:
 ```bash
-hellm bench-throughput --model blablador:alias-code --requests 100 --concurrency 10
+hellm bench-throughput blablador:alias-code
 ```
 
 ### Reporting & Analysis
@@ -295,7 +282,7 @@ hellm bench-throughput --model blablador:alias-code --requests 100 --concurrency
 #### Generate Reports
 ```bash
 # Markdown report
-hellm report --input-file results/benchmark_20241214_120000.json --output-file report.md
+hellm report results/benchmark_20241214_120000.json --output report.md
 
 # HTML report with interactive charts
 hellm analyze results/benchmark_latest.json --html-report analysis_report.html
@@ -533,7 +520,7 @@ cp .env.example .env
 # Edit with project-specific settings
 
 # User-wide default config
-hellm-setup --api-key "DEFAULT_KEY"
+hellm setup setup --api-key "DEFAULT_KEY"
 ```
 
 **Precedence**: Project `.env` > User config > System environment
@@ -554,8 +541,8 @@ hellm chat --model blablador:alias-huge "Analyze this large document"
 
 #### "Blablador API key not set"
 ```bash
-# Solution: Configure hellm-setup
-hellm-setup --api-key "YOUR_TOKEN" --base-url "https://api.blablador.fz-juelich.de/v1"
+# Solution: Configure with hellm setup setup
+hellm setup setup --api-key "YOUR_TOKEN" --base-url "https://api.blablador.fz-juelich.de/v1"
 
 # Or drietly use .env
 BLABLADOR_API_KEY=your_api_key
@@ -570,7 +557,7 @@ HELMHOLTZ_DEFAULT_MODEL="blablador:alias-fast"
 #### "Model not found"
 ```bash
 # Solution: Check available models
-hellm models
+hellm models available
 
 # Use correct prefix: blablador:model-name
 hellm chat --model blablador:alias-code "Hello"
@@ -598,9 +585,6 @@ cat ~/.config/opencode/opencode.json
 ### Debug Mode
 
 ```bash
-# HeLLMholtz debug mode
-hellm chat --model blablador:alias-code "test" --debug
-
 # Check environment variables
 echo $BLABLADOR_API_KEY
 echo $BLABLADOR_API_BASE
@@ -610,13 +594,13 @@ echo $BLABLADOR_API_BASE
 
 ```bash
 # Test Blablador connection
-hellm models
+hellm models available
 
 # Test OpenCode connection
 opencode "Say hello"
 
 # Check configuration
-hellm-setup --show
+hellm setup setup --show
 
 # Verify API endpoint
 curl -H "Authorization: Bearer $BLABLADOR_API_KEY" \
@@ -632,14 +616,14 @@ curl -H "Authorization: Bearer $BLABLADOR_API_KEY" \
 | Task | Command |
 |------|---------|
 | Chat with model | `hellm chat --model blablador:alias-code "prompt"` |
-| List models | `hellm models` |
-| Monitor models | `hellm monitor --test-accessibility` |
+| List models | `hellm models available` |
+| Monitor models | `hellm models monitor --test-accessibility` |
 | Run benchmark | `hellm bench --models blablador:alias-code --prompts-category reasoning` |
-| Generate report | `hellm report --input-file results.json --output-file report.md` |
+| Generate report | `hellm report results.json --output report.md` |
 | Analyze results | `hellm analyze results.json --html-report analysis.html` |
-| Throughput test | `hellm bench-throughput --model blablador:alias-code` |
-| LM eval | `hellm lm-eval --model blablador:alias-code --tasks mmlu` |
-| Start proxy | `hellm proxy --config config.yaml --port 8000` |
+| Throughput test | `hellm bench-throughput blablador:alias-code` |
+| LM eval | `hellm lm-eval blablador:alias-code mmlu` |
+| Start proxy | `hellm proxy blablador:alias-code --config config.yaml --port 8000` |
 
 ### OpenCode Quick Reference
 
@@ -730,7 +714,7 @@ This guide covers:
 **Key Commands to Remember:**
 ```bash
 # Configure once
-hellm-setup --api-key "TOKEN" --base-url "https://api.blablador.fz-juelich.de/v1"
+hellm setup setup --api-key "TOKEN" --base-url "https://api.blablador.fz-juelich.de/v1"
 
 # Chat
 hellm chat --model blablador:alias-code "prompt"
@@ -740,7 +724,7 @@ opencode "prompt"
 hellm bench --models blablador:alias-code --prompts-category reasoning
 
 # Monitor
-hellm monitor --test-accessibility
+hellm models monitor --test-accessibility
 ```
 
 **Happy coding with Blablador! 🚀**
