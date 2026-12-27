@@ -79,7 +79,7 @@ gh workflow run publish.yml -f target=testpypi
 ```
 
 Or use the GitHub UI:
-1. Go to **Actions → Publish to PyPI**
+1. Go to **Actions → Publish Package**
 2. Click **Run workflow**
 3. Select `testpypi` as target
 4. Verify at [test.pypi.org](https://test.pypi.org/project/hellmholtz/)
@@ -88,34 +88,38 @@ Or use the GitHub UI:
 
 ### Jobs
 
-#### `test`
-- Runs on Python 3.12, 3.13, 3.14
-- Executes: Ruff linting, MyPy type checking, Pytest coverage
-- Fails immediately on any test failure
+#### `quality-gate`
+- Ruff linting and formatting, MyPy type checking, Bandit and Safety scans
 - **Required before publishing**
 
-#### `build`
-- Depends on: `test` job
+#### `test-suite`
+- Depends on: `quality-gate`
+- Runs Pytest with coverage on Python 3.12, 3.13, 3.14
+- **Required before publishing**
+
+#### `build-package`
+- Depends on: `quality-gate`, `test-suite`
 - Builds wheel and source distributions
 - Uploads artifacts for publishing
-- Verifies package structure
 
-#### `publish-to-pypi`
-- **Triggers**: On GitHub release publication
+#### `publish-pypi`
+- **Triggers**: On GitHub release publication, or manual dispatch with `pypi` selected
 - **Environment**: `pypi` (with OIDC Trusted Publisher)
 - **Output**: Package available at https://pypi.org/project/hellmholtz/
-- Uses GitHub token via OIDC for authentication
 
-#### `publish-to-testpypi`
+#### `publish-testpypi`
 - **Triggers**: Manual workflow dispatch with `testpypi` selected
 - **Environment**: `testpypi` (with OIDC Trusted Publisher)
 - **Output**: Package available at https://test.pypi.org/project/hellmholtz/
 - For testing only
 
-#### `github-release-artifacts`
-- **Triggers**: On GitHub release publication
-- Uploads built distributions (.whl, .tar.gz) to release page
-- Allows users to download artifacts directly from GitHub
+#### `create-release`
+- **Triggers**: Manual workflow dispatch with `pypi` selected
+- Creates the version tag and the GitHub release
+
+#### `upload-release-artifacts`
+- **Triggers**: On GitHub release publication, or after `create-release`
+- Uploads built distributions (.whl, .tar.gz) to the release page
 
 ## Environment Variables
 
@@ -220,12 +224,12 @@ poetry publish -r testpypi
 
 ### Publishing Failed
 
-1. **Check workflow logs**: Go to **Actions → Publish to PyPI → Latest run**
+1. **Check workflow logs**: Go to **Actions → Publish Package → Latest run**
 2. **Common issues**:
    - ❌ **Test failures**: Fix failing tests before retrying
    - ❌ **Version conflict**: Version already exists on PyPI, increment version
    - ❌ **Trusted Publisher not configured**: Configure on PyPI account settings
-   - ❌ **Artifacts not found**: Build may have failed, check build job logs
+   - ❌ **Artifacts not found**: Build may have failed, check the `build-package` job logs
 
 ### OIDC Trusted Publisher Issues
 

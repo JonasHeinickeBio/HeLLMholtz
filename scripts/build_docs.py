@@ -254,6 +254,25 @@ def reasoning_behaviour(data: dict[str, Any]) -> str:
     )
 
 
+def science_table(science: list[dict[str, Any]]) -> str:
+    return table(
+        ["Model", "Task", "Metric", "Score", "Std. error", "Questions", "Date"],
+        [
+            [
+                f"`{r['model']}`",
+                r["task"],
+                r["metric"],
+                num(r["score"], 3),
+                num(r["stderr"], 3),
+                num(r["questions"], 0),
+                r["date"] or "–",
+            ]
+            for r in science
+        ],
+        "lllrrrr",
+    )
+
+
 def movers(data: dict[str, Any]) -> str:
     changed = [r for r in data["rows"] if r.get("new") or r.get("delta")]
     if not changed:
@@ -371,6 +390,16 @@ def performance_page(data: dict[str, Any], bench_link: str, svg: str | None) -> 
         movers(data),
         "",
     ]
+    if data.get("science"):
+        parts += [
+            "## Scientific datasets",
+            "",
+            "Scores from `hellm lm-eval` on science question sets. They use their own scale and "
+            "do not change the benchmark score or rank.",
+            "",
+            science_table(data["science"]),
+            "",
+        ]
     return "\n".join(parts)
 
 

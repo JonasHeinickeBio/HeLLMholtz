@@ -186,6 +186,9 @@ def calculate_overall_stats(results: list[BenchmarkResult]) -> dict[str, Any]:
 
 def generate_insights(results: list[BenchmarkResult]) -> list[str]:  # noqa: C901
     """Generate automated insights and recommendations."""
+    if not results:
+        return []
+
     insights = []
 
     models = list(set(r.model for r in results))

@@ -142,7 +142,7 @@ BLABLADOR_API_KEY=your_blablador_key
 BLABLADOR_API_BASE=https://api.blablador.fz-juelich.de/v1
 
 # Optional: Default models
-AISUITE_DEFAULT_MODELS='{"openai": "gpt-4o", "anthropic": "claude-3-haiku"}'
+AISUITE_DEFAULT_MODELS="openai:gpt-4o,anthropic:claude-3-haiku"
 ```
 
 ### User-Level Configuration (Recommended for pipx users)
@@ -582,9 +582,6 @@ Recent benchmarking results from the automated weekly workflow testing BLABLADOR
 
 ### Reports and Visualizations
 
-- [Interactive HTML Report](reports/evaluation_analysis.html) - Comprehensive evaluation analysis with charts
-- [Markdown Summary](reports/benchmark_report_comprehensive.md) - Detailed performance metrics
-- [Performance Chart](reports/benchmark_chart_comprehensive.png) - Visual model comparison
 - [Basic Report](reports/benchmark_report.md) - Simple performance overview
 
 Reports are automatically updated and include LLM-as-a-Judge evaluation with detailed statistical analysis and model rankings.
@@ -606,7 +603,7 @@ HeLLMholtz maintains enterprise-grade quality standards through comprehensive au
 
 ### Automated Quality Gates
 
-The production pipeline enforces 12 concurrent quality checks:
+The production pipeline enforces these quality checks:
 
 | Gate | Tool | Status |
 |------|------|--------|
@@ -617,7 +614,6 @@ The production pipeline enforces 12 concurrent quality checks:
 | **Coverage** | pytest-cov | ✅ Required (≥50%) |
 | **Security Scan** | Bandit | ✅ Required |
 | **Vulnerability Audit** | Safety | ✅ Required |
-| **Doc Validation** | doc8 | ✅ Required |
 | **Import Organization** | isort | ✅ Required |
 | **Dependency Audit** | pip-audit | ✅ Required |
 | **Code Complexity** | pylint | ✅ Recommended |
@@ -686,7 +682,6 @@ poetry run bandit -r src/ -ll
 poetry run safety check
 
 # Documentation validation
-poetry run doc8 docs/
 poetry run pydocstyle src/
 
 # Import organization
@@ -698,7 +693,7 @@ poetry run pip-audit
 
 #### CI/CD Quality Gates
 
-The GitHub Actions pipeline enforces eight quality gates before deployment:
+The GitHub Actions pipeline enforces these quality gates before deployment:
 
 | Gate | Tool | Purpose |
 |------|------|---------|
@@ -707,7 +702,6 @@ The GitHub Actions pipeline enforces eight quality gates before deployment:
 | Type Checking | Mypy | Validate static type annotations |
 | Unit Tests | pytest | Execute test suite with coverage |
 | Security | Bandit/Safety | Scan for vulnerabilities |
-| Documentation | doc8/pydocstyle | Validate docs quality |
 | Imports | isort | Organize import statements |
 | Dependencies | pip-audit | Audit package vulnerabilities |
 
@@ -756,11 +750,11 @@ poetry run pytest -m "model"       # Tests using actual models
 ### Building Documentation
 
 ```bash
-# Generate API documentation
-poetry run sphinx-build docs/ docs/_build/
+# Install the documentation tools
+pip install mkdocs-material 'mkdocstrings[python]'
 
-# Serve documentation locally
-poetry run sphinx-serve docs/_build/
+# Serve documentation locally (the API reference is generated from the docstrings)
+mkdocs serve
 ```
 
 ## Contributing
