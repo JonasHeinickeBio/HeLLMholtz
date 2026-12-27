@@ -103,10 +103,12 @@ def normalize_for_match(text: str) -> str:
     text = text.translate(
         {0x2018: "'", 0x2019: "'", 0x201C: '"', 0x201D: '"', 0x2013: "-", 0x2212: "-"}
     )
-    text = re.sub(r"\\(?:text|mathrm|mathbf|textbf|mathit|operatorname)\{([^{}]*)\}", r"\1", text)
-    text = re.sub(r"\\x?(?:long)?rightarrow(?:\{[^{}]*\})?|\u2192", "->", text)
+    text = re.sub(r"\\[,;:!]", " ", text)  # LaTeX spacing: 6\,CO2
+    # Subscripts first, so that \mathrm{C_{6}} has no inner braces left to unwrap.
     text = re.sub(r"_\{([^{}]*)\}", r"\1", text)
     text = re.sub(r"_(\w)", r"\1", text)
+    text = re.sub(r"\\(?:text|mathrm|mathbf|textbf|mathit|operatorname)\{([^{}]*)\}", r"\1", text)
+    text = re.sub(r"\\x?(?:long)?rightarrow(?:\{[^{}]*\})?|\u2192", "->", text)
     text = re.sub(r"\\[\[\]()]|\$\$", "", text)
     return text
 
