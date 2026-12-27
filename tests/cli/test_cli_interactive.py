@@ -306,3 +306,12 @@ def test_output_mode(
     assert result.exit_code == 0, result.output
     assert ("**bold**" not in result.output) is rendered
     assert "bold" in result.output
+
+
+@pytest.mark.parametrize(("options", "cache"), [([], None), (["--no-cache"], False)])
+def test_cache_option(mock_chat: MagicMock, options: list[str], cache: bool | None) -> None:
+    result = CliRunner().invoke(
+        app, ["chat-interactive", "--model", "m", *options], input="hello\n"
+    )
+    assert result.exit_code == 0, result.output
+    assert mock_chat.call_args.kwargs["cache"] is cache

@@ -166,7 +166,7 @@ def test_reused_results_do_not_reset_the_failure_streak(monkeypatch, tmp_path):
         ["m"],
         prompts,
         results_dir=str(tmp_path),
-        _save=False,
+        save=False,
         _resume={("m", "p1", 0.7, 0): reused},
         temperatures=[0.7],
     )
