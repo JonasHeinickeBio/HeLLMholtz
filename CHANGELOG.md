@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **CI checks on pull requests.** `quality.yml` runs ruff, mypy, pytest with coverage, pip-audit,
   vulture and config validation (lock file, YAML/JSON/TOML syntax, actionlint).
+  A `docs` job runs `mkdocs build --strict`; the API reference covers the cache, structured
+  output, prompt registry, usage log and interactive chat modules.
 
 - **Response cache.** Opt-in exact-match cache for `chat()` in a SQLite file (`HELLM_CACHE`,
   TTL and size limit), `cache=` per call, `hellm chat --no-cache` and `hellm cache stats|clear`. `hellm chat-interactive` and
