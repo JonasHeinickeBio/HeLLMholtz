@@ -28,13 +28,13 @@ poetry install
 hellm chat --model openai:gpt-4o "Hello, world!"
 
 # List Models
-hellm models
+hellm models available
 
 # Run Benchmarks
 hellm bench --models openai:gpt-4o,anthropic:claude-3-haiku --prompts-category reasoning
 
 # Monitor Models
-hellm monitor --test-accessibility
+hellm models monitor --test-accessibility
 ```
 
 ## Automated Benchmarking

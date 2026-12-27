@@ -122,6 +122,7 @@ class TestModelAvailabilityMonitor:
                 [{"role": "user", "content": "Hello"}],
                 max_tokens=5,
                 timeout=10.0,
+                cache=False,
             )
 
     @patch("hellmholtz.monitoring.chat")

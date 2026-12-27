@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from http.client import IncompleteRead
 import io
 import json
 import urllib.error
@@ -139,3 +140,103 @@ class TestResolveModel:
             pytest.raises(ollama.OllamaUnavailableError),
         ):
             ollama.resolve_model()
+
+
+def _stream(*updates: dict) -> io.BytesIO:
+    return io.BytesIO(b"".join(json.dumps(u).encode() + b"\n" for u in updates))
+
+
+def _http_error(code: int, body: str) -> urllib.error.HTTPError:
+    return urllib.error.HTTPError("http://x", code, "reason", {}, io.BytesIO(body.encode()))  # type: ignore[arg-type]
+
+
+class TestPullModel:
+    def test_reports_progress_until_success(self) -> None:
+        stream = _stream(
+            {"status": "pulling manifest"},
+            {"status": "pulling abc", "total": 10, "completed": 4},
+            {"status": "success"},
+        )
+        seen: list[tuple] = []
+        with patch("urllib.request.urlopen", return_value=stream) as m:
+            ollama.pull_model("llama3.2:3b", on_progress=lambda *a: seen.append(a))
+        request = m.call_args.args[0]
+        assert request.full_url == "http://localhost:11434/api/pull"
+        assert request.get_method() == "POST"
+        assert json.loads(request.data) == {"model": "llama3.2:3b", "stream": True}
+        assert m.call_args.kwargs["timeout"] == ollama.PULL_TIMEOUT
+        assert seen == [
+            ("pulling manifest", None, None),
+            ("pulling abc", 4, 10),
+            ("success", None, None),
+        ]
+
+    def test_error_line(self) -> None:
+        stream = _stream({"status": "pulling manifest"}, {"error": "file does not exist"})
+        with patch("urllib.request.urlopen", return_value=stream):
+            with pytest.raises(ollama.OllamaUnavailableError, match="file does not exist"):
+                ollama.pull_model("nope")
+
+    @pytest.mark.parametrize("updates", [(), ({"status": "pulling abc"},)])
+    def test_stream_ends_without_success(self, updates: tuple) -> None:
+        with patch("urllib.request.urlopen", return_value=_stream(*updates)):
+            with pytest.raises(ollama.OllamaUnavailableError, match="cut off"):
+                ollama.pull_model("llama3.2")
+
+    def test_connection_drops_mid_stream(self) -> None:
+        resp = _response("")
+        resp.__iter__.side_effect = IncompleteRead(b"")
+        with patch("urllib.request.urlopen", return_value=resp):
+            with pytest.raises(ollama.OllamaUnavailableError, match="failed"):
+                ollama.pull_model("llama3.2")
+
+    def test_torn_line(self) -> None:
+        with patch("urllib.request.urlopen", return_value=io.BytesIO(b'{"status": "pul')):
+            with pytest.raises(ollama.OllamaUnavailableError, match="Unexpected response"):
+                ollama.pull_model("llama3.2")
+
+    def test_server_unreachable(self) -> None:
+        with patch("urllib.request.urlopen", side_effect=urllib.error.URLError("refused")):
+            with pytest.raises(ollama.OllamaUnavailableError, match="not reachable"):
+                ollama.pull_model("llama3.2")
+
+
+class TestDeleteModel:
+    def test_success(self) -> None:
+        with patch("urllib.request.urlopen", return_value=_response("")) as m:
+            ollama.delete_model("a:1b")
+        request = m.call_args.args[0]
+        assert request.full_url == "http://localhost:11434/api/delete"
+        assert request.get_method() == "DELETE"
+        assert json.loads(request.data) == {"model": "a:1b"}
+
+    def test_not_installed(self) -> None:
+        error = _http_error(404, '{"error": "model not found"}')
+        with patch("urllib.request.urlopen", side_effect=error):
+            with pytest.raises(ollama.OllamaUnavailableError, match="'a' is not installed"):
+                ollama.delete_model("a")
+
+    def test_other_http_error_carries_detail(self) -> None:
+        error = _http_error(500, '{"error": "disk is read-only"}')
+        with patch("urllib.request.urlopen", side_effect=error):
+            with pytest.raises(ollama.OllamaUnavailableError, match="500.*disk is read-only"):
+                ollama.delete_model("a")
+
+
+class TestShowModel:
+    def test_full(self) -> None:
+        body = {
+            "details": {"family": "llama", "parameter_size": "3.2B", "quantization_level": "Q4_K_M"},
+            "model_info": {"general.architecture": "llama", "llama.context_length": 131072},
+        }
+        with patch("urllib.request.urlopen", return_value=_response(json.dumps(body))):
+            assert ollama.show_model("llama3.2") == {
+                "family": "llama",
+                "parameter_size": "3.2B",
+                "quantization_level": "Q4_K_M",
+                "context_length": 131072,
+            }
+
+    def test_missing_fields(self) -> None:
+        with patch("urllib.request.urlopen", return_value=_response("{}")):
+            assert set(ollama.show_model("a").values()) == {None}
