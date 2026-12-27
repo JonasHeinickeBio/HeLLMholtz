@@ -6,11 +6,16 @@ from dataclasses import dataclass, field
 import json
 import os
 from pathlib import Path
+import time
 from typing import Any
 
 import requests
 
 from hellmholtz.providers.blablador_api import DEFAULT_API_BASE as _DEFAULT_API_BASE
+
+
+class ModelListError(RuntimeError):
+    """Raised when the model list cannot be fetched from the API."""
 
 
 @dataclass
@@ -93,17 +98,25 @@ class BlabladorManager:
         self._models: list[Model] = []
         self._cache_file = Path.home() / ".cache" / "hellmholtz" / "models.json"
 
-    def fetch_models(self, use_cache: bool = True) -> list[Model]:
+    def fetch_models(self, use_cache: bool = True, max_age_seconds: int = 86400) -> list[Model]:
         """
         Fetch available models from Blablador API.
 
         Args:
             use_cache: Whether to use cached models
+            max_age_seconds: Cached models older than this are fetched again
 
         Returns:
             List of available models
+
+        Raises:
+            ModelListError: If the request to the API fails
         """
-        if use_cache and self._cache_file.exists():
+        if (
+            use_cache
+            and self._cache_file.exists()
+            and time.time() - self._cache_file.stat().st_mtime <= max_age_seconds
+        ):
             try:
                 cache_data = json.loads(self._cache_file.read_text())
                 if cache_data.get("api_base") == self.api_base:
@@ -152,8 +165,9 @@ class BlabladorManager:
             return self._models
 
         except requests.RequestException as e:
-            print(f"Error fetching models: {e}")
-            return self._models
+            raise ModelListError(
+                f"Could not fetch the model list from {self.api_base}: {e}"
+            ) from e
 
     def search_models(self, query: str) -> list[Model]:
         """

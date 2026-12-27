@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   pull request (`automation/generated-updates`) instead of pushing to `main`, which the
   repository ruleset rejects. The weekly run checks the API key first, fails when no judged
   results were produced, and comments on the open failure issue instead of opening a new one.
+- `hellm proxy blablador:NAME` now reaches Blablador, also for a comma-separated list of models.
+  The model is exposed under its bare name, and `BLABLADOR_API_KEY` must be set.
 
 ### Added
 
@@ -22,15 +24,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   output, prompt registry, usage log and interactive chat modules.
 
 - **Response cache.** Opt-in exact-match cache for `chat()` in a SQLite file (`HELLM_CACHE`,
-  TTL and size limit), `cache=` per call, `hellm chat --no-cache` and `hellm cache stats|clear`.
+  TTL and size limit), `cache=` per call, `hellm chat --no-cache` and `hellm cache stats|clear`. `hellm chat-interactive` and
+  `hellm prompts run` take `--no-cache` too.
 
 - **Structured output.** `hellmholtz.core.structured.chat_structured` returns an answer validated
   against a Pydantic model or a JSON Schema, and `hellm chat --json-schema PATH` does the same
   from the command line.
 
+- **Science scores in the reports.** `scripts/build_dashboard.py --science FILE...` shows the
+  scores of `hellm lm-eval --output` in the dashboard, `reports/leaderboard.md` and the
+  performance pages. Output names with dots are no longer cut at the last dot.
 - **Science tasks for `hellm lm-eval`.** `hellm_pubmedqa`, `hellm_sciq` and the group
   `helmholtz_science` score short generated answers, so they run on chat APIs. New `--output`
-  option writes JSON and markdown scores. `blablador:` models now call the Blablador endpoint.
+  option writes JSON and markdown scores.
+- **`hellm lm-eval` uses the package's client.** `provider:model` names now reach their own
+  provider instead of the OpenAI endpoint, Blablador requests are rate-limit paced, and tasks
+  that need token probabilities are refused with a message.
 
 - **Prompt registry.** Versioned Jinja2 prompt templates as YAML files, with a content hash per
   version, `hellm prompts list|show|render|run`, and `hellm bench --prompt-ref` to benchmark
@@ -48,6 +57,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Usage log.** `HELLM_USAGE_LOG` records model, latency, token usage and outcome of every chat call
   as JSON lines (off by default); `hellm usage summary` aggregates them per model (#8).
+  Records of benchmark, judge and speed probe requests also name the run, the prompt and the role,
+  and the speed probe's streamed requests are recorded (#74).
+
+- **Retries in `chat()`.** Rate limits, model restarts and lost connections are retried, waiting
+  at most `HELLM_MAX_RETRY_WAIT` seconds (default 30, `0` turns retries off). A longer
+  `Retry-After` raises an error that names the wait. The benchmark's retry code moved to
+  `core/retry.py`.
 
 - **Informativeness weighting.** Prompts solved by (almost) every model count less (`4*p*(1-p)`, floor
   0.15); the unweighted mean is kept as `raw_score`.
@@ -106,7 +122,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `<output name>.mapping.json` (mode 0600). Before, a `.json` output was overwritten by it and held
   the original values: check the `*.anonymized.json` files you already have. `anonymize_files()`
   with `out_dir` now raises `ValueError` if two inputs share an output name.
-
+- `hellm chat --max-tokens` was ignored unless `--fallback` was given.
+- `chat()` had no request timeout; it now uses `HELLM_REQUEST_TIMEOUT` (default 120 s) unless the
+  caller passes `timeout`.
+- `hellm manager` kept the cached model list forever. A list older than 24 hours is fetched again,
+  and a failed fetch exits with code 1 (`BlabladorManager.fetch_models` raises `ModelListError`).
 - `hellm models sync` produced an unimportable module (duplicate `available=False`),
   mis-indexed its edits, ignored `max_model_len`, wrote alias ids that never matched the API,
   and never re-enabled models that came back.
@@ -118,6 +138,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `hellm bench` writes one `benchmark_*.json` per run instead of two, and judge verdicts are saved
+  as they arrive, so `--resume` only asks the judge for the missing ones (#79).
 - Runtime dependencies and extras now live in `[project]` metadata (PEP 621), so published
   extras carry real version constraints (`hellmholtz[proxy]` used to install any `litellm`).
   `httpx`, which the code imports directly, is now a declared runtime dependency.

@@ -43,6 +43,8 @@ hellm proxy blablador:alias-fast --claude-code      # prints the snippet, starts
 hellm proxy blablador:alias-fast --print-claude-settings  # settings.json only, proxy not started
 ```
 
+A `blablador:` model needs `BLABLADOR_API_KEY` and is exposed under its bare name (`alias-fast`). `BLABLADOR_API_BASE` overrides the address. The generated proxy config refers to the key variable and does not contain the key. Several models can be given as a comma-separated list; `--name` works with a single model only.
+
 The `--print-claude-settings` output is a ready-to-paste `~/.claude/settings.json` block that hands the master key via `apiKeyHelper`, so no secret is stored in the env section. Full walkthrough: [Claude Code](claude-code.md).
 
 ## Route 3: MCP clients (Claude Desktop, ...)

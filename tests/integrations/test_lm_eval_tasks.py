@@ -1,7 +1,6 @@
 """Tests for the packaged lm-eval tasks and their report output (lm-eval is mocked)."""
 
 import json
-import os
 from pathlib import Path
 import re
 import sys
@@ -10,8 +9,11 @@ from unittest.mock import MagicMock, patch
 import pytest
 import yaml
 
-sys.modules.setdefault("lm_eval", MagicMock())
-sys.modules.setdefault("lm_eval.utils", MagicMock())
+try:
+    import lm_eval  # noqa: F401
+except ImportError:
+    sys.modules.setdefault("lm_eval", MagicMock())
+    sys.modules.setdefault("lm_eval.utils", MagicMock())
 
 from hellmholtz.integrations.lm_eval import TASKS_DIR, run_lm_eval, write_results
 from hellmholtz.integrations.lm_eval_tasks import utils
@@ -115,11 +117,21 @@ def test_sciq_extraction(response: str, expected: str | None) -> None:
 def test_write_results(tmp_path: Path) -> None:
     write_results({"results": SCORES}, "openai:m", tmp_path / "out" / "scores")
     data = json.loads((tmp_path / "out" / "scores.json").read_text())
-    assert data == {"model": "openai:m", "results": SCORES}
+    assert data.pop("date")
+    assert data == {"model": "openai:m", "limit": None, "results": SCORES}
     table = (tmp_path / "out" / "scores.md").read_text()
     assert "| hellm_pubmedqa | exact_match | 0.5000 |" in table
     assert "| helmholtz_science | exact_match | 0.6250 |" in table
     assert "stderr" not in table
+
+
+@pytest.mark.parametrize("name", ["science_a-4.1-x", "science_a-4.1-x.json", "science_a-4.1-x.md"])
+def test_output_name_with_dots(tmp_path: Path, name: str) -> None:
+    write_results({"results": SCORES}, "openai:m", tmp_path / name)
+    assert sorted(p.name for p in tmp_path.iterdir()) == [
+        "science_a-4.1-x.json",
+        "science_a-4.1-x.md",
+    ]
 
 
 def test_run_lm_eval_registers_tasks_and_writes_output(tmp_path: Path) -> None:
@@ -128,6 +140,8 @@ def test_run_lm_eval_registers_tasks_and_writes_output(tmp_path: Path) -> None:
     with (
         patch("hellmholtz.integrations.lm_eval.lm_eval", mock_lm_eval),
         patch("hellmholtz.integrations.lm_eval.simple_evaluate", evaluate),
+        patch("hellmholtz.integrations.lm_eval.HellmLM", create=True),
+        patch("lm_eval.utils.make_table", return_value=""),
     ):
         run_lm_eval("openai:m", ["helmholtz_science"], output=tmp_path / "scores")
 
@@ -137,27 +151,3 @@ def test_run_lm_eval_registers_tasks_and_writes_output(tmp_path: Path) -> None:
     assert kwargs["apply_chat_template"] is True
     assert (tmp_path / "scores.json").exists()
     assert (tmp_path / "scores.md").exists()
-
-
-def test_run_lm_eval_blablador(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("BLABLADOR_API_KEY", "test-key")
-    monkeypatch.setenv("BLABLADOR_API_BASE", "http://localhost:1/v1/")
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    seen = {}
-
-    def evaluate(**kwargs: object) -> None:
-        seen.update(kwargs, key=os.environ.get("OPENAI_API_KEY"))
-
-    with (
-        patch("hellmholtz.integrations.lm_eval.lm_eval", MagicMock()),
-        patch("hellmholtz.integrations.lm_eval.simple_evaluate", evaluate),
-    ):
-        run_lm_eval("blablador:some, model", ["hellm_sciq"])
-
-    assert seen["model"] == "local-chat-completions"
-    assert seen["model_args"] == {
-        "model": "some, model",
-        "base_url": "http://localhost:1/v1/chat/completions",
-    }
-    assert seen["key"] == "test-key"
-    assert "OPENAI_API_KEY" not in os.environ

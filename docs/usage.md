@@ -44,9 +44,10 @@ hellm chat-interactive --model openai:gpt-4o
 hellm chat-interactive --model openai:gpt-4o --session thesis --system "Answer briefly."
 ```
 
-Options: `--session NAME`, `--system TEXT`, `--temperature` (default `0.7`), `--max-tokens`
-and `--plain`. Answers are rendered as Markdown with highlighted code blocks; with `--plain`,
-or when output is not a terminal, they are printed as raw text.
+Options: `--session NAME`, `--system TEXT`, `--temperature` (default `0.7`), `--max-tokens`,
+`--plain` and `--no-cache` (skip the [response cache](#response-caching)). Answers are
+rendered as Markdown with highlighted code blocks; with `--plain`, or when output is not a
+terminal, they are printed as raw text.
 
 **Multi-line input.** End a line with a backslash to continue on the next one, or type a
 line containing only `"""`, then your text, then `"""` again. Ctrl-C cancels the current
@@ -268,6 +269,7 @@ hellm prompts run explain-term --model openai:gpt-4o --var term=entropy \
 ```
 
 `show` prints the unrendered messages, the variables, the hash and all versions.
+`run --no-cache` skips the [response cache](#response-caching).
 
 ### Throughput Benchmarking
 
@@ -298,7 +300,11 @@ Run academic benchmarks (requires `[eval]` extra):
 hellm lm-eval openai:gpt-4o mmlu --limit 10
 ```
 
-Models served over an API also need `pip install "lm-eval[api]"`.
+A model written as `provider:model` (`blablador:`, `openai:`, `anthropic:`, `google:`,
+`ollama:`) is asked through the package's own client, with the same keys and base URLs as
+`hellm chat`. Requests to Blablador are spaced to stay within its rate limits. Such a model
+only runs tasks of type `generate_until`; a task that needs token probabilities stops with a
+message. Other names, such as `hf`, are passed to lm-eval unchanged.
 
 #### Science tasks
 
@@ -320,7 +326,20 @@ hellm lm-eval blablador:alias-code helmholtz_science --limit 50 --output results
 ```
 
 `--output` writes `results/science.json` and `results/science.md` with one row per task and
-the group score. `blablador:` models use `BLABLADOR_API_KEY` and `BLABLADOR_API_BASE`.
+the group score. A trailing `.json` or `.md` in the name is dropped first, other dots are kept.
+
+To show the scores in the dashboard, `reports/leaderboard.md` and the generated
+[performance page](performance.md), pass the files to the dashboard build and then rebuild the
+docs pages:
+
+```bash
+python scripts/build_dashboard.py results/benchmark_X.judged.json \
+    --science results/science_*.json
+python scripts/build_docs.py
+```
+
+A new file replaces the stored scores of its own model and task. The scores are kept for later
+runs and do not change the benchmark score or rank.
 
 ### LiteLLM Proxy
 
