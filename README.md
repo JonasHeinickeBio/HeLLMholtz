@@ -350,7 +350,7 @@ To enable automated benchmarking, set repository secrets:
 - `BLABLADOR_API_KEY`: Your Blablador API key
 - `BLABLADOR_API_BASE`: Blablador API base URL (optional, defaults to `https://api.blablador.fz-juelich.de/v1`)
 
-Outputs are committed back to the repository under `reports/`:
+Outputs under `reports/` are proposed in a pull request from `automation/generated-updates`:
 
 | File | Content |
 |------|---------|
