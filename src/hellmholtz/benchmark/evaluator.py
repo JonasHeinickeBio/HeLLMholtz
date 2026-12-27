@@ -21,6 +21,7 @@ from hellmholtz.benchmark.runner import BenchmarkResult, _retry_with_backoff
 from hellmholtz.benchmark.scoring import final_score, judge_score, rating_from_score
 from hellmholtz.client import chat_raw
 from hellmholtz.core.prompts import Prompt
+from hellmholtz.core.usage import usage_context
 
 logger = logging.getLogger(__name__)
 
@@ -216,7 +217,11 @@ def _same_model(judge: str, evaluated: str) -> bool:
 
 
 def judge_panel(
-    prompt: Prompt, response: str, evaluated_model: str, judges: list[str]
+    prompt: Prompt,
+    response: str,
+    evaluated_model: str,
+    judges: list[str],
+    run_id: str | None = None,
 ) -> dict[str, Any] | None:
     """Average the verdicts of every judge that is not the evaluated model.
 
@@ -225,8 +230,13 @@ def judge_panel(
     active = [j for j in judges if not _same_model(j, evaluated_model)]
     if not active:
         return None
+
+    def ask(judge: str) -> dict[str, Any] | None:
+        with usage_context(run_id=run_id, prompt_id=prompt.id, role="judge"):
+            return judge_one(prompt, response, judge)
+
     with ThreadPoolExecutor(max_workers=len(active)) as pool:
-        results = list(pool.map(lambda j: judge_one(prompt, response, j), active))
+        results = list(pool.map(ask, active))
     verdicts = [v for v in results if v is not None]
     if not verdicts:
         return None
@@ -251,11 +261,13 @@ def evaluate_responses(
     workers: int = 4,
     checkpoint: Callable[[], None] | None = None,
     checkpoint_every: int = 25,
+    run_id: str | None = None,
 ) -> list[BenchmarkResult]:
     """Judge benchmark results in place and recompute their final scores.
 
     ``judge_model`` may be one identifier, a comma-separated string or a list
     (a panel). Already-judged results are skipped, so the call is resumable.
+    ``run_id`` names the benchmark run in the usage records of the judge requests.
     """
     judges = (
         [j.strip() for j in judge_model.split(",") if j.strip()]
@@ -276,7 +288,7 @@ def evaluate_responses(
 
     def work(result: BenchmarkResult) -> tuple[BenchmarkResult, dict[str, Any] | None]:
         return result, judge_panel(
-            by_id[result.prompt_id], result.response_text or "", result.model, judges
+            by_id[result.prompt_id], result.response_text or "", result.model, judges, run_id
         )
 
     done = 0
