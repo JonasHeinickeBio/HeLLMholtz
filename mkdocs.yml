@@ -17,6 +17,19 @@ nav:
   - Model Monitoring: monitoring.md
   - Benchmarking: benchmarking.md
   - Publishing: publishing.md
+  - Tutorials:
+      - Benchmark a set of models: tutorials/benchmark-models.md
+      - Availability and local fallback: tutorials/availability-and-fallback.md
+  - API Reference:
+      - Client: api/client.md
+      - Configuration: api/configuration.md
+      - Prompts: api/prompts.md
+      - Benchmark: api/benchmark.md
+      - Monitoring: api/monitoring.md
+      - Providers: api/providers.md
+      - Anonymizer: api/anonymizer.md
+      - Integrations: api/integrations.md
+      - Reporting: api/reporting.md
 
 theme:
   name: material
@@ -43,6 +56,17 @@ theme:
 
 plugins:
   - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: google
+            filters: ["!^_"]
+            heading_level: 2
+            merge_init_into_class: true
+            show_root_heading: true
+            show_source: false
 
 markdown_extensions:
   - pymdownx.highlight:

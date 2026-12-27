@@ -34,6 +34,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   version, `hellm prompts list|show|render|run`, and `hellm bench --prompt-ref` to benchmark
   them under the id `name@version` (#2).
 
+- **API reference and tutorials.** The docs site has a reference generated from the docstrings and
+  two tutorials (benchmarking, availability with local fallback).
+
 - **Informativeness weighting.** Prompts solved by (almost) every model count less (`4*p*(1-p)`, floor
   0.15); the unweighted mean is kept as `raw_score`.
 
