@@ -3,6 +3,7 @@
 This package organizes CLI commands into logical groups:
 - chat: Direct chat interactions
 - cache: Response cache statistics and clearing
+- interactive: Chat loop with stored sessions (chat-interactive)
 - anonymize: PII anonymization (anonymize, anonymize-benchmark)
 - benchmark: Benchmarking and reporting (bench, report, chart, analyze)
 - models: Model management and monitoring (models, check, monitor)
@@ -24,6 +25,7 @@ from hellmholtz.cli.chat import register_chat_commands
 from hellmholtz.cli.common import configure_logging
 from hellmholtz.cli.doctor import register_doctor_commands
 from hellmholtz.cli.integrations import register_integration_commands
+from hellmholtz.cli.interactive import register_interactive_commands
 from hellmholtz.cli.mcp import register_mcp_commands
 from hellmholtz.cli.model_manager import register_model_manager_commands
 from hellmholtz.cli.models import register_models_commands
@@ -41,6 +43,7 @@ def create_app() -> typer.Typer:
 
     # Register all command groups
     register_chat_commands(app)
+    register_interactive_commands(app)
     register_anonymize_commands(app)
     register_benchmark_commands(app)
     register_models_commands(app)
