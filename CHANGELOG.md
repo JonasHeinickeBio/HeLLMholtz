@@ -134,6 +134,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and a failed fetch exits with code 1 (`BlabladorManager.fetch_models` raises `ModelListError`).
 - `generate_insights` returns an empty list for no results instead of raising, and the help of
   `hellm bench --models` states which models are used without it.
+- `hellm setup setup --show` masks keys and leaves out comments. The user configuration file is
+  written with mode 0600 (directory 0700), also if it existed with wider permissions, and lines
+  the command does not set are kept.
 - `hellm models sync` produced an unimportable module (duplicate `available=False`),
   mis-indexed its edits, ignored `max_model_len`, wrote alias ids that never matched the API,
   and never re-enabled models that came back.
