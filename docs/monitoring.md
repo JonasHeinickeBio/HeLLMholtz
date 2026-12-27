@@ -65,20 +65,17 @@ monitor = ModelAvailabilityMonitor(
 
 ```bash
 # List all available models
-hellm models
+hellm models available
 ```
 
 ### Model Monitoring
 
 ```bash
 # Monitor model availability
-hellm monitor
+hellm models monitor
 
 # Test actual model accessibility (makes real API calls)
-hellm monitor --test-accessibility
-
-# Check configuration consistency
-hellm monitor --check-config
+hellm models monitor --test-accessibility
 ```
 
 ### Output Example
@@ -118,22 +115,6 @@ BLABLADOR_API_BASE=https://api.blablador.fz-juelich.de/v1
 HELMHOLTZ_TIMEOUT_SECONDS=30
 ```
 
-## Integration with CI/CD
-
-You can integrate monitoring into your CI/CD pipelines:
-
-```bash
-#!/bin/bash
-# Health check script
-hellm monitor --test-accessibility --json > health_report.json
-
-# Check if critical models are available
-if ! jq '.summary.overall_success_rate > 0.95' health_report.json; then
-    echo "Model health check failed!"
-    exit 1
-fi
-```
-
 ## Troubleshooting
 
 ### Common Issues
@@ -142,7 +123,7 @@ fi
 ```bash
 # Increase timeout
 export HELMHOLTZ_TIMEOUT_SECONDS=60
-hellm monitor --test-accessibility
+hellm models monitor --test-accessibility
 ```
 
 **API Key Issues**

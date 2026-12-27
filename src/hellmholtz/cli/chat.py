@@ -49,6 +49,9 @@ def register_chat_commands(app: typer.Typer) -> None:
         temperature: float | None = typer.Option(None, help="Temperature"),
         max_tokens: int | None = typer.Option(None, help="Max tokens"),
         fallback: list[str] | None = _FALLBACK_OPTION,
+        no_cache: bool = typer.Option(
+            False, "--no-cache", help="Do not read or write the response cache"
+        ),
         json_schema: Path | None = _JSON_SCHEMA_OPTION,
     ) -> None:
         """Chat with an LLM."""
@@ -59,6 +62,7 @@ def register_chat_commands(app: typer.Typer) -> None:
             temperature = 0.7
 
         messages = [{"role": "user", "content": message}]
+        cache = False if no_cache else None
         try:
             if json_schema:
                 if fallback:
@@ -76,12 +80,13 @@ def register_chat_commands(app: typer.Typer) -> None:
                     fallbacks=fallback,
                     temperature=temperature,
                     max_tokens=max_tokens,
+                    cache=cache,
                 )
                 if result.used_fallback:
                     typer.echo(f"[{model} failed, answered by {result.model}]", err=True)
                 typer.echo(result.text)
                 return
-            response = chat(model=model, messages=messages, temperature=temperature)
+            response = chat(model=model, messages=messages, temperature=temperature, cache=cache)
             typer.echo(response)
         except Exception as e:
             handle_error(e, "Chat error")
