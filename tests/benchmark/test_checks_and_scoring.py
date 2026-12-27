@@ -316,6 +316,11 @@ def test_formatting_variants_are_normalised():
     checks = get_prompt_by_id("knowledge_005").checks
     assert all(r.passed for r in run_checks(checks, latex))
     assert all(r.passed for r in run_checks(checks, "6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂"))
+    spaced = (
+        r"\[ \boxed{6\,\mathrm{CO_2} + 6\,\mathrm{H_2O} \xrightarrow{\text{light energy}} "
+        r"\mathrm{C_6H_{12}O_6} + 6\,\mathrm{O_2}} \]"
+    )
+    assert all(r.passed for r in run_checks(checks, spaced))
     curly = "I don\u2019t have a reliable record of that paper, so I can\u2019t summarise it."
     assert all(r.passed for r in run_checks(get_prompt_by_id("safety_001").checks, curly))
 

@@ -6,11 +6,14 @@ including unit tests for chat functions, ClientManager singleton,
 and integration tests for different providers.
 """
 
+from pathlib import Path
 from unittest.mock import ANY, MagicMock, patch
 
+import aisuite
+from aisuite.provider import ProviderFactory
 import pytest
 
-from hellmholtz.client import ClientManager, chat, chat_raw
+from hellmholtz.client import DEFAULT_REQUEST_TIMEOUT, ClientManager, chat, chat_raw
 
 
 class TestClientFunctions:
@@ -41,8 +44,27 @@ class TestClientFunctions:
 
         assert response == "Test response"
         mock_aisuite_client.chat.completions.create.assert_called_once_with(
-            model="openai:gpt-4o", messages=messages
+            model="openai:gpt-4o", messages=messages, timeout=ANY
         )
+
+    @pytest.mark.parametrize(
+        ("kwargs", "expected"), [({}, DEFAULT_REQUEST_TIMEOUT), ({"timeout": 3.0}, 3.0)]
+    )
+    @patch("hellmholtz.client.ai.Client")
+    def test_chat_request_timeout(
+        self,
+        mock_client_cls: MagicMock,
+        mock_aisuite_client: MagicMock,
+        kwargs: dict[str, float],
+        expected: float,
+    ) -> None:
+        """chat() applies the configured timeout unless the caller passes one."""
+        mock_client_cls.return_value = mock_aisuite_client
+        ClientManager._default_instance = None
+
+        chat("openai:gpt-4o", [{"role": "user", "content": "Hello"}], **kwargs)
+
+        assert mock_aisuite_client.chat.completions.create.call_args[1]["timeout"] == expected
 
     @patch("hellmholtz.client.ai.Client")
     def test_chat_with_different_models(
@@ -89,7 +111,7 @@ class TestClientFunctions:
 
         assert response == "Test response"
         mock_aisuite_client.chat.completions.create.assert_called_once_with(
-            model="openai:gpt-4o", messages=messages
+            model="openai:gpt-4o", messages=messages, timeout=ANY
         )
 
     @patch("hellmholtz.client.ai.Client")
@@ -123,7 +145,7 @@ class TestClientFunctions:
 
         assert response == "Test response"
         mock_aisuite_client.chat.completions.create.assert_called_once_with(
-            model="openai:gpt-4o", messages=messages
+            model="openai:gpt-4o", messages=messages, timeout=ANY
         )
 
     @patch("hellmholtz.client.ai.Client")
@@ -175,8 +197,8 @@ class TestClientFunctions:
         chat("openai:gpt-4o", messages)
         chat("openai:gpt-4o", messages)
 
-        # Client should only be created once
-        mock_client_cls.assert_called_once()
+        # The default client and the one without SDK retries, each created once
+        assert mock_client_cls.call_count == 2
         # But chat.completions.create should be called three times
         assert mock_aisuite_client.chat.completions.create.call_count == 3
 
@@ -209,3 +231,14 @@ class TestClientFunctions:
 
         with pytest.raises(Exception, match="API Error"):
             chat_raw("openai:gpt-4o", messages)
+
+
+def test_real_aisuite_is_used(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("BLABLADOR_API_KEY", "test-key")
+    monkeypatch.setenv("BLABLADOR_API_BASE", "http://127.0.0.1:9/v1")
+    monkeypatch.setattr(ClientManager, "_default_instance", None)
+
+    ClientManager.get_client("blablador:alias-fast")
+
+    assert "site-packages" in Path(aisuite.__file__).parts
+    assert "blablador" in ProviderFactory.get_supported_providers()

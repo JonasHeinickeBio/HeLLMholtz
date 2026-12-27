@@ -208,3 +208,19 @@ jobs:
             1.7.12 "$RUNNER_TEMP"
           "$RUNNER_TEMP/actionlint" -format \
             '{{range $e := .}}::error file={{$e.Filepath}},line={{$e.Line}},col={{$e.Column}}::{{$e.Message}}\n{{end}}'
+
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install mkdocs
+        run: pip install mkdocs==1.6.1 mkdocs-material==9.8.3 mkdocstrings==1.0.8 mkdocstrings-python==2.0.12
+
+      - name: mkdocs build --strict
+        run: mkdocs build --strict

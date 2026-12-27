@@ -107,6 +107,7 @@ class Settings:
     blablador_base_url: str | None = None
     systemone_endpoint: str | None = None
     timeout_seconds: float = 30.0
+    max_retry_wait: float = 30.0
 
     # Local Ollama server and chat fallback chain
     ollama_base_url: str | None = None
@@ -178,6 +179,12 @@ def get_settings() -> Settings:
     except ValueError:
         timeout = 30.0
 
+    # Longest total wait between the attempts of one chat() call
+    try:
+        max_retry_wait = float(os.getenv("HELLM_MAX_RETRY_WAIT", "30"))
+    except ValueError:
+        max_retry_wait = 30.0
+
     # Response cache
     cache_enabled = os.getenv("HELLM_CACHE", "").strip().lower() in ("1", "true", "yes", "on")
     cache_dir = os.getenv("HELLM_CACHE_DIR")
@@ -192,6 +199,7 @@ def get_settings() -> Settings:
         blablador_base_url=blablador_url,
         systemone_endpoint=systemone_endpoint,
         timeout_seconds=timeout,
+        max_retry_wait=max_retry_wait,
         ollama_base_url=ollama_base_url,
         ollama_model=ollama_model,
         fallback_models=fallback_models,

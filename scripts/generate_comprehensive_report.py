@@ -75,6 +75,10 @@ def load_benchmark_records(results_file: str) -> list[dict[str, Any]]:  # noqa: 
                 continue
             if isinstance(obj, dict):
                 records.append(obj)
+        # Retries and judge verdicts append a later line for the same answer.
+        from hellmholtz.benchmark.scoring import dedupe_attempts
+
+        records = dedupe_attempts(records)
 
     records = [r for r in records if r.get("prompt_id") and r.get("model")]
     if not records:

@@ -97,8 +97,18 @@ class TestProviderPrefixDetection:
         assert client._qualify_fallback("llama3.2:3b") == "ollama:llama3.2:3b"
         assert client._qualify_fallback("phi3.5") == "ollama:phi3.5"
 
-    def test_provider_prefix_wins_over_ollama_model_name(self) -> None:
+    @pytest.mark.parametrize("entry", ["mistral", "llama3.2"])
+    def test_bare_name_without_colon_is_ollama(self, entry: str) -> None:
+        assert client._qualify_fallback(entry) == f"ollama:{entry}"
+
+    def test_bare_ollama_keyword_is_kept(self) -> None:
+        assert client._qualify_fallback("ollama") == "ollama"
+
+    def test_provider_prefix_wins_over_ollama_model_name(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
         assert client._qualify_fallback("mistral:7b") == "mistral:7b"
+        assert "ollama:mistral:7b" in caplog.text
 
     def test_explicit_ollama_prefix_forces_local_model(self) -> None:
         assert client._qualify_fallback("ollama:mistral:7b") == "ollama:mistral:7b"

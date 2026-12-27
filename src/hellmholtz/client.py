@@ -6,9 +6,11 @@ import sqlite3
 from typing import Any
 
 import aisuite as ai
+
 from hellmholtz.core.cache import ResponseCache, cache_key
 from hellmholtz.core.config import get_settings
 from hellmholtz.core.logging_utils import failures_handled_downstream, log_failure, short
+from hellmholtz.core.retry import call_with_retry
 from hellmholtz.core.usage import note_usage, recorded
 from hellmholtz.providers import ollama
 from hellmholtz.providers.blablador_config import get_model_by_name
@@ -20,6 +22,8 @@ class ClientManager:
     """Lazy singleton for aisuite Client."""
 
     _default_instance: ai.Client | None = None
+    _built_instance: ai.Client | None = None
+    _single_attempt_instance: ai.Client | None = None
 
     @classmethod
     def get_client(cls, model: str) -> tuple[ai.Client, str]:
@@ -54,10 +58,10 @@ class ClientManager:
                 if hasattr(original_get_supported_providers, "cache_clear"):
                     original_get_supported_providers.cache_clear()
 
-                providers = original_get_supported_providers()
+                providers: set[str] = original_get_supported_providers()
                 return providers | {"blablador"}
 
-            ProviderFactory.get_supported_providers = patched_get_supported_providers  # type: ignore[assignment]
+            ProviderFactory.get_supported_providers = patched_get_supported_providers
 
             # Standard client using env vars
             # We configure blablador provider here so it's available in the default client
@@ -70,9 +74,31 @@ class ClientManager:
             }
             if settings.ollama_base_url:
                 config["ollama"] = {"base_url": settings.ollama_base_url}
-            cls._default_instance = ai.Client(provider_configs=config)
+            cls._default_instance = cls._built_instance = ai.Client(provider_configs=config)
+            cls._single_attempt_instance = None
             logger.info("Initialized aisuite Client with Blablador provider")
         return cls._default_instance
+
+    @classmethod
+    def without_sdk_retries(cls, client: ai.Client) -> ai.Client:
+        """The default client with the SDKs' own retries turned off.
+
+        Any other client is returned as it is. Used where the caller retries itself, so
+        that the two kinds of wait do not add up.
+        """
+        # A client put into _default_instance from outside has no config to rebuild from.
+        if (
+            client is not cls._default_instance
+            or client is not cls._built_instance
+            or client is None
+        ):
+            return client
+        if cls._single_attempt_instance is None:
+            configs = {name: dict(config) for name, config in client.provider_configs.items()}
+            for name in ("blablador", "openai", "anthropic", "ollama"):
+                configs.setdefault(name, {})["max_retries"] = 0
+            cls._single_attempt_instance = ai.Client(provider_configs=configs)
+        return cls._single_attempt_instance
 
 
 def _cache_lookup(
@@ -98,7 +124,6 @@ def _cache_lookup(
         return None, "", None
 
 
-@recorded("chat")
 def chat(
     model: str,
     messages: Sequence[Mapping[str, Any]],
@@ -110,6 +135,9 @@ def chat(
 ) -> str:
     """High-level helper that returns the model's text content as a string.
 
+    Rate limits, model restarts and lost connections are retried, waiting at most
+    ``HELLM_MAX_RETRY_WAIT`` seconds (default 30, ``0`` turns retries off) in total.
+
     Args:
         cache: ``None`` follows ``HELLM_CACHE``, ``True`` uses the response
             cache for this call, ``False`` bypasses it.
@@ -120,18 +148,41 @@ def chat(
         call_args["temperature"] = temperature
     if max_tokens is not None:
         call_args["max_tokens"] = max_tokens
+    call_args.setdefault("timeout", DEFAULT_REQUEST_TIMEOUT)
 
     store, key, cached = _cache_lookup(model, messages, call_args, cache)
     if cached is not None:
         logger.debug(f"Response for {model} served from the cache")
         return cached
 
+    text = _provider_chat(model, messages, **call_args)
+    if store is not None and text:
+        try:
+            store.set(key, text)
+        except (sqlite3.Error, OSError) as e:
+            logger.warning(f"Could not write the response cache {store.path}: {e}")
+    return text
+
+
+@recorded("chat")
+def _provider_chat(model: str, messages: Sequence[Mapping[str, Any]], **call_args: Any) -> str:
+    """The request part of :func:`chat`, apart so that cache hits are not recorded."""
     client, effective_model = ClientManager.get_client(model)
+    client = ClientManager.without_sdk_retries(client)
     logger.debug(f"Chat request to {model}: {messages}")
     try:
-        response = client.chat.completions.create(
-            model=effective_model, messages=messages, **call_args
-        )
+        # Failed attempts are reported by on_wait; the final failure is logged below.
+        with failures_handled_downstream():
+            response = call_with_retry(
+                client.chat.completions.create,
+                max_wait_seconds=get_settings().max_retry_wait,
+                on_wait=lambda delay, e: logger.warning(
+                    f"{model} failed, retrying in {delay:g}s: {short(e)}"
+                ),
+                model=effective_model,
+                messages=messages,
+                **call_args,
+            )
 
         # Log token usage if available
         if hasattr(response, "usage") and response.usage:
@@ -148,13 +199,7 @@ def chat(
 
     # Extract content - aisuite returns a standard response object
     content = response.choices[0].message.content
-    text = str(content) if content is not None else ""
-    if store is not None and text:
-        try:
-            store.set(key, text)
-        except (sqlite3.Error, OSError) as e:
-            logger.warning(f"Could not write the response cache {store.path}: {e}")
-    return text
+    return str(content) if content is not None else ""
 
 
 DEFAULT_REQUEST_TIMEOUT = float(os.environ.get("HELLM_REQUEST_TIMEOUT", "120"))
@@ -254,10 +299,18 @@ def _known_providers() -> set[str]:
 def _qualify_fallback(entry: str) -> str:
     """Normalise a fallback entry to a ``provider:model`` identifier.
 
-    A leading provider prefix always wins, so ``mistral:7b`` means the Mistral
-    API; write ``ollama:mistral:7b`` for the local model of the same name.
+    A bare name without a colon is an Ollama model. A leading provider prefix
+    always wins, so ``mistral:7b`` means the Mistral API; write
+    ``ollama:mistral:7b`` for the local model of the same name.
     """
-    if entry == AUTO_OLLAMA or entry.split(":", 1)[0] in _known_providers():
+    if entry == AUTO_OLLAMA:
+        return entry
+    provider, colon, _ = entry.partition(":")
+    if colon and provider in _known_providers():
+        if provider == "mistral":
+            logger.warning(
+                f"Fallback {entry} uses the Mistral API; for a local model write ollama:{entry}"
+            )
         return entry
     return ollama.qualify(entry)
 
