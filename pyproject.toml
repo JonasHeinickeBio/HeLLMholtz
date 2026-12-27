@@ -191,6 +191,8 @@ paths = ["src"]
 [tool.vulture]
 paths = ["src/hellmholtz"]
 min_confidence = 80
+# `add_generation_prompt`: part of the lm-eval LM.apply_chat_template signature, not used here.
+ignore_names = ["add_generation_prompt"]
 
 [tool.mypy]
 python_version = "3.12"

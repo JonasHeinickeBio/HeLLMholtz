@@ -107,7 +107,17 @@ def test_run(mock_chat, registry):
         [{"role": "user", "content": "Say hello to Ada"}],
         temperature=0.2,
         max_tokens=None,
+        cache=None,
     )
+
+
+@patch("hellmholtz.client.chat", return_value="ok")
+def test_run_no_cache(mock_chat, registry):
+    result = invoke(
+        "run", "plain", "--model", "openai:gpt-4o", "--no-cache", "--dir", str(registry)
+    )
+    assert result.exit_code == 0, result.output
+    assert mock_chat.call_args.kwargs["cache"] is False
 
 
 def bench(registry: Path, *args: str):
