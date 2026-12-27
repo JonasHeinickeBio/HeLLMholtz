@@ -11,10 +11,9 @@ import re
 import time
 from typing import Any
 
+from aisuite.provider import LLMError
 import httpx
 import openai
-
-from aisuite.provider import LLMError
 
 logger = logging.getLogger(__name__)
 
