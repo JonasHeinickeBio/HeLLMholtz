@@ -5,8 +5,11 @@ This module contains comprehensive tests for the configuration system,
 including environment variable parsing, default values, and settings validation.
 """
 
+from collections.abc import Iterator
 import os
 from pathlib import Path
+import subprocess
+import sys
 from unittest.mock import patch
 
 import pytest
@@ -171,32 +174,32 @@ class TestSettings:
         assert str(USER_CONFIG_FILE) == str(expected_path)
 
 
+@pytest.fixture
+def home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[Path]:
+    """A temporary home, user file and environment; nothing real is read."""
+    home = tmp_path / "home"
+    home.mkdir()
+    # load_dotenv writes to os.environ, so restore all of it afterwards.
+    with patch.dict(os.environ):
+        for name in ("HELLM_ENV_FILE", "SOME_API_KEY", "SOME_MODEL", "HELLM_OLLAMA_MODEL"):
+            os.environ.pop(name, None)
+        os.environ["HOME"] = str(home)
+        monkeypatch.setattr(config, "USER_CONFIG_FILE", tmp_path / "user.env")
+        monkeypatch.setattr(config, "_loaded_env_files", [])
+        yield home
+
+
+@pytest.fixture
+def project_dir(monkeypatch: pytest.MonkeyPatch, home: Path) -> Path:
+    """A project below the temporary home, used as the working directory."""
+    project = home / "project"
+    (project / ".git").mkdir(parents=True)
+    monkeypatch.chdir(project)
+    return project
+
+
 class TestLoadUserConfig:
     """Test suite for _load_user_config .env loading behavior."""
-
-    @pytest.fixture(autouse=True)
-    def project_dir(
-        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-    ) -> Path:
-        """Isolate .env loading from the real user config and repo .env.
-
-        python-dotenv discovers the project file relative to the source tree
-        (not the CWD), so the project-layer ``load_dotenv()`` call is
-        redirected to a temp .env instead of chdir-ing.
-        """
-        project_dir = tmp_path / "project"
-        project_dir.mkdir()
-        monkeypatch.setattr(config, "USER_CONFIG_FILE", tmp_path / "user.env")
-
-        real_load_dotenv = config.load_dotenv
-
-        def load_dotenv(dotenv_path=None, override: bool = False, **kwargs: object):
-            if dotenv_path is None:  # project-layer call
-                dotenv_path = project_dir / ".env"
-            return real_load_dotenv(dotenv_path, override=override, **kwargs)
-
-        monkeypatch.setattr(config, "load_dotenv", load_dotenv)
-        return project_dir
 
     def test_empty_env_value_does_not_clobber_real_env(
         self, monkeypatch: pytest.MonkeyPatch, project_dir: Path
@@ -234,6 +237,145 @@ class TestLoadUserConfig:
         _load_user_config()
 
         assert os.environ["SOME_MODEL"] == "openai:gpt-4o"
+
+
+class TestOrder:
+    """Each level of the order, as documented in docs/configuration.md."""
+
+    def test_default_when_nothing_is_set(self, project_dir: Path) -> None:
+        _load_user_config()
+
+        assert get_settings().ollama_model is None
+        assert config.loaded_env_files() == []
+
+    def test_user_file_beats_default(self, project_dir: Path) -> None:
+        config.USER_CONFIG_FILE.write_text("HELLM_OLLAMA_MODEL=user\n")
+
+        _load_user_config()
+
+        assert get_settings().ollama_model == "user"
+
+    def test_shell_beats_user_file(self, project_dir: Path) -> None:
+        config.USER_CONFIG_FILE.write_text("HELLM_OLLAMA_MODEL=user\n")
+        os.environ["HELLM_OLLAMA_MODEL"] = "shell"
+
+        _load_user_config()
+
+        assert get_settings().ollama_model == "shell"
+
+    def test_project_file_beats_shell_and_user_file(self, project_dir: Path) -> None:
+        config.USER_CONFIG_FILE.write_text("HELLM_OLLAMA_MODEL=user\n")
+        os.environ["HELLM_OLLAMA_MODEL"] = "shell"
+        (project_dir / ".env").write_text("HELLM_OLLAMA_MODEL=project\n")
+
+        _load_user_config()
+
+        assert get_settings().ollama_model == "project"
+        assert config.loaded_env_files() == [config.USER_CONFIG_FILE, project_dir / ".env"]
+
+    def test_empty_project_value_hides_user_value(self, project_dir: Path) -> None:
+        config.USER_CONFIG_FILE.write_text("HELLM_OLLAMA_MODEL=user\n")
+        (project_dir / ".env").write_text("HELLM_OLLAMA_MODEL=\n")
+
+        _load_user_config()
+
+        assert get_settings().ollama_model is None
+
+    def test_empty_shell_value_hides_user_value(self, project_dir: Path) -> None:
+        config.USER_CONFIG_FILE.write_text("HELLM_OLLAMA_MODEL=user\n")
+        os.environ["HELLM_OLLAMA_MODEL"] = ""
+
+        _load_user_config()
+
+        assert get_settings().ollama_model is None
+
+
+class TestFindProjectEnv:
+    def test_found_in_a_parent(self, project_dir: Path) -> None:
+        (project_dir / ".env").write_text("")
+        nested = project_dir / "a" / "b"
+        nested.mkdir(parents=True)
+
+        assert config.find_project_env(nested) == project_dir / ".env"
+
+    @pytest.mark.parametrize("marker", [".git", "pyproject.toml"])
+    def test_stops_at_project_root(self, home: Path, marker: str) -> None:
+        (home / ".env").write_text("")
+        project = home / "project"
+        project.mkdir()
+        (project / marker).touch()
+
+        assert config.find_project_env(project) is None
+
+    def test_stops_at_home(self, home: Path) -> None:
+        (home.parent / ".env").write_text("")
+        work = home / "work"
+        work.mkdir()
+
+        assert config.find_project_env(work) is None
+
+    def test_env_file_variable_replaces_the_search(self, project_dir: Path) -> None:
+        (project_dir / ".env").write_text("HELLM_OLLAMA_MODEL=found\n")
+        other = project_dir / "other.env"
+        other.write_text("HELLM_OLLAMA_MODEL=named\n")
+        os.environ["HELLM_ENV_FILE"] = str(other)
+
+        _load_user_config()
+
+        assert get_settings().ollama_model == "named"
+        assert config.loaded_env_files() == [other]
+
+    def test_empty_env_file_variable_keeps_the_search(self, project_dir: Path) -> None:
+        (project_dir / ".env").write_text("HELLM_OLLAMA_MODEL=found\n")
+        os.environ["HELLM_ENV_FILE"] = ""
+
+        _load_user_config()
+
+        assert get_settings().ollama_model == "found"
+
+    def test_missing_env_file_warns(
+        self, project_dir: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        os.environ["HELLM_ENV_FILE"] = str(project_dir / "absent.env")
+
+        _load_user_config()
+
+        assert "absent.env" in caplog.text
+        assert config.loaded_env_files() == []
+
+    def test_unreadable_file_warns_without_content(
+        self, project_dir: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        (project_dir / ".env").write_bytes(b"SOME_API_KEY=not-utf8-\xff\n")
+
+        _load_user_config()
+
+        assert str(project_dir / ".env") in caplog.text
+        assert "not-utf8" not in caplog.text
+        assert config.loaded_env_files() == []
+
+
+def test_installed_package_reads_env_of_working_directory(home: Path, tmp_path: Path) -> None:
+    project = home / "project"
+    project.mkdir()
+    (project / ".env").write_text("HELLM_OLLAMA_MODEL=x\n")
+    # A script file, because python-dotenv treats ``python -c`` as interactive.
+    script = tmp_path / "show_model.py"
+    script.write_text(
+        "from hellmholtz.core.config import get_settings\nprint(get_settings().ollama_model)\n"
+    )
+    env = {**os.environ, "PYTHONPATH": str(Path(config.__file__).parents[2])}
+
+    result = subprocess.run(
+        [sys.executable, str(script)],
+        cwd=project,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    assert result.stdout.strip() == "x"
 
 
 class TestOllamaSettings:

@@ -138,6 +138,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `hellm setup setup --show` masks keys and leaves out comments. The user configuration file is
   written with mode 0600 (directory 0700), also if it existed with wider permissions, and lines
   the command does not set are kept.
+- The project `.env` is searched from the working directory instead of from the installed package
+  (#82). `HELLM_ENV_FILE` names a file instead, `hellm doctor` lists the files that were read, and an
+  unreadable file logs a warning. The precedence is unchanged; `docs/configuration.md` now states it
+  correctly: project `.env`, then shell variables, then the user file.
 - `hellm models sync` produced an unimportable module (duplicate `available=False`),
   mis-indexed its edits, ignored `max_model_len`, wrote alias ids that never matched the API,
   and never re-enabled models that came back.
