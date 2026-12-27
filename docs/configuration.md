@@ -27,7 +27,7 @@ BLABLADOR_API_KEY=your_blablador_key
 BLABLADOR_API_BASE=https://api.blablador.fz-juelich.de/v1
 
 # Optional: Default models
-AISUITE_DEFAULT_MODELS='{"openai": "gpt-4o", "anthropic": "claude-3-haiku"}'
+AISUITE_DEFAULT_MODELS="openai:gpt-4o,anthropic:claude-3-haiku"
 
 # Optional: local Ollama (defaults to http://localhost:11434)
 OLLAMA_API_URL=http://localhost:11434
@@ -35,6 +35,8 @@ OLLAMA_API_URL=http://localhost:11434
 HELLM_OLLAMA_MODEL=llama3.2:3b
 # Comma-separated chat fallback chain (default: local Ollama)
 HELLM_FALLBACK_MODELS=ollama
+# Longest total wait of one chat() call on rate limits and restarts (0: no retries)
+HELLM_MAX_RETRY_WAIT=30
 ```
 
 ## User-Level Configuration (Recommended)

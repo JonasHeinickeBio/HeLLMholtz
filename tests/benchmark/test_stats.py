@@ -249,7 +249,6 @@ class TestCalculateOverallStats:
 
 
 class TestGenerateInsights:
-    @pytest.mark.xfail(reason="Source bug: generate_insights crashes on empty results")
     def test_empty(self) -> None:
         insights = generate_insights([])
         assert isinstance(insights, list)

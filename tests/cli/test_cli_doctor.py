@@ -88,6 +88,7 @@ class TestDoctorCLI:
         assert result.exit_code == 1
         assert "FAIL" in result.stdout
         assert "check(s) failed" in result.stdout
+        assert "hellm setup setup" in " ".join(result.stdout.split())
 
     def test_key_value_never_printed(
         self, runner: CliRunner, monkeypatch: pytest.MonkeyPatch

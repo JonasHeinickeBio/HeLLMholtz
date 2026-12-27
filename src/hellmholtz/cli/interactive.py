@@ -53,6 +53,7 @@ class ChatSession:
         system: str | None = None,
         temperature: float | None = None,
         max_tokens: int | None = None,
+        cache: bool | None = None,
     ) -> None:
         if not re.fullmatch(r"[A-Za-z0-9_.-]+", name):
             raise ValueError(
@@ -62,6 +63,7 @@ class ChatSession:
         self.model = model
         self.temperature = temperature
         self.max_tokens = max_tokens
+        self.cache = cache
         self.path = chat_dir() / f"{name}.json"
         self.created = datetime.now().astimezone().isoformat()
         self.messages: list[dict[str, str]] = []
@@ -116,6 +118,7 @@ class ChatSession:
                 messages=self.messages,
                 temperature=self.temperature,
                 max_tokens=self.max_tokens,
+                cache=self.cache,
             )
         except BaseException:  # includes Ctrl-C; re-raised
             self.messages.pop()
@@ -288,6 +291,9 @@ def register_interactive_commands(app: typer.Typer) -> None:
         temperature: float = typer.Option(0.7, help="Temperature"),
         max_tokens: int | None = typer.Option(None, help="Max tokens"),
         plain: bool = typer.Option(False, help="Print answers as raw text"),
+        no_cache: bool = typer.Option(
+            False, "--no-cache", help="Do not read or write the response cache"
+        ),
     ) -> None:
         """Chat with an LLM in a loop, keeping the history."""
         from hellmholtz.cli.common import handle_error
@@ -299,6 +305,7 @@ def register_interactive_commands(app: typer.Typer) -> None:
                 system=system,
                 temperature=temperature,
                 max_tokens=max_tokens,
+                cache=False if no_cache else None,
             )
         except (ValueError, OSError) as e:
             handle_error(e, "Chat session error")

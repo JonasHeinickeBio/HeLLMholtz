@@ -2,9 +2,9 @@ name: Weekly Benchmark Report
 
 on:
   schedule:
-    # Sundays 00:00 UTC: quick tier (20 prompts)
+    # Sundays 00:00 UTC: quick tier
     - cron: '0 0 * * 0'
-    # 1st of the month 00:00 UTC: full suite (58 prompts)
+    # 1st of the month 00:00 UTC: full suite
     - cron: '0 0 1 * *'
   workflow_dispatch: # Allow manual trigger
     inputs:
@@ -156,10 +156,8 @@ jobs:
     - name: Sync model registry and refresh availability
       if: steps.check-keys.outputs.keys_available == 'true'
       run: |
-        # -P keeps the repo root (which holds a test stub of `aisuite`) off sys.path,
-        # otherwise the stub shadows the real client and every request fails.
         poetry run hellm models sync || echo "model sync failed; continuing with the checked-in registry"
-        poetry run python -P -c "
+        poetry run python -c "
         from hellmholtz.monitoring import ModelAvailabilityMonitor
         ModelAvailabilityMonitor().check_all_models_automatically()
         print('Model status updated')
@@ -180,7 +178,7 @@ jobs:
         if [ -n "$MODELS" ]; then
           ARGS+=(--models "$MODELS")
         fi
-        SELECTED=$(poetry run python -P scripts/select_models.py "${ARGS[@]}")
+        SELECTED=$(poetry run python scripts/select_models.py "${ARGS[@]}")
         echo "selected=$SELECTED" >> $GITHUB_OUTPUT
         if [ -n "$SELECTED" ]; then echo "has_models=true" >> $GITHUB_OUTPUT; else echo "has_models=false" >> $GITHUB_OUTPUT; fi
 
@@ -201,11 +199,12 @@ jobs:
         poetry run hellm bench --models "$SELECTED" $PROMPT_FLAG --temperatures 0.2 \
           --replications 1 --max-tokens 4096 --concurrency 6 --evaluate-with default
 
-        if ! compgen -G 'results/benchmark_*_evaluated.json' > /dev/null; then
+        if ! compgen -G 'results/benchmark_*.json' > /dev/null; then
           echo "::error::The benchmark produced no judged results; see the request errors above"
           exit 1
         fi
-        NEWEST=$(ls -t results/benchmark_*_evaluated.json | head -n 1)
+        NEWEST=$(ls -t results/benchmark_*.json | head -n 1)
+        jq -e 'any(.[]; .judge_score != null)' "$NEWEST" > /dev/null || { echo "::error::No judge verdicts in $NEWEST"; exit 1; }
         echo "results=$NEWEST" >> $GITHUB_OUTPUT
 
     - name: Build dashboard, leaderboard and history
