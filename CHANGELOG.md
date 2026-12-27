@@ -7,7 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Scheduled workflows.** The daily and weekly workflows publish generated files through one
+  pull request (`automation/generated-updates`) instead of pushing to `main`, which the
+  repository ruleset rejects. The weekly run checks the API key first, fails when no judged
+  results were produced, and comments on the open failure issue instead of opening a new one.
+
 ### Added
+
+- **CI checks on pull requests.** `quality.yml` runs ruff, mypy, pytest with coverage, pip-audit,
+  vulture and config validation (lock file, YAML/JSON/TOML syntax, actionlint).
+
+- **Response cache.** Opt-in exact-match cache for `chat()` in a SQLite file (`HELLM_CACHE`,
+  TTL and size limit), `cache=` per call, `hellm chat --no-cache` and `hellm cache stats|clear`.
+
+- **Structured output.** `hellmholtz.core.structured.chat_structured` returns an answer validated
+  against a Pydantic model or a JSON Schema, and `hellm chat --json-schema PATH` does the same
+  from the command line.
+
+- **Science tasks for `hellm lm-eval`.** `hellm_pubmedqa`, `hellm_sciq` and the group
+  `helmholtz_science` score short generated answers, so they run on chat APIs. New `--output`
+  option writes JSON and markdown scores. `blablador:` models now call the Blablador endpoint.
+
+- **Prompt registry.** Versioned Jinja2 prompt templates as YAML files, with a content hash per
+  version, `hellm prompts list|show|render|run`, and `hellm bench --prompt-ref` to benchmark
+  them under the id `name@version` (#2).
+
+- **API reference and tutorials.** The docs site has a reference generated from the docstrings and
+  two tutorials (benchmarking, availability with local fallback).
+
+- **Interactive chat.** `hellm chat-interactive` keeps the conversation in a JSON session file,
+  accepts multi-line input, renders Markdown with highlighted code and has slash commands
+  (`/help`, `/clear`, `/save`, `/config`, `/model`, `/system`, `/history`, `/sessions`, `/exit`) (#9).
+
+- **Local models.** `hellm ollama pull`, `rm` and `show`, and `hellm bench --local` to benchmark
+  the installed Ollama models. Charts keep the tag in Ollama model names.
+
+- **Usage log.** `HELLM_USAGE_LOG` records model, latency, token usage and outcome of every chat call
+  as JSON lines (off by default); `hellm usage summary` aggregates them per model (#8).
 
 - **Informativeness weighting.** Prompts solved by (almost) every model count less (`4*p*(1-p)`, floor
   0.15); the unweighted mean is kept as `raw_score`.
@@ -58,6 +96,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The publish workflow now lists `create-release` in the `needs` of `upload-release-artifacts`, so
+  a manual PyPI run can attach the built files to the release it creates.
+- Documentation and the `hellm setup setup` closing hint now show commands the CLI has, and the
+  documented Python versions match `pyproject.toml`.
+- **Anonymizer mapping file.** `anonymize_file(write=True)` and `anonymize_files()` now name it
+  `<output name>.mapping.json` (mode 0600). Before, a `.json` output was overwritten by it and held
+  the original values: check the `*.anonymized.json` files you already have. `anonymize_files()`
+  with `out_dir` now raises `ValueError` if two inputs share an output name.
+
 - `hellm models sync` produced an unimportable module (duplicate `available=False`),
   mis-indexed its edits, ignored `max_model_len`, wrote alias ids that never matched the API,
   and never re-enabled models that came back.
@@ -82,6 +129,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on 2.x and `rich` on 13.x because `litellm[proxy]` caps both.
 - The MCP server now targets `mcp>=2` (`FastMCP` became `MCPServer`); `hellmholtz[mcp]`
   installs 2.x.
+- Locked versions of packages with known advisories updated (`aiohttp`, `pillow` 13, `nltk` and
+  others).
 
 ### Removed
 
