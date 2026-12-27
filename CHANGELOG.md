@@ -73,6 +73,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The publish workflow now lists `create-release` in the `needs` of `upload-release-artifacts`, so
   a manual PyPI run can attach the built files to the release it creates.
+- Documentation and the `hellm setup setup` closing hint now show commands the CLI has, and the
+  documented Python versions match `pyproject.toml`.
 - `hellm models sync` produced an unimportable module (duplicate `available=False`),
   mis-indexed its edits, ignored `max_model_len`, wrote alias ids that never matched the API,
   and never re-enabled models that came back.

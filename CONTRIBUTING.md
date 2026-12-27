@@ -6,7 +6,7 @@ We welcome contributions from the community! This document provides guidelines f
 
 ### Prerequisites
 
-- Python 3.10 or higher
+- Python 3.12, 3.13 or 3.14
 - Poetry (for dependency management)
 - Git
 
