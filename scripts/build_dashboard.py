@@ -11,7 +11,8 @@ reports/history.json        rolling per-run scores (trend lines, "new model" bad
 README.md                   section between the LEADERBOARD markers is rewritten
 
 Usage:
-    python -P scripts/build_dashboard.py results/benchmark_X.judged.json
+    python -P scripts/build_dashboard.py results/benchmark_X.judged.json \
+        [--science results/science_*.json]
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from build_docs import science_table  # noqa: E402
 import charts  # noqa: E402
 from hellmholtz.benchmark.prompts import get_all_prompts  # noqa: E402
 from hellmholtz.benchmark.scoring import (  # noqa: E402
@@ -126,6 +128,38 @@ def merge_records(
     if keep_models is not None:
         merged = [r for r in merged if model_key(r) in keep_models]
     return merged
+
+
+def load_science(path: Path) -> list[dict[str, Any]]:
+    """One row per task and metric of a file written by `hellm lm-eval --output`."""
+    report = json.loads(path.read_text(encoding="utf-8"))
+    rows = []
+    for task, values in report["results"].items():
+        for key, value in values.items():
+            # Metric keys look like "exact_match,extract"; other keys are bookkeeping.
+            metric, comma, suffix = key.partition(",")
+            if not comma or metric.endswith("_stderr") or not isinstance(value, int | float):
+                continue
+            stderr = values.get(f"{metric}_stderr,{suffix}")
+            rows.append(
+                {
+                    "model": model_key(report),
+                    "task": task,
+                    "metric": metric,
+                    "score": value,
+                    "stderr": stderr if isinstance(stderr, int | float) else None,
+                    "questions": values.get("sample_len"),
+                    "date": report.get("date"),
+                }
+            )
+    return rows
+
+
+def merge_science(base: list[dict[str, Any]], new: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """New scores replace the stored ones per (model, task)."""
+    refreshed = {(r["model"], r["task"]) for r in new}
+    merged = [r for r in base if (r["model"], r["task"]) not in refreshed] + new
+    return sorted(merged, key=lambda r: (r["task"], -r["score"], r["model"]))
 
 
 def build_data(
@@ -345,6 +379,14 @@ def update_readme(readme: Path, markdown: str, svg_rel: str, dash_url: str) -> b
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("results", type=Path)
+    ap.add_argument(
+        "--science",
+        type=Path,
+        nargs="+",
+        default=[],
+        metavar="FILE",
+        help="score files from `hellm lm-eval --output`",
+    )
     ap.add_argument("--history", type=Path, default=Path("reports/history.json"))
     ap.add_argument(
         "--store",
@@ -375,15 +417,31 @@ def main(argv: list[str] | None = None) -> int:
         from select_models import chat_models
 
         keep_models = chat_models(yaml.safe_load(args.status.read_text()) or {})
-    base = json.loads(args.store.read_text()) if args.store.exists() else []
+    stored = json.loads(args.store.read_text()) if args.store.exists() else []
+    # The store is a plain list of records until there are science scores to keep.
+    if isinstance(stored, list):
+        stored = {"records": stored, "science": []}
+    base, science = stored["records"], stored["science"]
+    for path in args.science:
+        science = merge_science(science, load_science(path))
+    if keep_models is not None:
+        # The status file lists Blablador models only; other providers are kept.
+        science = [r for r in science if ":" in r["model"] or r["model"] in keep_models]
     records = merge_records(base, [compact_record(r) for r in records], keep_models)
     args.store.parent.mkdir(parents=True, exist_ok=True)
     args.store.write_text(
-        json.dumps(records, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
+        json.dumps(
+            {"records": records, "science": science} if science else records,
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        + "\n",
+        encoding="utf-8",
     )
 
     history = json.loads(args.history.read_text()) if args.history.exists() else []
     data, history = build_data(records, history, args.run_id, args.date)
+    data["science"] = science
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     args.reports_dir.mkdir(parents=True, exist_ok=True)
@@ -397,9 +455,10 @@ def main(argv: list[str] | None = None) -> int:
     args.history.write_text(json.dumps(history, ensure_ascii=False) + "\n", encoding="utf-8")
 
     markdown = render_markdown(data)
-    (args.reports_dir / "leaderboard.md").write_text(
-        "# Benchmark leaderboard\n\n" + markdown, encoding="utf-8"
-    )
+    report = "# Benchmark leaderboard\n\n" + markdown
+    if science:
+        report += f"\n## Scientific datasets\n\n{science_table(science)}\n"
+    (args.reports_dir / "leaderboard.md").write_text(report, encoding="utf-8")
     (args.reports_dir / "leaderboard.svg").write_text(render_svg(data), encoding="utf-8")
     (args.reports_dir / "scatter.svg").write_text(charts.render_scatter(data), encoding="utf-8")
     (args.reports_dir / "heatmap.svg").write_text(charts.render_heatmap(data), encoding="utf-8")
