@@ -267,7 +267,7 @@ KNOWN_MODELS: list[BlabladorModel] = [
         alias="large",
         description="Optimized for capability - most capable available model",
         source="Blablador",
-        max_context_tokens=940000,  # Large models typically have 128k
+        max_context_tokens=262144,  # Large models typically have 128k
     ),
     BlabladorModel(
         id="",  # No numeric ID, uses name directly
@@ -557,7 +557,7 @@ KNOWN_MODELS: list[BlabladorModel] = [
         id="",
         name="alias-qwen3.8-flash-next",
         description="Model from Blablador API",
-        max_context_tokens=940000,
+        max_context_tokens=262144,
     ),
     BlabladorModel(
         id="07 - Qwen3.8-27B-FP8 - Multimodal model from Aug 2026",
@@ -662,12 +662,14 @@ KNOWN_MODELS: list[BlabladorModel] = [
         name="FLUX.2-dev",
         description="Model from Blablador API",
         max_context_tokens=32768,
+        available=False,
     ),
     BlabladorModel(
         id="999 - Qwen-Image-2.1 on JUWELS Booster (generation + editing)",
         name="Qwen-Image-2.1 on JUWELS Booster (generation + editing)",
         description="Model from Blablador API",
         max_context_tokens=32768,
+        available=False,
     ),
     BlabladorModel(
         id="Anonymizer: M-size ShinrAI PII 1.3",
@@ -754,7 +756,6 @@ KNOWN_MODELS: list[BlabladorModel] = [
         name="alias-medgemma",
         description="Model from Blablador API",
         max_context_tokens=131072,
-        available=False,
     ),
     BlabladorModel(
         id="",
@@ -937,7 +938,6 @@ KNOWN_MODELS: list[BlabladorModel] = [
         name="medical text & image questions, 128k context",
         description="Model from Blablador API",
         max_context_tokens=131072,
-        available=False,
     ),
     BlabladorModel(
         id="MiMo V2.6 Flash - fastest reasoning model, 512k context",
@@ -968,7 +968,7 @@ KNOWN_MODELS: list[BlabladorModel] = [
         id="Qwen 3.8 Flash Next 125B - strong general model, ~940k context",
         name="strong general model, ~940k context",
         description="Model from Blablador API",
-        max_context_tokens=940000,
+        max_context_tokens=262144,
     ),
     BlabladorModel(
         id="Qwen 4 35B - very fast everyday chat, code & images, 256k context",
@@ -1123,5 +1123,24 @@ KNOWN_MODELS: list[BlabladorModel] = [
         name="alias-qwen3.8-flash-next-940k",
         description="Model from Blablador API",
         max_context_tokens=940000,
+    ),
+
+    BlabladorModel(
+        id="90 - Qwen 4-35B-A3B on Juwels Booster",
+        name="Qwen 4-35B-A3B on Juwels Booster",
+        description="Model from Blablador API",
+        max_context_tokens=262144,
+    ),
+    BlabladorModel(
+        id="FLUX.2 - image generator (Black Forest Labs)",
+        name="image generator (Black Forest Labs)",
+        description="Model from Blablador API",
+        max_context_tokens=32768,
+    ),
+    BlabladorModel(
+        id="Qwen-Image 2.1 - image generation & editing",
+        name="image generation & editing",
+        description="Model from Blablador API",
+        max_context_tokens=32768,
     ),
 ]

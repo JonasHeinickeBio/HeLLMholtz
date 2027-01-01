@@ -4,21 +4,21 @@ Unified LLM access, benchmarking and reporting for the Helmholtz Blablador API.
 
 ## Current state
 
-_Updated 2026-12-27 · 29 models · 73 prompts · judges: alias-deepseek-v41-flash-booster, alias-huge_
+_Updated 2027-01-01 · 30 models · 73 prompts · judges: alias-deepseek-v41-flash-booster, alias-huge_
 
-- **Best overall:** `alias-kimi-k31-pro` with **99.3** points
-- **Fastest of the top group (within 5 points of #1):** `alias-glimmer` - 0.40 s to first token, 388 tok/s
-- **Best quality/speed balance (70 % quality, 30 % speed):** `alias-glimmer` - 98.0 points, speed 96
+- **Best overall:** `alias-kimi-k3-1m` with **98.8** points
+- **Fastest of the top group (within 5 points of #1):** `alias-code` - 0.50 s to first token, 342 tok/s
+- **Best quality/speed balance (70 % quality, 30 % speed):** `alias-code` - 96.1 points, speed 93
 
 ### Top 5
 
 | # | Model | Score | Speed |
 |:--|:--|--:|--:|
-| 🥇 | `alias-kimi-k31-pro` | **99.3** | 62 |
-| 🥈 | `alias-mistral5-nano` | **99.0** | 73 |
-| 🥉 | `alias-ergo` | **98.1** | 51 |
-| 4 | `alias-glimmer` | **98.0** | 96 |
-| 5 | `alias-mimo-v2.6-flash` | **97.9** | 73 |
+| 🥇 | `alias-kimi-k3-1m` | **98.8** | 66 |
+| 🥈 | `alias-deepseek-v41-flash-booster` | **98.1** | 61 |
+| 🥉 | `deepseek-v4.1-flash-at-hzdr` | **98.0** | 83 |
+| 4 | `alias-kimi-k31-pro` | **97.8** | 66 |
+| 5 | `alias-mistral5-flash` | **97.3** | 67 |
 
 ## Pages
 

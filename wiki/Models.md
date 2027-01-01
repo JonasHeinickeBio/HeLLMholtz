@@ -1,40 +1,41 @@
 # Models
 
-**72 of 140** known models were listed by the API (status at the last registry update). Models marked ⛔ stay in the registry so they come back automatically when the API lists them again.
+**75 of 143** known models were listed by the API (status at the last registry update). Models marked ⛔ stay in the registry so they come back automatically when the API lists them again.
 
-_Scores from the benchmark of 2026-12-27._
+_Scores from the benchmark of 2027-01-01._
 
 | Model | Family | Context | API | Rank | Score | Speed | Description |
 |:--|:--|--:|:--|--:|--:|--:|:--|
-| `alias-kimi-k31-pro` | Kimi | 1M | ✅ listed | 1 | 99.3 | 62 | Model from Blablador API |
-| `alias-mistral5-nano` | Mistral | 1M | ✅ listed | 2 | 99.0 | 73 | Model from Blablador API |
-| `alias-ergo` | Other | 512k | ✅ listed | 3 | 98.1 | 51 | Model from Blablador API |
-| `alias-glimmer` | Other | 256k | ✅ listed | 4 | 98.0 | 96 | Model from Blablador API |
-| `alias-mimo-v2.6-flash` | MiMo | 512k | ✅ listed | 5 | 97.9 | 73 | Model from Blablador API |
-| `alias-qwen4-35b` | Qwen | 1M | ✅ listed | 6 | 97.4 | 87 | Model from Blablador API |
-| `alias-hyper-arete` | Other | 146k | ✅ listed | 7 | 97.2 | 72 | Model from Blablador API |
-| `alias-mimo-v2.6-pro` | MiMo | 1M | ✅ listed | 8 | 97.2 | 56 | Model from Blablador API |
-| `alias-mistral5-flash` | Mistral | 1M | ✅ listed | 9 | 96.9 | 53 | Model from Blablador API |
-| `alias-huge` | Other | 1M | ✅ listed | 10 | 96.8 | 57 | Optimized for maximum capability - largest available model |
-| `alias-code` | Other | 256k | ✅ listed | 11 | 96.5 | 90 | Optimized for coding tasks |
-| `alias-qwen3.8-flash-next-940k` | Qwen | 918k | ✅ listed | 12 | 96.1 | 59 | Model from Blablador API |
-| `alias-bienenelfe-1.1` | Other | 256k | ✅ listed | 13 | 95.1 | 75 | Model from Blablador API |
-| `deepseek-v4.1-flash-at-hzdr` | DeepSeek | 32k | ✅ listed | 14 | 94.7 | 94 | Model from Blablador API |
-| `alias-arete` | Other | 146k | ✅ listed | 15 | 94.0 | 70 | Model from Blablador API |
-| `alias-fast` | Other | 128k | ✅ listed | 16 | 93.7 | 90 | Optimized for speed - fastest available model |
-| `alias-hyperqwen` | Qwen | 146k | ✅ listed | 17 | 93.6 | 71 | Model from Blablador API |
-| `alias-large` | Other | 256k | ✅ listed | 18 | 93.5 | 87 | Optimized for capability - most capable available model |
-| `alias-aleph-kolibri-1` | Other | 256k | ✅ listed | 19 | 93.2 | 83 | Model from Blablador API |
-| `alias-deepseek-v41-flash-booster` | DeepSeek | 1M | ✅ listed | 20 | 91.8 | 69 | Model from Blablador API |
-| `alias-qwen3.8-flash-next` | Qwen | 256k | ✅ listed | 21 | 91.2 | 90 | Model from Blablador API |
-| `alias-science` | Other | 256k | ✅ listed | 22 | 91.1 | 83 | Model from Blablador API |
-| `alias-hyperqwen-27b` | Qwen | 146k | ✅ listed | 23 | 89.1 | 72 | Model from Blablador API |
-| `alias-glm-5.3-flash` | GLM | 1M | ✅ listed | 24 | 87.8 | 82 | Model from Blablador API |
-| `alias-eve` | Other | 128k | ✅ listed | 25 | 84.6 | 68 | Alias for EVE-Instruct models |
-| `alias-apertus` | Apertus | 256k | ✅ listed | 26 | 77.3 | 70 | Alias for Apertus models |
-| `alias-apertus-70b` | Apertus | 256k | ✅ listed | 27 | 76.6 | 68 | Model from Blablador API |
-| `alias-kimi-k3-1m` | Kimi | 1M | ✅ listed | 28 | 70.8 | 63 | Model from Blablador API |
-| `alias-muse-spark` | Other | 1M | ✅ listed | 29 | 67.8 | 64 | Model from Blablador API |
+| `alias-kimi-k3-1m` | Kimi | 1M | ✅ listed | 1 | 98.8 | 66 | Model from Blablador API |
+| `alias-deepseek-v41-flash-booster` | DeepSeek | 1M | ✅ listed | 2 | 98.1 | 61 | Model from Blablador API |
+| `deepseek-v4.1-flash-at-hzdr` | DeepSeek | 32k | ✅ listed | 3 | 98.0 | 83 | Model from Blablador API |
+| `alias-kimi-k31-pro` | Kimi | 1M | ✅ listed | 4 | 97.8 | 66 | Model from Blablador API |
+| `alias-mistral5-flash` | Mistral | 1M | ✅ listed | 5 | 97.3 | 67 | Model from Blablador API |
+| `alias-mimo-v2.6-pro` | MiMo | 1M | ✅ listed | 6 | 97.1 | 59 | Model from Blablador API |
+| `alias-mistral5-nano` | Mistral | 1M | ✅ listed | 7 | 96.8 | 73 | Model from Blablador API |
+| `alias-huge` | Other | 1M | ✅ listed | 8 | 96.5 | 62 | Optimized for maximum capability - largest available model |
+| `alias-ergo` | Other | 512k | ✅ listed | 9 | 96.3 | 80 | Model from Blablador API |
+| `alias-qwen4-35b` | Qwen | 1M | ✅ listed | 10 | 96.2 | 82 | Model from Blablador API |
+| `alias-code` | Other | 256k | ✅ listed | 11 | 96.1 | 93 | Optimized for coding tasks |
+| `alias-muse-spark` | Other | 1M | ✅ listed | 12 | 95.9 | 67 | Model from Blablador API |
+| `alias-science` | Other | 256k | ✅ listed | 13 | 94.3 | 80 | Model from Blablador API |
+| `alias-qwen3.8-flash-next` | Qwen | 256k | ✅ listed | 14 | 94.3 | 89 | Model from Blablador API |
+| `alias-glimmer` | Other | 256k | ✅ listed | 15 | 93.7 | 85 | Model from Blablador API |
+| `alias-qwen3.8-flash-next-940k` | Qwen | 918k | ✅ listed | 16 | 93.3 | 57 | Model from Blablador API |
+| `alias-mimo-v2.6-flash` | MiMo | 512k | ✅ listed | 17 | 93.3 | 96 | Model from Blablador API |
+| `alias-hyper-arete` | Other | 146k | ✅ listed | 18 | 93.1 | 69 | Model from Blablador API |
+| `alias-medgemma` | Gemma | 128k | ✅ listed | 19 | 92.0 | 92 | Model from Blablador API |
+| `alias-hyperqwen` | Qwen | 146k | ✅ listed | 20 | 91.8 | 68 | Model from Blablador API |
+| `alias-fast` | Other | 128k | ✅ listed | 21 | 91.5 | 87 | Optimized for speed - fastest available model |
+| `alias-arete` | Other | 146k | ✅ listed | 22 | 91.5 | 67 | Model from Blablador API |
+| `alias-large` | Other | 256k | ✅ listed | 23 | 90.8 | 87 | Optimized for capability - most capable available model |
+| `alias-aleph-kolibri-1` | Other | 256k | ✅ listed | 24 | 90.5 | 80 | Model from Blablador API |
+| `alias-bienenelfe-1.1` | Other | 256k | ✅ listed | 25 | 89.2 | 75 | Model from Blablador API |
+| `alias-glm-5.3-flash` | GLM | 1M | ✅ listed | 26 | 88.7 | 85 | Model from Blablador API |
+| `alias-hyperqwen-27b` | Qwen | 146k | ✅ listed | 27 | 87.9 | 69 | Model from Blablador API |
+| `alias-eve` | Other | 128k | ✅ listed | 28 | 77.6 | 72 | Alias for EVE-Instruct models |
+| `alias-apertus` | Apertus | 256k | ✅ listed | 29 | 71.0 | 44 | Alias for Apertus models |
+| `alias-apertus-70b` | Apertus | 256k | ✅ listed | 30 | 66.7 | 44 | Model from Blablador API |
 | `A good european model` | other | 256k | ⛔ not listed | – | – | – | Model from Blablador API |
 | `Aleph Kolibri` | other | 256k | ⛔ not listed | – | – | – | Model from Blablador API |
 | `Anonymizer: M-size ShinrAI PII 1.3` | other | 32k | ✅ listed | – | – | – | Model from Blablador API |
@@ -46,7 +47,7 @@ _Scores from the benchmark of 2026-12-27._
 | `EVE-Instruct` | instruction_tuned | 128k | ⛔ not listed | – | – | – | Expert Earth Observation and Earth Science (ES) domains |
 | `Earth observation & Earth science expert, 128k context` | other | 128k | ✅ listed | – | – | – | Model from Blablador API |
 | `European model, multilingual, 256k context` | other | 256k | ⛔ not listed | – | – | – | Model from Blablador API |
-| `FLUX.2-dev` | other | 32k | ✅ listed | – | – | – | Model from Blablador API |
+| `FLUX.2-dev` | other | 32k | ⛔ not listed | – | – | – | Model from Blablador API |
 | `GLM-5.2-AWQ-INT4` | other | 32k | ⛔ not listed | – | – | – | Model from Blablador API |
 | `GPT-OSS-120b` | base_model | 128k | ⛔ not listed | – | – | – | an open model released by OpenAI in August 2025 |
 | `German-made model, 256k context` | other | 256k | ✅ listed | – | – | – | Model from Blablador API |
@@ -66,7 +67,8 @@ _Scores from the benchmark of 2026-12-27._
 | `Phi-4-multimodal-instruct` | instruction_tuned | 16k | ⛔ not listed | – | – | – | Phi-4 multimodal instruct model |
 | `Qwen 3.8-27B on Juwels Booster` | base_model | 256k | ⛔ not listed | – | – | – | Model from Blablador API |
 | `Qwen 3.8-Flash-Next-125B-AWQ-W4A16 on Juwels Booster` | other | 918k | ⛔ not listed | – | – | – | Model from Blablador API |
-| `Qwen-Image-2.1 on JUWELS Booster (generation + editing)` | other | 32k | ✅ listed | – | – | – | Model from Blablador API |
+| `Qwen 4-35B-A3B on Juwels Booster` | base_model | 256k | ✅ listed | – | – | – | Model from Blablador API |
+| `Qwen-Image-2.1 on JUWELS Booster (generation + editing)` | other | 32k | ⛔ not listed | – | – | – | Model from Blablador API |
 | `Qwen3 235` | other | 128k | ⛔ not listed | – | – | – | Qwen3 235B model |
 | `Qwen3-Coder-30B-A3B-Instruct` | base_model | 128k | ⛔ not listed | – | – | – | Qwen3 Coder 30B A3B Instruct model |
 | `Qwen3-Coder-Next-FP8 from Feb 2026` | other | 32k | ⛔ not listed | – | – | – |  |
@@ -98,7 +100,6 @@ _Scores from the benchmark of 2026-12-27._
 | `alias-glm-huge` | alias | 32k | ⛔ not listed | – | – | – | Model from Blablador API |
 | `alias-image` | alias | 32k | ✅ listed | – | – | – | Model from Blablador API |
 | `alias-laya` | alias | 8k | ⛔ not listed | – | – | – | System-One decision model (Jev-compatible) served via /v1/systemone |
-| `alias-medgemma` | alias | 128k | ⛔ not listed | – | – | – | Model from Blablador API |
 | `alias-minimax-m3-awq-int4` | alias | 32k | ⛔ not listed | – | – | – | Model from Blablador API |
 | `alias-mistral-large` | alias | 256k | ⛔ not listed | – | – | – | Model from Blablador API |
 | `alias-muse` | alias | 32k | ⛔ not listed | – | – | – | Model from Blablador API |
@@ -130,8 +131,10 @@ _Scores from the benchmark of 2026-12-27._
 | `fastest reasoning model, 512k context` | other | 512k | ✅ listed | – | – | – | Model from Blablador API |
 | `fully open, many European languages, 256k context` | other | 256k | ✅ listed | – | – | – | Model from Blablador API |
 | `gpt-3.5-turbo` | other | 8k | ✅ listed | – | – | – | Legacy GPT-3.5 Turbo model |
+| `image generation & editing` | other | 32k | ✅ listed | – | – | – | Model from Blablador API |
+| `image generator (Black Forest Labs)` | other | 32k | ✅ listed | – | – | – | Model from Blablador API |
 | `large general model, 1M context` | other | 1M | ✅ listed | – | – | – | Model from Blablador API |
-| `medical text & image questions, 128k context` | other | 128k | ⛔ not listed | – | – | – | Model from Blablador API |
+| `medical text & image questions, 128k context` | other | 128k | ✅ listed | – | – | – | Model from Blablador API |
 | `nemotron-3-nano-omni-30b-bf16-262k-8gpu` | other | 256k | ⛔ not listed | – | – | – | Nemotron omni 30B model |
 | `quick answers & code, 256k context` | other | 256k | ⛔ not listed | – | – | – | Model from Blablador API |
 | `science: chemistry, materials, life sciences, 256k context` | other | 1M | ✅ listed | – | – | – | Model from Blablador API |

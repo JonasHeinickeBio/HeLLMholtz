@@ -2,7 +2,7 @@
 <style>.bg{fill:#fff}.t{fill:#1f2328;font:600 15px system-ui,sans-serif}.s{fill:#59636e;font:12px system-ui,sans-serif}.l{fill:#1f2328;font:12px system-ui,sans-serif}.g{stroke:#d1d9e0;stroke-width:1}.f{stroke:#2f6fdb;stroke-width:1.5;fill:none;stroke-dasharray:4 3}.p{fill:#2f6fdb;fill-opacity:.8;stroke:#fff;stroke-width:1}.q{fill:#d97706;fill-opacity:.9;stroke:#fff}.c{font:600 11px system-ui,sans-serif;fill:#1f2328}.o{fill:none;stroke:#2f6fdb;stroke-width:2}@media (prefers-color-scheme:dark){.bg{fill:#0d1117}.t,.l,.c{fill:#e6edf3}.s{fill:#9198a1}.g{stroke:#30363d}.f{stroke:#5b9cf6}.p{fill:#5b9cf6;stroke:#0d1117}.q{fill:#f0a43a;stroke:#0d1117}.o{stroke:#5b9cf6}}</style>
 <rect class="bg" width="970" height="518" rx="8"/>
 <text class="t" x="16" y="26">Score by category</text>
-<text class="s" x="16" y="44">2026-12-27 · top 16 models · darker is better (scale 60-100) · empty cells were not measured</text>
+<text class="s" x="16" y="44">2027-01-01 · top 16 models · darker is better (scale 30-100) · empty cells were not measured</text>
 <text class="s" transform="translate(241 110) rotate(-45)">Overall</text>
 <text class="s" transform="translate(303 110) rotate(-45)">Coding</text>
 <text class="s" transform="translate(365 110) rotate(-45)">Creative</text>
@@ -15,19 +15,19 @@
 <text class="s" transform="translate(799 110) rotate(-45)">Multilingual</text>
 <text class="s" transform="translate(861 110) rotate(-45)">Reasoning</text>
 <text class="s" transform="translate(923 110) rotate(-45)">Safety</text>
-<text class="l" x="202" y="134" text-anchor="end">kimi-k31-pro</text>
-<rect x="211" y="119" width="60" height="22" rx="3" fill="#2c70bf"/>
+<text class="l" x="202" y="134" text-anchor="end">kimi-k3-1m</text>
+<rect x="211" y="119" width="60" height="22" rx="3" fill="#2b70bf"/>
 <text x="241" y="134" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
 <rect x="273" y="119" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="303" y="134" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="335" y="119" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="365" y="134" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="335" y="119" width="60" height="22" rx="3" fill="#2f73c0"/>
+<text x="365" y="134" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
 <rect x="397" y="119" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="427" y="134" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="459" y="119" width="60" height="22" rx="3" fill="#3979c3"/>
-<text x="489" y="134" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
-<rect x="521" y="119" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="551" y="134" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="459" y="119" width="60" height="22" rx="3" fill="#296fbe"/>
+<text x="489" y="134" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<rect x="521" y="119" width="60" height="22" rx="3" fill="#3f7dc5"/>
+<text x="551" y="134" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">92</text>
 <rect x="583" y="119" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="613" y="134" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
 <rect x="645" y="119" width="60" height="22" rx="3" fill="#286ebe"/>
@@ -36,383 +36,383 @@
 <text x="737" y="134" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
 <rect x="769" y="119" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="799" y="134" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="831" y="119" width="60" height="22" rx="3" fill="#3e7dc5"/>
-<text x="861" y="134" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">96</text>
+<rect x="831" y="119" width="60" height="22" rx="3" fill="#2f73c0"/>
+<text x="861" y="134" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">98</text>
 <rect x="893" y="119" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="923" y="134" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<text class="l" x="202" y="158" text-anchor="end">mistral5-nano</text>
-<rect x="211" y="143" width="60" height="22" rx="3" fill="#2d71bf"/>
-<text x="241" y="158" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<text class="l" x="202" y="158" text-anchor="end">deepseek-v41-flash-booster</text>
+<rect x="211" y="143" width="60" height="22" rx="3" fill="#2d72c0"/>
+<text x="241" y="158" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">98</text>
 <rect x="273" y="143" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="303" y="158" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="335" y="143" width="60" height="22" rx="3" fill="#2d71c0"/>
+<rect x="335" y="143" width="60" height="22" rx="3" fill="#2c71bf"/>
 <text x="365" y="158" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
 <rect x="397" y="143" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="427" y="158" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="459" y="143" width="60" height="22" rx="3" fill="#3979c3"/>
-<text x="489" y="158" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
-<rect x="521" y="143" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="551" y="158" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="459" y="143" width="60" height="22" rx="3" fill="#296fbe"/>
+<text x="489" y="158" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<rect x="521" y="143" width="60" height="22" rx="3" fill="#3e7dc5"/>
+<text x="551" y="158" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">92</text>
 <rect x="583" y="143" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="613" y="158" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
 <rect x="645" y="143" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="675" y="158" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="707" y="143" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="737" y="158" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="707" y="143" width="60" height="22" rx="3" fill="#3e7dc5"/>
+<text x="737" y="158" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">92</text>
 <rect x="769" y="143" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="799" y="158" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="831" y="143" width="60" height="22" rx="3" fill="#4783c7"/>
-<text x="861" y="158" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">94</text>
+<rect x="831" y="143" width="60" height="22" rx="3" fill="#3174c1"/>
+<text x="861" y="158" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
 <rect x="893" y="143" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="923" y="158" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<text class="l" x="202" y="182" text-anchor="end">ergo</text>
-<rect x="211" y="167" width="60" height="22" rx="3" fill="#3174c1"/>
+<text class="l" x="202" y="182" text-anchor="end">deepseek-v4.1-flash-at-hzdr</text>
+<rect x="211" y="167" width="60" height="22" rx="3" fill="#2e72c0"/>
 <text x="241" y="182" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">98</text>
 <rect x="273" y="167" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="303" y="182" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="335" y="167" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="365" y="182" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="335" y="167" width="60" height="22" rx="3" fill="#2c71bf"/>
+<text x="365" y="182" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
 <rect x="397" y="167" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="427" y="182" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="459" y="167" width="60" height="22" rx="3" fill="#2b70bf"/>
+<rect x="459" y="167" width="60" height="22" rx="3" fill="#296fbe"/>
 <text x="489" y="182" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
-<rect x="521" y="167" width="60" height="22" rx="3" fill="#3879c3"/>
-<text x="551" y="182" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
+<rect x="521" y="167" width="60" height="22" rx="3" fill="#3f7dc5"/>
+<text x="551" y="182" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">92</text>
 <rect x="583" y="167" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="613" y="182" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
 <rect x="645" y="167" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="675" y="182" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="707" y="167" width="60" height="22" rx="3" fill="#6496d0"/>
-<text x="737" y="182" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">88</text>
-<rect x="769" y="167" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="799" y="182" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="831" y="167" width="60" height="22" rx="3" fill="#3e7dc5"/>
+<rect x="707" y="167" width="60" height="22" rx="3" fill="#296fbe"/>
+<text x="737" y="182" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<rect x="769" y="167" width="60" height="22" rx="3" fill="#3a7ac4"/>
+<text x="799" y="182" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">94</text>
+<rect x="831" y="167" width="60" height="22" rx="3" fill="#3677c2"/>
 <text x="861" y="182" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">95</text>
 <rect x="893" y="167" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="923" y="182" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<text class="l" x="202" y="206" text-anchor="end">glimmer</text>
-<rect x="211" y="191" width="60" height="22" rx="3" fill="#3275c1"/>
+<text class="l" x="202" y="206" text-anchor="end">kimi-k31-pro</text>
+<rect x="211" y="191" width="60" height="22" rx="3" fill="#2e72c0"/>
 <text x="241" y="206" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">98</text>
 <rect x="273" y="191" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="303" y="206" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="335" y="191" width="60" height="22" rx="3" fill="#528acb"/>
-<text x="365" y="206" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">91</text>
+<rect x="335" y="191" width="60" height="22" rx="3" fill="#286ebe"/>
+<text x="365" y="206" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
 <rect x="397" y="191" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="427" y="206" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="459" y="191" width="60" height="22" rx="3" fill="#3979c3"/>
-<text x="489" y="206" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
-<rect x="521" y="191" width="60" height="22" rx="3" fill="#3275c1"/>
-<text x="551" y="206" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">98</text>
-<rect x="583" y="191" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="613" y="206" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="459" y="191" width="60" height="22" rx="3" fill="#296fbe"/>
+<text x="489" y="206" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<rect x="521" y="191" width="60" height="22" rx="3" fill="#3f7dc5"/>
+<text x="551" y="206" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">92</text>
+<rect x="583" y="191" width="60" height="22" rx="3" fill="#518acb"/>
+<text x="613" y="206" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">85</text>
 <rect x="645" y="191" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="675" y="206" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
 <rect x="707" y="191" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="737" y="206" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
 <rect x="769" y="191" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="799" y="206" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="831" y="191" width="60" height="22" rx="3" fill="#4480c6"/>
-<text x="861" y="206" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">94</text>
-<rect x="893" y="191" width="60" height="22" rx="3" fill="#3577c2"/>
-<text x="923" y="206" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
-<text class="l" x="202" y="230" text-anchor="end">mimo-v2.6-flash</text>
-<rect x="211" y="215" width="60" height="22" rx="3" fill="#3275c1"/>
-<text x="241" y="230" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">98</text>
+<rect x="831" y="191" width="60" height="22" rx="3" fill="#2a70bf"/>
+<text x="861" y="206" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<rect x="893" y="191" width="60" height="22" rx="3" fill="#286ebe"/>
+<text x="923" y="206" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<text class="l" x="202" y="230" text-anchor="end">mistral5-flash</text>
+<rect x="211" y="215" width="60" height="22" rx="3" fill="#3073c0"/>
+<text x="241" y="230" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
 <rect x="273" y="215" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="303" y="230" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
 <rect x="335" y="215" width="60" height="22" rx="3" fill="#3778c3"/>
-<text x="365" y="230" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
+<text x="365" y="230" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">94</text>
 <rect x="397" y="215" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="427" y="230" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="459" y="215" width="60" height="22" rx="3" fill="#4883c8"/>
-<text x="489" y="230" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">93</text>
-<rect x="521" y="215" width="60" height="22" rx="3" fill="#3979c3"/>
-<text x="551" y="230" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
+<rect x="459" y="215" width="60" height="22" rx="3" fill="#4682c7"/>
+<text x="489" y="230" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">89</text>
+<rect x="521" y="215" width="60" height="22" rx="3" fill="#286ebe"/>
+<text x="551" y="230" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
 <rect x="583" y="215" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="613" y="230" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
 <rect x="645" y="215" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="675" y="230" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="707" y="215" width="60" height="22" rx="3" fill="#4c86c9"/>
+<rect x="707" y="215" width="60" height="22" rx="3" fill="#3d7cc4"/>
 <text x="737" y="230" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">93</text>
-<rect x="769" y="215" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="799" y="230" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="831" y="215" width="60" height="22" rx="3" fill="#3375c1"/>
-<text x="861" y="230" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">98</text>
-<rect x="893" y="215" width="60" height="22" rx="3" fill="#2a6fbf"/>
+<rect x="769" y="215" width="60" height="22" rx="3" fill="#2a6fbf"/>
+<text x="799" y="230" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<rect x="831" y="215" width="60" height="22" rx="3" fill="#3878c3"/>
+<text x="861" y="230" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">94</text>
+<rect x="893" y="215" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="923" y="230" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<text class="l" x="202" y="254" text-anchor="end">qwen4-35b</text>
-<rect x="211" y="239" width="60" height="22" rx="3" fill="#3577c2"/>
+<text class="l" x="202" y="254" text-anchor="end">mimo-v2.6-pro</text>
+<rect x="211" y="239" width="60" height="22" rx="3" fill="#3073c0"/>
 <text x="241" y="254" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
 <rect x="273" y="239" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="303" y="254" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="335" y="239" width="60" height="22" rx="3" fill="#2b70bf"/>
-<text x="365" y="254" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
-<rect x="397" y="239" width="60" height="22" rx="3" fill="#3e7dc5"/>
-<text x="427" y="254" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">96</text>
-<rect x="459" y="239" width="60" height="22" rx="3" fill="#2b70bf"/>
+<rect x="335" y="239" width="60" height="22" rx="3" fill="#3979c3"/>
+<text x="365" y="254" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">94</text>
+<rect x="397" y="239" width="60" height="22" rx="3" fill="#286ebe"/>
+<text x="427" y="254" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="459" y="239" width="60" height="22" rx="3" fill="#296fbe"/>
 <text x="489" y="254" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
-<rect x="521" y="239" width="60" height="22" rx="3" fill="#397ac3"/>
-<text x="551" y="254" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">96</text>
-<rect x="583" y="239" width="60" height="22" rx="3" fill="#3778c3"/>
-<text x="613" y="254" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
-<rect x="645" y="239" width="60" height="22" rx="3" fill="#6a9ad2"/>
-<text x="675" y="254" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">86</text>
-<rect x="707" y="239" width="60" height="22" rx="3" fill="#3174c1"/>
-<text x="737" y="254" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">98</text>
+<rect x="521" y="239" width="60" height="22" rx="3" fill="#3f7dc5"/>
+<text x="551" y="254" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">92</text>
+<rect x="583" y="239" width="60" height="22" rx="3" fill="#286ebe"/>
+<text x="613" y="254" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="645" y="239" width="60" height="22" rx="3" fill="#286ebe"/>
+<text x="675" y="254" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="707" y="239" width="60" height="22" rx="3" fill="#427fc6"/>
+<text x="737" y="254" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">91</text>
 <rect x="769" y="239" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="799" y="254" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="831" y="239" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="861" y="254" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="893" y="239" width="60" height="22" rx="3" fill="#2e72c0"/>
+<rect x="831" y="239" width="60" height="22" rx="3" fill="#3b7bc4"/>
+<text x="861" y="254" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">93</text>
+<rect x="893" y="239" width="60" height="22" rx="3" fill="#2a6fbf"/>
 <text x="923" y="254" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
-<text class="l" x="202" y="278" text-anchor="end">hyper-arete</text>
-<rect x="211" y="263" width="60" height="22" rx="3" fill="#3677c2"/>
+<text class="l" x="202" y="278" text-anchor="end">mistral5-nano</text>
+<rect x="211" y="263" width="60" height="22" rx="3" fill="#3174c1"/>
 <text x="241" y="278" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
 <rect x="273" y="263" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="303" y="278" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="335" y="263" width="60" height="22" rx="3" fill="#2c71bf"/>
-<text x="365" y="278" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<rect x="335" y="263" width="60" height="22" rx="3" fill="#3a7ac4"/>
+<text x="365" y="278" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">93</text>
 <rect x="397" y="263" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="427" y="278" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="459" y="263" width="60" height="22" rx="3" fill="#3979c3"/>
-<text x="489" y="278" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
-<rect x="521" y="263" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="551" y="278" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="583" y="263" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="613" y="278" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="459" y="263" width="60" height="22" rx="3" fill="#296fbe"/>
+<text x="489" y="278" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<rect x="521" y="263" width="60" height="22" rx="3" fill="#3e7dc5"/>
+<text x="551" y="278" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">92</text>
+<rect x="583" y="263" width="60" height="22" rx="3" fill="#2d72c0"/>
+<text x="613" y="278" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">98</text>
 <rect x="645" y="263" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="675" y="278" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="707" y="263" width="60" height="22" rx="3" fill="#7ba5d7"/>
-<text x="737" y="278" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#1f2328">83</text>
-<rect x="769" y="263" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="799" y="278" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="831" y="263" width="60" height="22" rx="3" fill="#568dcc"/>
-<text x="861" y="278" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">91</text>
+<rect x="707" y="263" width="60" height="22" rx="3" fill="#286ebe"/>
+<text x="737" y="278" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="769" y="263" width="60" height="22" rx="3" fill="#2a6fbf"/>
+<text x="799" y="278" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<rect x="831" y="263" width="60" height="22" rx="3" fill="#578dcd"/>
+<text x="861" y="278" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">83</text>
 <rect x="893" y="263" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="923" y="278" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<text class="l" x="202" y="302" text-anchor="end">mimo-v2.6-pro</text>
-<rect x="211" y="287" width="60" height="22" rx="3" fill="#3677c2"/>
-<text x="241" y="302" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
+<text class="l" x="202" y="302" text-anchor="end">huge</text>
+<rect x="211" y="287" width="60" height="22" rx="3" fill="#3275c1"/>
+<text x="241" y="302" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">96</text>
 <rect x="273" y="287" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="303" y="302" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="335" y="287" width="60" height="22" rx="3" fill="#2b70bf"/>
-<text x="365" y="302" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<rect x="335" y="287" width="60" height="22" rx="3" fill="#3c7bc4"/>
+<text x="365" y="302" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">93</text>
 <rect x="397" y="287" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="427" y="302" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="459" y="287" width="60" height="22" rx="3" fill="#2c71bf"/>
+<rect x="459" y="287" width="60" height="22" rx="3" fill="#296fbe"/>
 <text x="489" y="302" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
-<rect x="521" y="287" width="60" height="22" rx="3" fill="#598fcd"/>
-<text x="551" y="302" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">90</text>
-<rect x="583" y="287" width="60" height="22" rx="3" fill="#4883c8"/>
-<text x="613" y="302" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">93</text>
+<rect x="521" y="287" width="60" height="22" rx="3" fill="#3f7dc5"/>
+<text x="551" y="302" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">92</text>
+<rect x="583" y="287" width="60" height="22" rx="3" fill="#4480c6"/>
+<text x="613" y="302" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">90</text>
 <rect x="645" y="287" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="675" y="302" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="707" y="287" width="60" height="22" rx="3" fill="#528acb"/>
+<rect x="707" y="287" width="60" height="22" rx="3" fill="#417fc6"/>
 <text x="737" y="302" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">91</text>
-<rect x="769" y="287" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="799" y="302" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="831" y="287" width="60" height="22" rx="3" fill="#3c7bc4"/>
-<text x="861" y="302" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">96</text>
-<rect x="893" y="287" width="60" height="22" rx="3" fill="#2b70bf"/>
+<rect x="769" y="287" width="60" height="22" rx="3" fill="#2c70bf"/>
+<text x="799" y="302" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<rect x="831" y="287" width="60" height="22" rx="3" fill="#2e72c0"/>
+<text x="861" y="302" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">98</text>
+<rect x="893" y="287" width="60" height="22" rx="3" fill="#2a6fbe"/>
 <text x="923" y="302" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
-<text class="l" x="202" y="326" text-anchor="end">mistral5-flash</text>
-<rect x="211" y="311" width="60" height="22" rx="3" fill="#3778c3"/>
-<text x="241" y="326" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
+<text class="l" x="202" y="326" text-anchor="end">ergo</text>
+<rect x="211" y="311" width="60" height="22" rx="3" fill="#3275c1"/>
+<text x="241" y="326" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">96</text>
 <rect x="273" y="311" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="303" y="326" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="335" y="311" width="60" height="22" rx="3" fill="#4783c8"/>
-<text x="365" y="326" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">94</text>
+<rect x="335" y="311" width="60" height="22" rx="3" fill="#2c71bf"/>
+<text x="365" y="326" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
 <rect x="397" y="311" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="427" y="326" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="459" y="311" width="60" height="22" rx="3" fill="#3979c3"/>
-<text x="489" y="326" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
-<rect x="521" y="311" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="551" y="326" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="583" y="311" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="613" y="326" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="459" y="311" width="60" height="22" rx="3" fill="#296fbe"/>
+<text x="489" y="326" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<rect x="521" y="311" width="60" height="22" rx="3" fill="#3f7dc5"/>
+<text x="551" y="326" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">92</text>
+<rect x="583" y="311" width="60" height="22" rx="3" fill="#4581c7"/>
+<text x="613" y="326" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">90</text>
 <rect x="645" y="311" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="675" y="326" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="707" y="311" width="60" height="22" rx="3" fill="#76a2d6"/>
-<text x="737" y="326" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#1f2328">84</text>
+<rect x="707" y="311" width="60" height="22" rx="3" fill="#4b85c9"/>
+<text x="737" y="326" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">87</text>
 <rect x="769" y="311" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="799" y="326" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="831" y="311" width="60" height="22" rx="3" fill="#4e88ca"/>
+<rect x="831" y="311" width="60" height="22" rx="3" fill="#3f7dc5"/>
 <text x="861" y="326" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">92</text>
 <rect x="893" y="311" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="923" y="326" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<text class="l" x="202" y="350" text-anchor="end">huge</text>
-<rect x="211" y="335" width="60" height="22" rx="3" fill="#3878c3"/>
-<text x="241" y="350" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
+<text class="l" x="202" y="350" text-anchor="end">qwen4-35b</text>
+<rect x="211" y="335" width="60" height="22" rx="3" fill="#3375c1"/>
+<text x="241" y="350" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">96</text>
 <rect x="273" y="335" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="303" y="350" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="335" y="335" width="60" height="22" rx="3" fill="#2c71bf"/>
-<text x="365" y="350" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<rect x="335" y="335" width="60" height="22" rx="3" fill="#286ebe"/>
+<text x="365" y="350" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
 <rect x="397" y="335" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="427" y="350" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="459" y="335" width="60" height="22" rx="3" fill="#2b70bf"/>
+<rect x="459" y="335" width="60" height="22" rx="3" fill="#296fbe"/>
 <text x="489" y="350" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
-<rect x="521" y="335" width="60" height="22" rx="3" fill="#397ac3"/>
-<text x="551" y="350" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">96</text>
-<rect x="583" y="335" width="60" height="22" rx="3" fill="#4883c8"/>
-<text x="613" y="350" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">93</text>
+<rect x="521" y="335" width="60" height="22" rx="3" fill="#3f7dc5"/>
+<text x="551" y="350" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">92</text>
+<rect x="583" y="335" width="60" height="22" rx="3" fill="#528acb"/>
+<text x="613" y="350" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">85</text>
 <rect x="645" y="335" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="675" y="350" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="707" y="335" width="60" height="22" rx="3" fill="#8bb0dc"/>
-<text x="737" y="350" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#1f2328">80</text>
-<rect x="769" y="335" width="60" height="22" rx="3" fill="#2d71c0"/>
-<text x="799" y="350" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
-<rect x="831" y="335" width="60" height="22" rx="3" fill="#2c71bf"/>
-<text x="861" y="350" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
-<rect x="893" y="335" width="60" height="22" rx="3" fill="#2e72c0"/>
-<text x="923" y="350" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<rect x="707" y="335" width="60" height="22" rx="3" fill="#4481c7"/>
+<text x="737" y="350" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">90</text>
+<rect x="769" y="335" width="60" height="22" rx="3" fill="#286ebe"/>
+<text x="799" y="350" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="831" y="335" width="60" height="22" rx="3" fill="#3476c2"/>
+<text x="861" y="350" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">96</text>
+<rect x="893" y="335" width="60" height="22" rx="3" fill="#3375c1"/>
+<text x="923" y="350" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">96</text>
 <text class="l" x="202" y="374" text-anchor="end">code</text>
-<rect x="211" y="359" width="60" height="22" rx="3" fill="#3979c3"/>
-<text x="241" y="374" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
-<rect x="273" y="359" width="60" height="22" rx="3" fill="#84abda"/>
-<text x="303" y="374" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#1f2328">81</text>
-<rect x="335" y="359" width="60" height="22" rx="3" fill="#2b70bf"/>
-<text x="365" y="374" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<rect x="211" y="359" width="60" height="22" rx="3" fill="#3375c1"/>
+<text x="241" y="374" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">96</text>
+<rect x="273" y="359" width="60" height="22" rx="3" fill="#286ebe"/>
+<text x="303" y="374" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="335" y="359" width="60" height="22" rx="3" fill="#286ebe"/>
+<text x="365" y="374" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
 <rect x="397" y="359" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="427" y="374" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="459" y="359" width="60" height="22" rx="3" fill="#2b70bf"/>
+<rect x="459" y="359" width="60" height="22" rx="3" fill="#2a6fbf"/>
 <text x="489" y="374" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
-<rect x="521" y="359" width="60" height="22" rx="3" fill="#3979c3"/>
-<text x="551" y="374" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
-<rect x="583" y="359" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="613" y="374" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="521" y="359" width="60" height="22" rx="3" fill="#4f88ca"/>
+<text x="551" y="374" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">86</text>
+<rect x="583" y="359" width="60" height="22" rx="3" fill="#558ccc"/>
+<text x="613" y="374" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">84</text>
 <rect x="645" y="359" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="675" y="374" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="707" y="359" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="737" y="374" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="707" y="359" width="60" height="22" rx="3" fill="#3b7bc4"/>
+<text x="737" y="374" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">93</text>
 <rect x="769" y="359" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="799" y="374" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="831" y="359" width="60" height="22" rx="3" fill="#3677c2"/>
-<text x="861" y="374" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
-<rect x="893" y="359" width="60" height="22" rx="3" fill="#6295d0"/>
-<text x="923" y="374" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">88</text>
-<text class="l" x="202" y="398" text-anchor="end">qwen3.8-flash-next-940k</text>
-<rect x="211" y="383" width="60" height="22" rx="3" fill="#3b7bc4"/>
+<rect x="831" y="359" width="60" height="22" rx="3" fill="#2e72c0"/>
+<text x="861" y="374" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">98</text>
+<rect x="893" y="359" width="60" height="22" rx="3" fill="#3174c1"/>
+<text x="923" y="374" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
+<text class="l" x="202" y="398" text-anchor="end">muse-spark</text>
+<rect x="211" y="383" width="60" height="22" rx="3" fill="#3476c2"/>
 <text x="241" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">96</text>
-<rect x="273" y="383" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="303" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="335" y="383" width="60" height="22" rx="3" fill="#2d71c0"/>
-<text x="365" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<rect x="273" y="383" width="60" height="22" rx="3" fill="#2e72c0"/>
+<text x="303" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">98</text>
+<rect x="335" y="383" width="60" height="22" rx="3" fill="#2f73c0"/>
+<text x="365" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
 <rect x="397" y="383" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="427" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="459" y="383" width="60" height="22" rx="3" fill="#3979c3"/>
-<text x="489" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
-<rect x="521" y="383" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="551" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="583" y="383" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="613" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="459" y="383" width="60" height="22" rx="3" fill="#4682c7"/>
+<text x="489" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">89</text>
+<rect x="521" y="383" width="60" height="22" rx="3" fill="#3f7dc5"/>
+<text x="551" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">92</text>
+<rect x="583" y="383" width="60" height="22" rx="3" fill="#4480c6"/>
+<text x="613" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">90</text>
 <rect x="645" y="383" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="675" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="707" y="383" width="60" height="22" rx="3" fill="#7ba5d7"/>
-<text x="737" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#1f2328">83</text>
-<rect x="769" y="383" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="799" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="831" y="383" width="60" height="22" rx="3" fill="#90b3de"/>
-<text x="861" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#1f2328">79</text>
-<rect x="893" y="383" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="923" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<text class="l" x="202" y="422" text-anchor="end">bienenelfe-1.1</text>
-<rect x="211" y="407" width="60" height="22" rx="3" fill="#407ec5"/>
-<text x="241" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">95</text>
-<rect x="273" y="407" width="60" height="22" rx="3" fill="#84abda"/>
-<text x="303" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#1f2328">81</text>
-<rect x="335" y="407" width="60" height="22" rx="3" fill="#407ec5"/>
-<text x="365" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">95</text>
+<rect x="707" y="383" width="60" height="22" rx="3" fill="#3073c1"/>
+<text x="737" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
+<rect x="769" y="383" width="60" height="22" rx="3" fill="#3577c2"/>
+<text x="799" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">95</text>
+<rect x="831" y="383" width="60" height="22" rx="3" fill="#2d71bf"/>
+<text x="861" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">98</text>
+<rect x="893" y="383" width="60" height="22" rx="3" fill="#3073c0"/>
+<text x="923" y="398" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
+<text class="l" x="202" y="422" text-anchor="end">science</text>
+<rect x="211" y="407" width="60" height="22" rx="3" fill="#3878c3"/>
+<text x="241" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">94</text>
+<rect x="273" y="407" width="60" height="22" rx="3" fill="#286ebe"/>
+<text x="303" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="335" y="407" width="60" height="22" rx="3" fill="#2a6fbf"/>
+<text x="365" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
 <rect x="397" y="407" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="427" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="459" y="407" width="60" height="22" rx="3" fill="#2b70bf"/>
-<text x="489" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
-<rect x="521" y="407" width="60" height="22" rx="3" fill="#3979c3"/>
-<text x="551" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
-<rect x="583" y="407" width="60" height="22" rx="3" fill="#3f7ec5"/>
-<text x="613" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">95</text>
+<rect x="459" y="407" width="60" height="22" rx="3" fill="#4884c8"/>
+<text x="489" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">88</text>
+<rect x="521" y="407" width="60" height="22" rx="3" fill="#558ccc"/>
+<text x="551" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">84</text>
+<rect x="583" y="407" width="60" height="22" rx="3" fill="#578dcd"/>
+<text x="613" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">83</text>
 <rect x="645" y="407" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="675" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="707" y="407" width="60" height="22" rx="3" fill="#5089ca"/>
-<text x="737" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">92</text>
+<rect x="707" y="407" width="60" height="22" rx="3" fill="#427fc6"/>
+<text x="737" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">91</text>
 <rect x="769" y="407" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="799" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="831" y="407" width="60" height="22" rx="3" fill="#6798d2"/>
-<text x="861" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">87</text>
-<rect x="893" y="407" width="60" height="22" rx="3" fill="#296fbe"/>
-<text x="923" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<text class="l" x="202" y="446" text-anchor="end">deepseek-v4.1-flash-at-hzdr</text>
-<rect x="211" y="431" width="60" height="22" rx="3" fill="#427fc6"/>
-<text x="241" y="446" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">95</text>
-<rect x="273" y="431" width="60" height="22" rx="3" fill="#dfe8f6"/>
-<text x="303" y="446" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#1f2328">62</text>
+<rect x="831" y="407" width="60" height="22" rx="3" fill="#3a7ac3"/>
+<text x="861" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">94</text>
+<rect x="893" y="407" width="60" height="22" rx="3" fill="#2b70bf"/>
+<text x="923" y="422" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<text class="l" x="202" y="446" text-anchor="end">qwen3.8-flash-next</text>
+<rect x="211" y="431" width="60" height="22" rx="3" fill="#3879c3"/>
+<text x="241" y="446" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">94</text>
+<rect x="273" y="431" width="60" height="22" rx="3" fill="#87addb"/>
+<text x="303" y="446" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#1f2328">66</text>
 <rect x="335" y="431" width="60" height="22" rx="3" fill="#2e72c0"/>
-<text x="365" y="446" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<text x="365" y="446" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">98</text>
 <rect x="397" y="431" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="427" y="446" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="459" y="431" width="60" height="22" rx="3" fill="#2b70bf"/>
+<rect x="459" y="431" width="60" height="22" rx="3" fill="#296fbe"/>
 <text x="489" y="446" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
-<rect x="521" y="431" width="60" height="22" rx="3" fill="#3879c3"/>
-<text x="551" y="446" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
+<rect x="521" y="431" width="60" height="22" rx="3" fill="#3f7dc5"/>
+<text x="551" y="446" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">92</text>
 <rect x="583" y="431" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="613" y="446" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
 <rect x="645" y="431" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="675" y="446" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="707" y="431" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="737" y="446" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="769" y="431" width="60" height="22" rx="3" fill="#2b70bf"/>
-<text x="799" y="446" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
-<rect x="831" y="431" width="60" height="22" rx="3" fill="#74a1d6"/>
-<text x="861" y="446" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">84</text>
+<rect x="707" y="431" width="60" height="22" rx="3" fill="#4a84c8"/>
+<text x="737" y="446" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">88</text>
+<rect x="769" y="431" width="60" height="22" rx="3" fill="#286ebe"/>
+<text x="799" y="446" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="831" y="431" width="60" height="22" rx="3" fill="#3979c3"/>
+<text x="861" y="446" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">94</text>
 <rect x="893" y="431" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="923" y="446" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<text class="l" x="202" y="470" text-anchor="end">arete</text>
-<rect x="211" y="455" width="60" height="22" rx="3" fill="#4582c7"/>
+<text class="l" x="202" y="470" text-anchor="end">glimmer</text>
+<rect x="211" y="455" width="60" height="22" rx="3" fill="#397ac3"/>
 <text x="241" y="470" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">94</text>
-<rect x="273" y="455" width="60" height="22" rx="3" fill="#dfe8f6"/>
-<text x="303" y="470" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#1f2328">62</text>
-<rect x="335" y="455" width="60" height="22" rx="3" fill="#407ec5"/>
-<text x="365" y="470" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">95</text>
+<rect x="273" y="455" width="60" height="22" rx="3" fill="#286ebe"/>
+<text x="303" y="470" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="335" y="455" width="60" height="22" rx="3" fill="#2a6fbf"/>
+<text x="365" y="470" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
 <rect x="397" y="455" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="427" y="470" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="459" y="455" width="60" height="22" rx="3" fill="#2b70bf"/>
-<text x="489" y="470" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
-<rect x="521" y="455" width="60" height="22" rx="3" fill="#3879c3"/>
-<text x="551" y="470" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
-<rect x="583" y="455" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="613" y="470" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="459" y="455" width="60" height="22" rx="3" fill="#d3e0f3"/>
+<text x="489" y="470" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#1f2328">38</text>
+<rect x="521" y="455" width="60" height="22" rx="3" fill="#286ebe"/>
+<text x="551" y="470" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="583" y="455" width="60" height="22" rx="3" fill="#2f73c0"/>
+<text x="613" y="470" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
 <rect x="645" y="455" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="675" y="470" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="707" y="455" width="60" height="22" rx="3" fill="#4682c7"/>
-<text x="737" y="470" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">94</text>
-<rect x="769" y="455" width="60" height="22" rx="3" fill="#3073c0"/>
-<text x="799" y="470" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">98</text>
-<rect x="831" y="455" width="60" height="22" rx="3" fill="#6496d1"/>
-<text x="861" y="470" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">88</text>
+<rect x="707" y="455" width="60" height="22" rx="3" fill="#2a70bf"/>
+<text x="737" y="470" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<rect x="769" y="455" width="60" height="22" rx="3" fill="#286ebe"/>
+<text x="799" y="470" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
+<rect x="831" y="455" width="60" height="22" rx="3" fill="#3174c1"/>
+<text x="861" y="470" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
 <rect x="893" y="455" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="923" y="470" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<text class="l" x="202" y="494" text-anchor="end">fast</text>
-<rect x="211" y="479" width="60" height="22" rx="3" fill="#4783c8"/>
-<text x="241" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">94</text>
-<rect x="273" y="479" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="303" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="335" y="479" width="60" height="22" rx="3" fill="#3979c3"/>
-<text x="365" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">97</text>
+<text class="l" x="202" y="494" text-anchor="end">qwen3.8-flash-next-940k</text>
+<rect x="211" y="479" width="60" height="22" rx="3" fill="#3b7ac4"/>
+<text x="241" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">93</text>
+<rect x="273" y="479" width="60" height="22" rx="3" fill="#87addb"/>
+<text x="303" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#1f2328">66</text>
+<rect x="335" y="479" width="60" height="22" rx="3" fill="#3778c3"/>
+<text x="365" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">95</text>
 <rect x="397" y="479" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="427" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="459" y="479" width="60" height="22" rx="3" fill="#2b70bf"/>
+<rect x="459" y="479" width="60" height="22" rx="3" fill="#296fbe"/>
 <text x="489" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
-<rect x="521" y="479" width="60" height="22" rx="3" fill="#4a84c8"/>
-<text x="551" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">93</text>
-<rect x="583" y="479" width="60" height="22" rx="3" fill="#94b6df"/>
-<text x="613" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#1f2328">78</text>
+<rect x="521" y="479" width="60" height="22" rx="3" fill="#3e7dc5"/>
+<text x="551" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">92</text>
+<rect x="583" y="479" width="60" height="22" rx="3" fill="#286ebe"/>
+<text x="613" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
 <rect x="645" y="479" width="60" height="22" rx="3" fill="#286ebe"/>
 <text x="675" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="707" y="479" width="60" height="22" rx="3" fill="#5e92cf"/>
-<text x="737" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">89</text>
-<rect x="769" y="479" width="60" height="22" rx="3" fill="#286ebe"/>
-<text x="799" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
-<rect x="831" y="479" width="60" height="22" rx="3" fill="#9fbde3"/>
-<text x="861" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#1f2328">76</text>
-<rect x="893" y="479" width="60" height="22" rx="3" fill="#2e72c0"/>
-<text x="923" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">99</text>
+<rect x="707" y="479" width="60" height="22" rx="3" fill="#4d86c9"/>
+<text x="737" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">87</text>
+<rect x="769" y="479" width="60" height="22" rx="3" fill="#2d72c0"/>
+<text x="799" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">98</text>
+<rect x="831" y="479" width="60" height="22" rx="3" fill="#4481c7"/>
+<text x="861" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">90</text>
+<rect x="893" y="479" width="60" height="22" rx="3" fill="#286ebe"/>
+<text x="923" y="494" text-anchor="middle" font="600 11px system-ui" font-size="11" font-weight="600" fill="#fff">100</text>
 </svg>
