@@ -82,3 +82,15 @@ def test_new_entries_use_api_context_window_and_bare_alias_ids(tmp_path):
     tagline = models["A good european model"]
     assert tagline.id == "10 - A good european model - Mistral 4 Large"
     assert tagline.max_context_tokens == 262144
+
+
+def test_unnumbered_ids_with_a_shared_description_stay_distinct(tmp_path):
+    api = [
+        {"id": "Flash - newest model, 1M context"},
+        {"id": "Nano - newest model, 1M context"},
+    ]
+    result, models, text = _run(tmp_path, api, [])
+
+    assert result["models_added"] == 2
+    assert {m["id"] for m in api} <= set(models)
+    assert "),\n\n    BlabladorModel(" not in text  # ruff format rejects the blank line
