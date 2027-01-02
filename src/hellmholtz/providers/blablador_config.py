@@ -60,21 +60,24 @@ _MODELS_FILE_PATH = Path(__file__).resolve().parent / "models" / "blablador_mode
 
 
 def _extract_model_name_from_api_id(api_id: str) -> str:
-    """Extract model name from API ID format.
+    """Registry name for an API model ID.
 
-    API IDs are formatted as "ID - Name - Description" or "ID - Name".
-    This function extracts the name part.
+    An ID already in the registry keeps its registered name. Numbered IDs
+    ("01 - Name - Description") give the name part. Other IDs of the form
+    "Name - description" are kept whole: either part alone can be shared by two
+    models, or collide with an older entry that has a different API ID.
 
     Args:
         api_id: The full API ID string
 
     Returns:
-        The model name extracted from the ID
+        The model name for the ID
     """
-    # Split by " - " and get the name part (second element)
+    for model in KNOWN_MODELS:
+        if model.id == api_id:
+            return model.name
     parts = api_id.split(" - ")
-    if len(parts) >= 2:
-        # Return the name part (between first " - " and optional " - description")
+    if len(parts) >= 2 and parts[0].strip().isdigit():
         return parts[1].strip()
     return api_id.strip()
 
@@ -594,9 +597,6 @@ def _update_models_file(
         # Insert new models at the end if there are any
         if new_models_lines:
             if last_model_line_idx >= 0:
-                # Insert blank line before new models
-                new_models_lines.insert(0, "")
-
                 # Insert new models after the last model line
                 insert_pos = last_model_line_idx + 1
                 while (
