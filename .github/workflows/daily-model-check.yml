@@ -116,16 +116,12 @@ jobs:
 
     - name: Record token speed per model
       if: steps.check-keys.outputs.keys_available == 'true'
+      env:
+        GH_TOKEN: ${{ github.token }}
       run: |
         MODELS="$(poetry run python -P scripts/select_models.py)"
-        poetry run python -P scripts/record_speed.py --models "$MODELS"
-
-    - name: Commit speed history
-      if: steps.check-keys.outputs.keys_available == 'true'
-      run: |
-        git add reports/speed_history.csv
-        git config --local user.email "action@github.com"
-        git config --local user.name "GitHub Action"
-        git commit -m "chore(speed): daily token speed per model"
-        git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
-        git push
+        # Publish before failing: when every probe fails, the rows are the record of the outage.
+        status=0
+        poetry run python -P scripts/record_speed.py --models "$MODELS" || status=$?
+        bash scripts/ci_publish_pr.sh publish "chore(speed): daily token speed per model" reports/speed_history.csv
+        exit "$status"
