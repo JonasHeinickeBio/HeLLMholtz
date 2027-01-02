@@ -1069,34 +1069,33 @@ KNOWN_MODELS: list[BlabladorModel] = [
         max_context_tokens=32768,
         available=False,
     ),
-
     BlabladorModel(
         id="GPT-OSS-120b - an open model released by OpenAI in August 2025",
-        name="an open model released by OpenAI in August 2025",
+        name="GPT-OSS-120b - an open model released by OpenAI in August 2025",
         description="Model from Blablador API",
         max_context_tokens=131072,
     ),
     BlabladorModel(
         id="DeepSeek V4.1 Flash 1214 - fast reasoning & coding - 1M context at HZDR",
-        name="fast reasoning & coding",
+        name="DeepSeek V4.1 Flash 1214 - fast reasoning & coding - 1M context at HZDR",
         description="Model from Blablador API",
         max_context_tokens=32768,
     ),
     BlabladorModel(
         id="Mistral 5 Flash - Newest European model, much better than Mistral 4, multilingual, 1M context",
-        name="Newest European model, much better than Mistral 4, multilingual, 1M context",
+        name="Mistral 5 Flash - Newest European model, much better than Mistral 4, multilingual, 1M context",
         description="Model from Blablador API",
         max_context_tokens=1048576,
     ),
     BlabladorModel(
         id="Mistral 5 Nano - Newest European model, much better than Mistral 4, multilingual, 1M context",
-        name="Newest European model, much better than Mistral 4, multilingual, 1M context",
+        name="Mistral 5 Nano - Newest European model, much better than Mistral 4, multilingual, 1M context",
         description="Model from Blablador API",
         max_context_tokens=1048576,
     ),
     BlabladorModel(
         id="Muse Glimmer 1.5 30B - fast agentic coding, tools & images, 256k context",
-        name="fast agentic coding, tools & images, 256k context",
+        name="Muse Glimmer 1.5 30B - fast agentic coding, tools & images, 256k context",
         description="Model from Blablador API",
         max_context_tokens=262144,
     ),
@@ -1124,7 +1123,6 @@ KNOWN_MODELS: list[BlabladorModel] = [
         description="Model from Blablador API",
         max_context_tokens=940000,
     ),
-
     BlabladorModel(
         id="90 - Qwen 4-35B-A3B on Juwels Booster",
         name="Qwen 4-35B-A3B on Juwels Booster",
@@ -1133,13 +1131,13 @@ KNOWN_MODELS: list[BlabladorModel] = [
     ),
     BlabladorModel(
         id="FLUX.2 - image generator (Black Forest Labs)",
-        name="image generator (Black Forest Labs)",
+        name="FLUX.2 - image generator (Black Forest Labs)",
         description="Model from Blablador API",
         max_context_tokens=32768,
     ),
     BlabladorModel(
         id="Qwen-Image 2.1 - image generation & editing",
-        name="image generation & editing",
+        name="Qwen-Image 2.1 - image generation & editing",
         description="Model from Blablador API",
         max_context_tokens=32768,
     ),
