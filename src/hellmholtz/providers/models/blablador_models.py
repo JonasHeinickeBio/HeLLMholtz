@@ -292,6 +292,7 @@ KNOWN_MODELS: list[BlabladorModel] = [
         description="Alias for Apertus models",
         source="Blablador",
         max_context_tokens=262144,  # 32k for Apertus
+        available=False,
     ),
     BlabladorModel(
         id="",  # No numeric ID, uses name directly
@@ -708,6 +709,7 @@ KNOWN_MODELS: list[BlabladorModel] = [
         name="alias-apertus-70b",
         description="Model from Blablador API",
         max_context_tokens=262144,
+        available=False,
     ),
     BlabladorModel(
         id="",
@@ -883,6 +885,7 @@ KNOWN_MODELS: list[BlabladorModel] = [
         name="fully open, many European languages, 256k context",
         description="Model from Blablador API",
         max_context_tokens=262144,
+        available=False,
     ),
     BlabladorModel(
         id="Bienenelfe 1.1 (Aleph Alpha) - German-made model, 256k context",
