@@ -164,7 +164,7 @@ GitHub UI (Wiki tab -> Create the first page); until then the step is skipped.
 
 | Workflow | When | What |
 |---|---|---|
-| `daily-model-check.yml` | daily 02:00 UTC | Syncs the model registry and sends one 5-token request per listed model; proposes `models_status.yaml` in the automation pull request. No benchmarks |
+| `daily-model-check.yml` | daily 02:00 UTC | Syncs the model registry and sends one 5-token request per listed model; commits `models_status.yaml`. Then probes the speed of every chat model (two streamed requests) and appends tokens/s and time to first token to `reports/speed_history.csv`. No quality benchmarks |
 | `hourly-availability.yml` | hourly (minute 7) | One 8-token request per listed chat alias; force-pushes `availability.json`, `badge.json` and `availability.svg` to the `status-data` branch (README badge and status image, no commits to `main`). Needs no dependency install, about 20 s of runner time per run |
 | `weekly-benchmark.yml` | Sundays (quick), 1st of month (full), or manually | Benchmarks all (or only new / selected) models, judges, merges into the rolling `reports/results_latest.json`, rebuilds the dashboard + README leaderboard, opens or updates the automation pull request, deploys to Pages |
 

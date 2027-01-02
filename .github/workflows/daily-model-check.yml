@@ -1,8 +1,9 @@
 name: Daily Model Availability Check
 
 # Deliberately small: sync the model registry with the API and send one tiny request
-# (max_tokens=5) per listed model to see which are really up. Benchmarks run in
-# weekly-benchmark.yml.
+# (max_tokens=5) per listed model to see which are really up. Then record the token speed of
+# each chat model (two short streamed requests) in reports/speed_history.csv. Quality
+# benchmarks run in weekly-benchmark.yml.
 
 on:
   schedule:
@@ -23,7 +24,7 @@ concurrency:
 jobs:
   check-models:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
     - name: Check for API keys
@@ -112,3 +113,19 @@ jobs:
         - Checked at: $(date -u +"%Y-%m-%d %H:%M:%S UTC")
         - Workflow run: ${{ github.run_id }}" \
           models_status.yaml src/hellmholtz/providers/models/
+
+    - name: Record token speed per model
+      if: steps.check-keys.outputs.keys_available == 'true'
+      run: |
+        MODELS="$(poetry run python -P scripts/select_models.py)"
+        poetry run python -P scripts/record_speed.py --models "$MODELS"
+
+    - name: Commit speed history
+      if: steps.check-keys.outputs.keys_available == 'true'
+      run: |
+        git add reports/speed_history.csv
+        git config --local user.email "action@github.com"
+        git config --local user.name "GitHub Action"
+        git commit -m "chore(speed): daily token speed per model"
+        git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+        git push
